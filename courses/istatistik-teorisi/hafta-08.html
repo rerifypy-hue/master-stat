@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Hafta: Etkinlik, Asimptotik Normallik ve Yeterlilik - İstatistik Teorisi</title>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261123-notebook">
+  
+  <!-- MathJax Local Engine (Zero External Dependencies) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script src="../../assets/js/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+  
+<nav class="navbar">
+  <a href="../../index.html" class="nav-brand">
+    <span class="logo-badge">MS</span>
+    <span>Master Statistics</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../../index.html" class="">Ana Sayfa</a></li>
+    <li><a href="../../courses/istatistik-teorisi/index.html" class="active">İstatistik Teorisi</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Konu, teorem ara...">
+    </div>
+    <button class="btn-icon" id="theme-toggle" title="Tema Değiştir">🌙</button>
+  </div>
+</nav>
+
+
+  <div class="layout-container">
+    <aside class="sidebar">
+      <div class="sidebar-title">Gezinti</div>
+      <ul class="sidebar-menu" style="margin-bottom: 1.5rem;">
+        <li><a href="index.html">📖 Tüm Dersi Gör</a></li>
+        <li><a href="../../index.html">🏠 Portala Dön</a></li>
+      </ul>
+      <div class="sidebar-title">Tüm Haftalar</div>
+      <ul class="sidebar-menu">
+        <li><a href="hafta-01.html" class="">Hafta 1</a></li><li><a href="hafta-02.html" class="">Hafta 2</a></li><li><a href="hafta-03.html" class="">Hafta 3</a></li><li><a href="hafta-04.html" class="">Hafta 4</a></li><li><a href="hafta-05.html" class="">Hafta 5</a></li><li><a href="hafta-06.html" class="">Hafta 6</a></li><li><a href="hafta-07.html" class="">Hafta 7</a></li><li><a href="hafta-08.html" class="active">Hafta 8</a></li><li><a href="hafta-09.html" class="">Hafta 9</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div style="margin-bottom: 2rem;">
+        <span style="color: var(--primary); font-weight: 700; font-size: 0.9rem;">İSTATİSTİK TEORİSİ • BÖLÜM 8</span>
+        <h1 class="course-main-title">8. Hafta: Etkinlik, Asimptotik Normallik ve Yeterlilik</h1>
+      </div>
+
+      <div class="week-body">
+        <div class="course-abstract"><strong>📌 Bölüm Özeti:</strong> 6. ve 7. haftalarda kurulan <strong>Rao-Cramér Alt Sınırı (CRLB)</strong>, <strong>En Çok Olabilirlik Tahmini (MLE)</strong> ve <strong>Yansızlık</strong> kavramlarının devamı olarak bu hafta; yansız tahmin edicilerin <strong>Etkinlik (Efficiency)</strong> ölçütünü, MLE'nin büyük örneklemdeki <strong>Asimptotik Normallik</strong> teoremini ve ispatını, ardından veri sıkıştırmanın temel taşı olan <strong>Yeterlilik (Sufficiency)</strong> kavramını ve <strong>Neyman-Fisher Çarpanlara Ayırma Teoremi</strong>'ni ele alır.</div>
+<hr class="my-4"/>
+
+<h2 id="buyuk-resim-8-hafta" class="section-title"><span class="title-anchor">§</span> Büyük Resim: 8. Haftada Ne Öğreniyoruz ve Neden?</h2>
+<div class="callout callout-sezgi">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">💡</span>
+    <span class="callout-title">Sezgisel Bakış &amp; Mantık: Sınıra Ne Kadar Yakınız ve Veriyi Nasıl Özetleriz?</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Önceki iki haftada iki temel soruyu yanıtlamıştık: <em>"En olası parametre tahminini (MLE) nasıl buluruz?"</em> ve <em>"Yansız bir tahmin edicinin varyansı teorik olarak en az ne kadar olabilir (CRLB)?"</em>. Bu hafta bu hikayeyi üç kritik adımla ileri taşıyoruz:
+</p>
+<ol class="course-ordered-list">
+<li><strong>Etkinlik:</strong> Elimizdeki yansız tahmin edici, Rao-Cramér alt sınırının yüzde kaçına ulaşabiliyor? Bilinmeyen bir yardımcı parametre (örneğin ortalamanın bilinmemesi) varyans tahminimizin etkinliğini nasıl düşürür?</li>
+<li><strong>Asimptotik Normallik:</strong> Sonlu örneklemde dağılımı karmaşık olan MLE bile, örneklem büyüdüğünde (\(n \to \infty\)) hem normal dağılıma yaklaşır hem de varyansı tam olarak CRLB sınırına oturur (asimptotik etkinlik).</li>
+<li><strong>Yeterlilik (Sufficiency):</strong> \(n\) adet ham gözlemi tek tek saklamak yerine, parametre hakkındaki <strong>tüm bilgiyi sıfır kayıpla</strong> taşıyan tek bir özet istatistik \(T(X_1, \dots, X_n)\) bulabilir miyiz?</li>
+</ol>
+  </div>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="etkinlik-kavrami" class="section-title"><span class="title-anchor">§</span> Tahmin Edicilerin Etkinliği (Efficiency)</h2>
+<div class="callout callout-tanim">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📘</span>
+    <span class="callout-title">Tanım: Etkinlik ve Etkin Tahmin Edici</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Tahmin edicilerin varyansını <strong>Rao-Cramér Alt Sınırı (CRLB / LB)</strong> ile karşılaştırarak etkinlik tanımı yapılır. \(\hat{\theta}_n\), \(\theta\) parametresi için yansız bir tahmin edici (\(E_\theta(\hat{\theta}_n) = \theta\)) ve düzenlilik koşulları altında alt sınır \(\text{LB} = \frac{1}{n I(\theta)}\) olsun. \(\hat{\theta}_n\) tahmin edicisinin <strong>etkinliği</strong>:
+</p>
+<div class="math-display">\[ \text{eff}(\hat{\theta}_n) = \frac{\text{LB}}{V_\theta(\hat{\theta}_n)} = \frac{1 / [n I(\theta)]}{V_\theta(\hat{\theta}_n)} \]</div>
+<p class="course-paragraph">
+    şeklinde tanımlanır. Yansız her tahmin edici için \(V_\theta(\hat{\theta}_n) \ge \text{LB}\) olduğundan daima \(0 &lt; \text{eff}(\hat{\theta}_n) \le 1\)'dir. Eğer her \(\theta\) için:
+</p>
+<div class="math-display">\[ \boxed{\text{eff}(\hat{\theta}_n) = 1} \]</div>
+<p class="course-paragraph">
+    sağlanıyorsa \(\hat{\theta}_n\)'ye <strong>etkin tahmin edici (efficient estimator)</strong> denir. Ayrıca \(\lim_{n\to\infty} \text{eff}(\hat{\theta}_n) = 1\) sağlanıyorsa tahmin edici <strong>asimptotik etkindir</strong>.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-odev">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">✏️</span>
+    <span class="callout-title">Çözümlü Alıştırma: Normal Dağılımda Varyans Tahmin Edicilerinin Etkinliği</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Varyans parametresi \(\theta = \sigma^2 &gt; 0\) olmak üzere aşağıdaki iki durumu inceleyiniz:
+</p>
+<ul class="course-list">
+<li><strong>(a)</strong> \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} N(0, \theta)\) olsun. \(\hat{\theta}_n^{(1)} = S^2 = \frac{1}{n}\sum_{i=1}^n X_i^2\) örneklem varyansının etkinliği \(\text{eff}(\hat{\theta}_n^{(1)})\) nedir?</li>
+<li><strong>(b)</strong> \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} N(\mu, \theta)\) ve \(\mu\) bilinmiyor olsun. Bu durumda yansız örneklem varyansı \(\hat{\theta}_n^{(2)} = s^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar{X})^2\) için etkinlik nedir?</li>
+</ul>
+
+<p class="course-paragraph">
+<br/>
+<strong>(a) Şıkkının Adım Adım Çözümü (\(\mu = 0\) biliniyor):</strong>
+</p>
+<ol class="course-ordered-list">
+<li><strong>Olabilirlik ve Fisher Bilgisi Hesabı:</strong> Tek gözlemin yoğunluk fonksiyonu \(f(x; \theta) = \frac{1}{\sqrt{2\pi\theta}} e^{-\frac{x^2}{2\theta}}\) şeklindedir. \(n\) gözlem için log-olabilirlik fonksiyonu:
+<div class="math-display">\[ \ell(\theta) = -\frac{n}{2} \ln(2\pi\theta) - \frac{1}{2\theta} \sum_{i=1}^n x_i^2 \]</div>
+\(\theta\)'ya göre birinci ve ikinci türevleri alalım:
+<div class="math-display">\[ \frac{d\ell(\theta)}{d\theta} = -\frac{n}{2\theta} + \frac{1}{2\theta^2}\sum_{i=1}^n x_i^2, \qquad \frac{d^2\ell(\theta)}{d\theta^2} = \frac{n}{2\theta^2} - \frac{1}{\theta^3}\sum_{i=1}^n x_i^2 \]</div>
+\(X_i \sim N(0, \theta)\) olduğundan \(E(X_i^2) = V(X_i) = \theta\) ve \(E\left(\sum_{i=1}^n X_i^2\right) = n\theta\)'dır. Dolayısıyla \(n\) gözlemlik toplam Fisher bilgisi \(I_n(\theta) = n I(\theta)\):
+<div class="math-display">\[ I_n(\theta) = -E\left(\frac{d^2\ell(\theta)}{d\theta^2}\right) = -\left( \frac{n}{2\theta^2} - \frac{n\theta}{\theta^3} \right) = -\left( \frac{n}{2\theta^2} - \frac{n}{\theta^2} \right) = \frac{n}{2\theta^2} \]</div>
+Buradan tek gözlem bilgisi \(I(\theta) = \frac{1}{2\theta^2}\) ve Rao-Cramér alt sınırı:
+<div class="math-display">\[ V(\hat{\theta}) \ge \text{CRLB} = \frac{1}{n I(\theta)} = \frac{2\theta^2}{n} \]</div>
+</li>
+<li><strong>\(\hat{\theta}_n^{(1)} = S^2\)'nin Yansızlığı ve Varyansı:</strong> \(X_i \sim N(0, \theta) \implies \frac{X_i}{\sqrt{\theta}} \sim N(0, 1) \implies \frac{X_i^2}{\theta} \sim \chi_1^2\)'dir. Bağımsız \(\chi_1^2\) değişkenlerinin toplamından:
+<div class="math-display">\[ \frac{T}{\theta} = \frac{\sum_{i=1}^n X_i^2}{\theta} \sim \chi_n^2 \]</div>
+Buradan \(E(S^2) = \frac{1}{n} \sum_{i=1}^n E(X_i^2) = \frac{n\theta}{n} = \theta\) (<strong>yansızdır</strong>). Ayrıca \(\chi_n^2\) dağılımının varyansı \(2n\) olduğundan \(V(T/\theta) = 2n \implies V(T) = 2n\theta^2\) olur. Böylece:
+<div class="math-display">\[ V(S^2) = V\left(\frac{T}{n}\right) = \frac{V(T)}{n^2} = \frac{2n\theta^2}{n^2} = \frac{2\theta^2}{n} \]</div>
+</li>
+<li><strong>Etkinlik Sonucu:</strong>
+<div class="math-display">\[ \text{eff}(\hat{\theta}_n^{(1)}) = \frac{\text{CRLB}}{V(S^2)} = \frac{2\theta^2 / n}{2\theta^2 / n} = \boxed{1} \]</div>
+\(\hat{\theta}_n^{(1)} = \frac{1}{n}\sum_{i=1}^n X_i^2\) tahmin edicisi \(\theta\) için <strong>etkindir</strong> (ve dolayısıyla UMVUE'dir).
+</li>
+</ol>
+
+<p class="course-paragraph">
+<br/>
+<strong>(b) Şıkkının Adım Adım Çözümü (\(\mu\) bilinmiyor):</strong>
+</p>
+<ol class="course-ordered-list">
+<li><strong>\(s^2\)'nin Dağılımı ve Varyansı:</strong> 5. haftadaki örnekleme dağılımlarından bildiğimiz üzere, \(X_i \overset{\text{i.i.d.}}{\sim} N(\mu, \theta)\) iken:
+<div class="math-display">\[ \frac{\sum_{i=1}^n (X_i - \bar{X})^2}{\theta} = Y \sim \chi_{n-1}^2 \implies \sum_{i=1}^n (X_i - \bar{X})^2 = \theta Y \]</div>
+Buradan \(E(s^2) = \frac{\theta (n-1)}{n-1} = \theta\) (yansız) ve \(\text{Var}\left(\sum_{i=1}^n (X_i - \bar{X})^2\right) = \theta^2 \text{Var}(Y) = 2(n-1)\theta^2\)'dir. Öyleyse:
+<div class="math-display">\[ \text{Var}(s^2) = \frac{1}{(n-1)^2} \cdot 2(n-1)\theta^2 = \frac{2\theta^2}{n-1} \]</div>
+</li>
+<li><strong>Alt Sınır ve Etkinlik:</strong> \(\mu\) bilinmediğinde \((\mu, \theta)\) için Fisher bilgi matrisi köşegen olduğu için \(\theta\)'nın Rao-Cramér alt sınırı yine \(\text{RCLB}(\theta) = \frac{2\theta^2}{n}\) olarak kalır. Dolayısıyla etkinlik:
+<div class="math-display">\[ \text{eff}(\hat{\theta}_n^{(2)}) = \frac{2\theta^2 / n}{2\theta^2 / (n-1)} = \boxed{\frac{n-1}{n} &lt; 1} \]</div>
+Sonuç olarak, sonlu örneklemde \(s^2\) tahmin edicisi \(\theta = \sigma^2\) için <strong>etkin değildir</strong> (\(\mu\)'yü bilmemenin bedeli olarak \(1\) serbestlik derecesi kaybedilmiştir). Ancak \(n \to \infty\) iken \(\lim_{n\to\infty} \frac{n-1}{n} = 1\) olduğundan \(s^2\) <strong>asimptotik olarak etkindir</strong>.
+</li>
+</ol>
+  </div>
+</div>
+
+<div class="table-container">
+<div class="tikz-diagram-card">
+  <div class="tikz-diagram-header">Grafik</div>
+</div>
+<p class="table-caption"><strong>Açıklama:</strong> \(\theta = 1\) için bilinen ortalama durumunda \(V(S^2) = \text{CRLB} = 2/n\) ile bilinmeyen ortalama durumunda \(V(s^2) = 2/(n-1)\) eğrilerinin örneklem büyüklüğü \(n\)'ye göre karşılaştırması.</p>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="mle-asimptotik-normallik" class="section-title"><span class="title-anchor">§</span> MLE'nin Asimptotik Normalliği</h2>
+<div class="callout callout-sezgi">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">💡</span>
+    <span class="callout-title">Sezgisel Bakış &amp; Mantık: MLE Neden Büyük Örneklemde Altın Standarttır?</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Küçük örneklemlerde bir MLE tahmin edicisinin dağılımını tam olarak bulmak çoğu zaman zordur, hatta yanlı bile olabilir (7. haftadaki \(e^{-2\bar{X}}\) örneğini hatırlayın). Ancak örneklem sayısı büyüdüğünde olağanüstü bir birleşme gerçekleşir: <strong>Merkezi Limit Teoremi</strong>, <strong>Büyük Sayılar Yasası</strong> ve <strong>Slutsky Teoremi</strong> el ele vererek MLE'yi ortalaması gerçek parametre \(\theta_0\), varyansı ise doğrudan Rao-Cramér alt sınırına eşit olan bir Normal dağılıma kilitler.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">Teorem: En Çok Olabilirlik Tahmin Edicisinin Asimptotik Normalliği</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} f(x; \theta)\) olsun ve gerçek parametre değeri \(\theta_0\) için düzenlilik koşulları ile \(I(\theta_0) \in (0, \infty)\) sağlansın. \(\hat{\theta}_n\), \(\theta_0\)'ın tutarlı En Çok Olabilirlik Tahmin Edicisi (MLE) ise \(n \to \infty\) iken:
+</p>
+<div class="math-display">\[ \boxed{\sqrt{n}(\hat{\theta}_n - \theta_0) \xrightarrow{d} N\left(0, \, I(\theta_0)^{-1}\right)} \]</div>
+<p class="course-paragraph">
+    Yani yeterince büyük \(n\) değerleri için \(\hat{\theta}_n\) yaklaşık olarak ortalaması \(\theta_0\) ve varyansı \((n I(\theta_0))^{-1}\) olan normal dağılıma yakınsar:
+</p>
+<div class="math-display">\[ \hat{\theta}_n \overset{\text{yaklaşık}}{\sim} N\left(\theta_0, \, \frac{1}{n I(\theta_0)}\right) \]</div>
+  </div>
+</div>
+
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">İspat: Taylor Açılımı, MLT ve Büyük Sayılar Yasası ile</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Log-olabilirlik fonksiyonu \(\ell(\theta) = \sum_{i=1}^n \ln f(X_i; \theta)\) olsun. \(\hat{\theta} = \hat{\theta}_n\), \(\ell(\theta)\)'yı maksimize eden nokta olduğundan birinci türevi sıfırlar:
+</p>
+<div class="math-display">\[ \ell'(\hat{\theta}) = 0 \]</div>
+<ol class="course-ordered-list">
+<li><strong>\(\ell'(\hat{\theta})\)'nın \(\theta_0\) Etrafında Taylor Açılımı:</strong>
+<div class="math-display">\[ \ell'(\hat{\theta}) = \ell'(\theta_0) + \frac{\ell''(\theta_0)}{1!}(\hat{\theta} - \theta_0) + \frac{\ell'''(\tilde{\theta})}{2!}(\hat{\theta} - \theta_0)^2 \]</div>
+(burada \(\tilde{\theta}\), \(\theta_0\) ile \(\hat{\theta}\) arasında bir değerdir). \(\ell'(\hat{\theta}) = 0\) olduğundan:
+<div class="math-display">\[ \ell'(\theta_0) = -\ell''(\theta_0)(\hat{\theta} - \theta_0) - \frac{\ell'''(\tilde{\theta})}{2}(\hat{\theta} - \theta_0)^2 = (\hat{\theta} - \theta_0)\left[ -\ell''(\theta_0) - \frac{\ell'''(\tilde{\theta})}{2}(\hat{\theta} - \theta_0) \right] \]</div>
+Her iki tarafı düzenleyip \(\sqrt{n}\) ile çarpalım, pay ve paydayı \(n\)'ye bölelim:
+<div class="math-display">\[ \sqrt{n}(\hat{\theta} - \theta_0) = \frac{\frac{1}{\sqrt{n}}\ell'(\theta_0)}{-\frac{1}{n}\ell''(\theta_0) - \frac{\ell'''(\tilde{\theta})}{2n}(\hat{\theta} - \theta_0)} \]</div>
+</li>
+<li><strong>Payın Dağılımı (\(\frac{1}{\sqrt{n}}\ell'(\theta_0) \xrightarrow{d} N(0, I(\theta_0))\)):</strong>
+<p class="course-paragraph">
+    \(\ell'(\theta_0) = \sum_{i=1}^n \frac{d \ln f(X_i; \theta_0)}{d\theta_0}\) olduğundan:
+</p>
+<div class="math-display">\[ \frac{1}{\sqrt{n}}\ell'(\theta_0) = \frac{1}{\sqrt{n}} \sum_{i=1}^n \frac{d \ln f(X_i; \theta_0)}{d\theta_0} \]</div>
+Her bir \(U_i = \frac{d \ln f(X_i; \theta_0)}{d\theta_0}\) terimi birbirinden bağımsız ve aynı dağılımlı (i.i.d.) rastgele değişkenlerdir. Beklenen değeri:
+<div class="math-display">\[ 1 = \int_{-\infty}^\infty f(x; \theta) \, dx \implies 0 = \int_{-\infty}^\infty \frac{d f(x; \theta)}{d\theta} \, dx = \int_{-\infty}^\infty \frac{\frac{d f(x;\theta)}{d\theta}}{f(x;\theta)} f(x;\theta) \, dx = \int_{-\infty}^\infty \frac{d \ln f(x; \theta)}{d\theta} f(x;\theta) \, dx = E\left(\frac{d \ln f(X; \theta_0)}{d\theta_0}\right) \]</div>
+Varyansı ise tanım gereği Fisher bilgisidir:
+<div class="math-display">\[ V\left(\frac{d \ln f(X_i; \theta_0)}{d\theta_0}\right) = E\left[\left(\frac{d \ln f(X_i; \theta_0)}{d\theta_0}\right)^2\right] = -E\left[\frac{d^2 \ln f(X_i; \theta_0)}{d\theta_0^2}\right] = I(\theta_0) \]</div>
+Dolayısıyla <strong>Merkezi Limit Teoremi (MLT)</strong> uyarınca:
+<div class="math-display">\[ \frac{1}{\sqrt{n}}\ell'(\theta_0) \xrightarrow{d} N\left(0, \, I(\theta_0)\right) \]</div>
+</li>
+<li><strong>Paydanın Yakınsaması:</strong>
+<p class="course-paragraph">
+    Paydadaki birinci terime <strong>Büyük Sayılar Yasası (BSY)</strong> uygularsak:
+</p>
+<div class="math-display">\[ -\frac{1}{n}\ell''(\theta_0) = -\frac{1}{n} \sum_{i=1}^n \frac{d^2 \ln f(X_i; \theta_0)}{d\theta_0^2} \xrightarrow{P} -E\left(\frac{d^2 \ln f(X; \theta_0)}{d\theta_0^2}\right) = I(\theta_0) \]</div>
+İkinci terimde ise MLE tutarlı olduğu için \(\hat{\theta} - \theta_0 \xrightarrow{P} 0\) ve düzenli modellerde \(\frac{1}{n}\ell'''(\tilde{\theta})\) sınırlı kaldığından \(-\frac{\ell'''(\tilde{\theta})}{2n}(\hat{\theta} - \theta_0) \xrightarrow{P} 0\) olarak ihmal edilir.
+</li>
+<li><strong>Slutsky Teoremi ile Birleştirme:</strong>
+<div class="math-display">\[ \sqrt{n}(\hat{\theta}_n - \theta_0) \xrightarrow{d} \frac{N(0, I(\theta_0))}{I(\theta_0)} = N\left(0, \, \frac{I(\theta_0)}{[I(\theta_0)]^2}\right) = \boxed{N\left(0, \, \frac{1}{I(\theta_0)}\right)} \]</div>
+</li>
+</ol>
+  </div>
+</div>
+
+<div class="table-container">
+<div class="tikz-diagram-card">
+  <div class="tikz-diagram-header">Grafik</div>
+</div>
+<p class="table-caption"><strong>Açıklama:</strong> Örneklem büyüklüğü (\(n = 5, 20, 60\)) arttıkça \(\hat{\theta}_n \approx N(\theta_0, [n I(\theta_0)]^{-1})\) dağılımının gerçek parametre \(\theta_0 = 2\) etrafında nasıl keskinleştiği.</p>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="yeterlilik-sufficiency" class="section-title"><span class="title-anchor">§</span> Yeterlilik (Sufficiency) ve Koşullu Dağılım Yaklaşımı</h2>
+<div class="callout callout-sezgi">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">💡</span>
+    <span class="callout-title">Sezgisel Bakış &amp; Mantık: Bilgiyi Kaybetmeden Veriyi Sıkıştırmak</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Elimizde \(1000\) adet yazı-tura sonucu (\(X_1, \dots, X_{1000}\)) olduğunu düşünün. Yazı gelme olasılığı \(p\)'yi tahmin etmek için tüm \(1000\) sayıyı tek tek saklamamız gerekir mi? Hayır! Sadece toplam yazı sayısını (\(T = \sum X_i\)) bilmek yeterlidir. Çünkü <em>"1000 atışta 520 yazı geldi"</em> bilgisi verildikten sonra, o 520 yazının hangi sıralarla geldiği \(p\) hakkında <strong>hiçbir ek bilgi taşımaz</strong> — hangi sıra olursa olsun olasılığı \(p\)'den tamamen bağımsızdır! İşte bu "bilgi kayıpsız özet" özelliğine <strong>yeterlilik</strong> denir.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-tanim">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📘</span>
+    <span class="callout-title">Tanım: Yeterli İstatistik (Sufficient Statistic)</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n\), parametresi \(\theta\) olan bir dağılımdan gelen rastgele örneklem ve \(T = T(X_1, X_2, \dots, X_n)\) bir istatistik olsun. \(T\)'nin \(\theta\) için <strong>yeterli istatistik</strong> olması için, \(T = t\) verildiğinde \(X_1, X_2, \dots, X_n\)'in ortak koşullu dağılımı:
+</p>
+<div class="math-display">\[ f(x_1, x_2, \dots, x_n \mid T = t) \]</div>
+<p class="course-paragraph">
+    <strong>\(\theta\) parametresine bağlı olmamalıdır.</strong> Başka bir deyişle, \(T\) bilindikten sonra örneklemin kendisi \(\theta\) hakkında hiçbir ek bilgi içermez.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-ornek">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📝</span>
+    <span class="callout-title">Örnek: Poisson Dağılımında Koşullu Dağılım İle Yeterlilik İspatı</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} \text{Poisson}(\lambda)\) olsun. \(T = \sum_{i=1}^n X_i\) istatistiğinin \(\lambda\) için yeterli istatistik olduğunu tanım gereği koşullu dağılımı hesaplayarak gösteriniz.
+</p>
+<p class="course-paragraph">
+<br/>
+<strong>Adım Adım Çözüm:</strong>
+</p>
+<ol class="course-ordered-list">
+<li><strong>Ortak Dağılım:</strong> Tek gözlem için \(f(x; \lambda) = \frac{e^{-\lambda}\lambda^x}{x!}\) olduğundan örneklemin ortak olasılık fonksiyonu:
+<div class="math-display">\[ f(x_1, x_2, \dots, x_n; \lambda) = \prod_{i=1}^n \frac{e^{-\lambda}\lambda^{x_i}}{x_i!} = \frac{e^{-n\lambda} \lambda^{\sum_{i=1}^n x_i}}{x_1! x_2! \cdots x_n!} \]</div>
+\(T = \sum_{i=1}^n X_i = t\) olayının kesişiminde (\(T=t\) şartını sağlayan \((x_1, \dots, x_n)\) noktalarında):
+<div class="math-display">\[ f(x_1, x_2, \dots, x_n, T = t; \lambda) = \frac{e^{-n\lambda} \lambda^t}{x_1! x_2! \cdots x_n!} \]</div>
+</li>
+<li><strong>\(T = \sum_{i=1}^n X_i\)'nin Marjinal Dağılımı (MÇF Yöntemi):</strong> \(Y = T = \sum_{i=1}^n X_i\) ve \(M_X(s) = e^{\lambda(e^s - 1)}\) olduğundan:
+<div class="math-display">\[ M_Y(s) = E\left(e^{s \sum_{i=1}^n X_i}\right) = \prod_{i=1}^n E\left(e^{s X_i}\right) = [M_X(s)]^n = \left(e^{\lambda(e^s - 1)}\right)^n = e^{n\lambda(e^s - 1)} \]</div>
+Teklik teoreminden \(T \sim \text{Poisson}(n\lambda)\) olup olasılık kütle fonksiyonu:
+<div class="math-display">\[ g(t; \lambda) = P(T = t) = \frac{e^{-n\lambda}(n\lambda)^t}{t!} \]</div>
+</li>
+<li><strong>Koşullu Dağılımın Hesabı:</strong>
+<div class="math-display">\[ f(x_1, x_2, \dots, x_n \mid T = t; \lambda) = \frac{f(x_1, \dots, x_n, T = t; \lambda)}{g(t; \lambda)} = \frac{\dfrac{e^{-n\lambda}\lambda^t}{x_1! x_2! \cdots x_n!}}{\dfrac{e^{-n\lambda}(n\lambda)^t}{t!}} = \boxed{\frac{t!}{n^t \, x_1! x_2! \cdots x_n!}} \]</div>
+(Eğer \(\sum_{i=1}^n x_i = t\) ise; aksi halde \(0\).) Elde edilen bu ifade <strong>\(\lambda\) parametresinden tamamen bağımsızdır!</strong> (Dikkat edilirse bu, \(p_1 = \dots = p_n = 1/n\) olasılıklı bir Multinomial dağılımdır.) Dolayısıyla \(T = \sum_{i=1}^n X_i\), \(\lambda\) için <strong>yeterli istatistiktir</strong>.
+</li>
+</ol>
+  </div>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="neyman-fisher-factorization" class="section-title"><span class="title-anchor">§</span> Neyman-Fisher Çarpanlara Ayırma (Factorization) Teoremi</h2>
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">Teorem: Neyman-Fisher Çarpanlara Ayırma Teoremi</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Her seferinde \(T\)'nin marjinal ve koşullu dağılımını bulmak zor olabilir. Neyman-Fisher teoremi çok pratik bir kısayol sunar: Eğer örneklemin ortak yoğunluk/kütle fonksiyonu \(f_{\mathbf{X}}(\mathbf{x}; \theta)\) (veya olabilirlik fonksiyonu \(L(\theta)\)), uygun \(h\) ve \(g\) fonksiyonları yardımıyla:
+</p>
+<div class="math-display">\[ \boxed{f_{\mathbf{X}}(\mathbf{x}; \theta) = h(\mathbf{x}) \, g(\theta, T(\mathbf{x}))} \]</div>
+<p class="course-paragraph">
+    (veya \(L(\theta) = k_1(T(x_1, \dots, x_n); \theta) \, k_2(x_1, \dots, x_n)\)) biçiminde iki parçaya ayrılabiliyorsa — burada \(h(\mathbf{x})\) yalnızca örnekleme bağlı olup \(\theta\)'yı içermez, \(g\) ise \(\theta\) ile yalnızca \(T(\mathbf{x})\) üzerinden etkileşir — bu durumda \(T(\mathbf{X})\), \(\theta\) için <strong>yeterli istatistiktir</strong>.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-ornek">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📝</span>
+    <span class="callout-title">Örnek 1: \(N(\theta, 1)\) Dağılımında Yeterli İstatistik</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} N(\theta, 1)\) olsun. \(\theta\) için yeterli istatistiği Çarpanlara Ayırma Teoremi ile bulunuz.
+</p>
+<p class="course-paragraph">
+    \(\sum_{i=1}^n (x_i - \theta)^2 = \sum_{i=1}^n x_i^2 - 2\theta \sum_{i=1}^n x_i + n\theta^2\) özdeşliğini kullanarak olabilirliği yazalım:
+</p>
+<div class="math-display">\[ \begin{aligned} L(\theta) &= \prod_{i=1}^n \frac{1}{\sqrt{2\pi}} e^{-\frac{(x_i - \theta)^2}{2}} = \left(\frac{1}{\sqrt{2\pi}}\right)^n \exp\left( -\frac{1}{2}\sum_{i=1}^n (x_i - \theta)^2 \right) \\ &= \underbrace{(2\pi)^{-n/2} \exp\left(-\frac{1}{2}\sum_{i=1}^n x_i^2\right)}_{h(\mathbf{x})} \cdot \underbrace{\exp\left(\frac{2\theta \sum_{i=1}^n x_i - n\theta^2}{2}\right)}_{g(\theta, \, T(\mathbf{x}))} \end{aligned} \]</div>
+<p class="course-paragraph">
+    Görüldüğü gibi \(\theta\) parametresi verilerle yalnızca \(\sum_{i=1}^n x_i\) üzerinden etkileşmektedir. Dolayısıyla \(\boxed{T(\mathbf{X}) = \sum_{i=1}^n X_i}\) (veya bire bir dönüşümü olan örneklem ortalaması \(\bar{X}_n\)) \(\theta\) için <strong>yeterli istatistiktir</strong>.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-ornek">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📝</span>
+    <span class="callout-title">Örnek 2: \(\text{Poisson}(\lambda)\) Dağılımının Çarpanlara Ayırma ile Yeterliliği</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} \text{Poisson}(\lambda)\) olsun. \(T = \sum_{i=1}^n X_i\)'nin \(\lambda\) için yeterliliğini Çarpanlara Ayırma Teoremi ile gösteriniz:
+</p>
+<div class="math-display">\[ L(\lambda) = \prod_{i=1}^n \frac{e^{-\lambda}\lambda^{x_i}}{x_i!} = \frac{e^{-n\lambda}\lambda^{\sum_{i=1}^n x_i}}{\prod_{i=1}^n x_i!} = \underbrace{\frac{1}{\prod_{i=1}^n x_i!}}_{h(\mathbf{x})} \cdot \underbrace{e^{-n\lambda}\lambda^{\sum_{i=1}^n x_i}}_{g(T(\mathbf{x}), \, \lambda)} \]</div>
+<p class="course-paragraph">
+    \(h(\mathbf{x})\) ifadesi \(\lambda\)'dan bağımsız, \(g\) ise \(\mathbf{x}\)'e yalnızca \(T(\mathbf{x}) = \sum_{i=1}^n x_i\) üzerinden bağlıdır. Böylece koşulsuz ve zahmetsizce \(\boxed{T(\mathbf{X}) = \sum_{i=1}^n X_i}\) istatistiğinin \(\lambda\) için <strong>yeterli</strong> olduğu görülür.
+</p>
+  </div>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="8-hafta-ozet-tablosu" class="section-title"><span class="title-anchor">§</span> 8. Hafta Hızlı Tekrar ve Karşılaştırma Tablosu</h2>
+<div class="table-container">
+<div class="table-responsive"><table class="academic-table">
+<thead><tr><th scope="col"><strong>Kavram / Teorem</strong></th><th scope="col"><strong>Matematiksel İfade</strong></th><th scope="col"><strong>Temel Anlamı</strong></th></tr></thead><tbody>
+<tr><td><strong>Etkinlik (\(\text{eff}\))</strong></td><td>\(\text{eff}(\hat{\theta}_n) = \dfrac{\text{LB}}{V(\hat{\theta}_n)}, \quad \text{LB} = \dfrac{1}{n I(\theta)}\)</td><td>Yansız tahmin edicinin varyansının CRLB sınırına oranı; \(1\) ise etkindir.</td></tr>
+<tr><td><strong>\(\mu\) Bilinen vs Bilinmeyen \(N(\mu, \sigma^2)\)</strong></td><td>\(\text{eff}(S^2) = 1, \quad \text{eff}(s^2) = \dfrac{n-1}{n}\)</td><td>\(\mu\) bilinmediğinde \(s^2\) sonlu örneklemde etkin değildir, asimptotik etkindir.</td></tr>
+<tr><td><strong>MLE Asimptotik Normalliği</strong></td><td>\(\sqrt{n}(\hat{\theta}_n - \theta_0) \xrightarrow{d} N(0, I(\theta_0)^{-1})\)</td><td>Büyük örneklemde MLE normal dağılır ve varyansı CRLB'ye ulaşır.</td></tr>
+<tr><td><strong>Yeterli İstatistik (Tanım)</strong></td><td>\(f(x_1,\dots,x_n \mid T=t)\) \(\theta\)'dan bağımsız</td><td>\(T\) bilindikten sonra ham veri \(\theta\) hakkında ek bilgi taşımaz.</td></tr>
+<tr><td><strong>Neyman-Fisher Çarpanlara Ayırma</strong></td><td>\(f_{\mathbf{X}}(\mathbf{x};\theta) = h(\mathbf{x})\,g(\theta, T(\mathbf{x}))\)</td><td>Ortak yoğunluğu parçalayarak yeterli istatistiği doğrudan bulma yöntemi.</td></tr>
+</tbody>
+</table></div>
+<p class="table-caption"><strong>Açıklama:</strong> 8. Hafta Etkinlik, Asimptotik Normallik ve Yeterlilik Özeti</p>
+</div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+        <a href="hafta-07.html" class="btn-secondary">⬅️ Hafta 7</a>
+        <a href="index.html" class="btn-secondary">📚 Ders Ana Sayfası</a>
+        <a href="hafta-09.html" class="btn-primary">Hafta 9 ➡️</a>
+      </div>
+    </main>
+  </div>
+
+  
+<footer>
+  <div class="container" style="max-width: 960px; margin: 0 auto; padding: 0 1rem;">
+    <p><strong>Master Statistics</strong> • GitHub Pages ile Barındırılmaktadır</p>
+    <p style="margin-top: 0.5rem; font-size: 0.85rem;">Tüm matematiksel formüller yerel MathJax 3 motoru ile işlenmektedir.</p>
+  </div>
+</footer>
+
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/week-charts.js"></script>
+</body>
+</html>

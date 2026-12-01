@@ -28,6 +28,14 @@
       ["estimator-targets", "Yansiz ve yanli tahmin edicilerin hedef etrafindaki dagilimini karsilastiran sema."],
       ["poisson-parity-estimator", "Poisson modelinde eksi bir us X tahmin edicisinin ayrik degerleri ve hedef parametre fonksiyonu."],
       ["parametric-density", "f x theta yogunluk ailesi icin uc farkli theta degeri."]
+    ],
+    8: [
+      ["variance-efficiency", "Bilinen ve bilinmeyen ortalama altinda orneklem varyanslarinin CRLB ile karsilastirmasi."],
+      ["asymptotic-normality", "Orneklem buyuklugu arttikca MLE dagiliminin gercek parametre etrafinda keskinlesmesi."]
+    ],
+    9: [
+      ["rao-blackwell-variance", "Poisson e^(-theta) tahmini icin W, Rao-Blackwell MVUE ve CRLB varyanslarinin karsilastirmasi."],
+      ["mvue-roadmap", "Yansiz tahmin ediciden yeterlilik, Rao-Blackwell, tamlik ve Lehmann-Scheffe ile MVUE'ye giden yol."]
     ]
   };
 
@@ -592,6 +600,123 @@
     });
   }
 
+  function drawVarianceEfficiency(canvas, palette) {
+    plotCanvas(canvas, {
+      xMin: 2, xMax: 25, yMin: 0, yMax: 2.15,
+      xTicks: [2, 5, 10, 15, 20, 25], yTicks: [0, 0.5, 1, 1.5, 2],
+      xLabel: "orneklem buyuklugu n", yLabel: "varyans (theta=1)"
+    }, palette, chart => {
+      curve(chart, value => 2 / value, 2, 25, palette.blue);
+      curve(chart, value => 2 / (value - 1), 2, 25, palette.red, { dash: [7, 5] });
+      legend(chart, [
+        { color: palette.blue, label: "V(S^2)=CRLB=2/n" },
+        { color: palette.red, label: "V(s^2)=2/(n-1)", dash: [7, 5] }
+      ], palette);
+    });
+  }
+
+  function drawAsymptoticNormality(canvas, palette) {
+    plotCanvas(canvas, {
+      xMin: 0.5, xMax: 3.5, yMin: 0, yMax: 3.3,
+      xTicks: [0.5, 1, 1.5, 2, 2.5, 3, 3.5], yTicks: [0, 1, 2, 3],
+      xLabel: "theta_hat", yLabel: "asimptotik yogunluk"
+    }, palette, chart => {
+      const approxNormal = n => value => {
+        const sigma = 1 / Math.sqrt(n);
+        const z = (value - 2) / sigma;
+        return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
+      };
+      curve(chart, approxNormal(5), 0.5, 3.5, palette.blue);
+      curve(chart, approxNormal(20), 0.5, 3.5, palette.red, { dash: [7, 5] });
+      curve(chart, approxNormal(60), 0.5, 3.5, palette.green, { dash: [2, 4] });
+      marker(chart, 2, "theta0=2", palette);
+      legend(chart, [
+        { color: palette.blue, label: "n=5" },
+        { color: palette.red, label: "n=20", dash: [7, 5] },
+        { color: palette.green, label: "n=60", dash: [2, 4] }
+      ], palette);
+    });
+  }
+
+  function drawRaoBlackwellVariance(canvas, palette) {
+    plotCanvas(canvas, {
+      xMin: 0.1, xMax: 3, yMin: 0, yMax: 0.28,
+      xTicks: [0.5, 1, 1.5, 2, 2.5, 3], yTicks: [0, 0.05, 0.1, 0.15, 0.2, 0.25],
+      xLabel: "theta (n=2)", yLabel: "varyans"
+    }, palette, chart => {
+      curve(chart, value => Math.exp(-value) * (1 - Math.exp(-value)), 0.1, 3, palette.red, { dash: [7, 5] });
+      curve(chart, value => Math.exp(-2 * value) * (Math.exp(value / 2) - 1), 0.1, 3, palette.blue);
+      curve(chart, value => (value * Math.exp(-2 * value)) / 2, 0.1, 3, palette.green, { dash: [2, 4] });
+      legend(chart, [
+        { color: palette.red, label: "Var(W)", dash: [7, 5] },
+        { color: palette.blue, label: "Var(MVUE)" },
+        { color: palette.green, label: "CRLB", dash: [2, 4] }
+      ], palette);
+    });
+  }
+
+  function drawMvueRoadmap(canvas, palette) {
+    const chart = plot(canvas, {
+      xMin: 0, xMax: 10, yMin: 0, yMax: 8,
+      xTicks: [], yTicks: [], xLabel: "", yLabel: ""
+    }, palette);
+    if (!chart) return;
+    const { context, x, y } = chart;
+    const nodes = [
+      { key: "w", label: "Yansiz W + Yeterli T", x: 2.3, y: 6.2, color: palette.blue },
+      { key: "rb", label: "Rao-Blackwell: E(W|T)", x: 7.7, y: 6.2, color: palette.purple },
+      { key: "comp", label: "+ Tamlik (Completeness)", x: 2.3, y: 1.8, color: palette.orange },
+      { key: "mvue", label: "Tek MVUE (Lehmann-Scheffe)", x: 7.7, y: 1.8, color: palette.green }
+    ];
+    const pos = Object.fromEntries(nodes.map(node => [node.key, { x: x(node.x), y: y(node.y) }]));
+    const arrow = (from, to, label) => {
+      const a = pos[from];
+      const b = pos[to];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len;
+      const uy = dy / len;
+      const sx = a.x + ux * 88;
+      const sy = a.y + uy * 26;
+      const ex = b.x - ux * 90;
+      const ey = b.y - uy * 26;
+      context.strokeStyle = palette.muted;
+      context.fillStyle = palette.muted;
+      context.lineWidth = 1.8;
+      context.beginPath();
+      context.moveTo(sx, sy);
+      context.lineTo(ex, ey);
+      context.stroke();
+      context.beginPath();
+      context.moveTo(ex, ey);
+      context.lineTo(ex - ux * 9 - uy * 5, ey - uy * 9 + ux * 5);
+      context.lineTo(ex - ux * 9 + uy * 5, ey - uy * 9 - ux * 5);
+      context.closePath();
+      context.fill();
+      if (Math.abs(ux) < 0.2) {
+        context.textAlign = "right";
+        context.fillText(label, sx - 10, (sy + ey) / 2 + 4);
+      } else {
+        context.textAlign = "center";
+        context.fillText(label, (sx + ex) / 2, (sy + ey) / 2 - 8);
+      }
+    };
+    arrow("w", "rb", "kosullu beklenti");
+    arrow("rb", "mvue", "varyans duser");
+    arrow("comp", "mvue", "tek yansiz");
+    nodes.forEach(node => {
+      const p = pos[node.key];
+      context.fillStyle = node.color;
+      context.beginPath();
+      context.roundRect(p.x - 86, p.y - 24, 172, 48, 10);
+      context.fill();
+      context.fillStyle = "#ffffff";
+      context.textAlign = "center";
+      context.fillText(node.label, p.x, p.y + 4);
+    });
+  }
+
   const drawers = {
     "poisson-pmf": drawPoisson,
     "cauchy-normal": drawCauchy,
@@ -609,7 +734,11 @@
     "crlb-sample-size": drawCrlb,
     "estimator-targets": drawTargets,
     "poisson-parity-estimator": drawParityEstimator,
-    "parametric-density": drawParametricDensity
+    "parametric-density": drawParametricDensity,
+    "variance-efficiency": drawVarianceEfficiency,
+    "asymptotic-normality": drawAsymptoticNormality,
+    "rao-blackwell-variance": drawRaoBlackwellVariance,
+    "mvue-roadmap": drawMvueRoadmap
   };
 
   function weekFor(node) {

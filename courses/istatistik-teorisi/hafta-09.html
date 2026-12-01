@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9. Hafta: Minimum Varyans Yansız Tahmin Ediciler (MVUE) - İstatistik Teorisi</title>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261123-notebook">
+  
+  <!-- MathJax Local Engine (Zero External Dependencies) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script src="../../assets/js/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+  
+<nav class="navbar">
+  <a href="../../index.html" class="nav-brand">
+    <span class="logo-badge">MS</span>
+    <span>Master Statistics</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../../index.html" class="">Ana Sayfa</a></li>
+    <li><a href="../../courses/istatistik-teorisi/index.html" class="active">İstatistik Teorisi</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Konu, teorem ara...">
+    </div>
+    <button class="btn-icon" id="theme-toggle" title="Tema Değiştir">🌙</button>
+  </div>
+</nav>
+
+
+  <div class="layout-container">
+    <aside class="sidebar">
+      <div class="sidebar-title">Gezinti</div>
+      <ul class="sidebar-menu" style="margin-bottom: 1.5rem;">
+        <li><a href="index.html">📖 Tüm Dersi Gör</a></li>
+        <li><a href="../../index.html">🏠 Portala Dön</a></li>
+      </ul>
+      <div class="sidebar-title">Tüm Haftalar</div>
+      <ul class="sidebar-menu">
+        <li><a href="hafta-01.html" class="">Hafta 1</a></li><li><a href="hafta-02.html" class="">Hafta 2</a></li><li><a href="hafta-03.html" class="">Hafta 3</a></li><li><a href="hafta-04.html" class="">Hafta 4</a></li><li><a href="hafta-05.html" class="">Hafta 5</a></li><li><a href="hafta-06.html" class="">Hafta 6</a></li><li><a href="hafta-07.html" class="">Hafta 7</a></li><li><a href="hafta-08.html" class="">Hafta 8</a></li><li><a href="hafta-09.html" class="active">Hafta 9</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div style="margin-bottom: 2rem;">
+        <span style="color: var(--primary); font-weight: 700; font-size: 0.9rem;">İSTATİSTİK TEORİSİ • BÖLÜM 9</span>
+        <h1 class="course-main-title">9. Hafta: Minimum Varyans Yansız Tahmin Ediciler (MVUE)</h1>
+      </div>
+
+      <div class="week-body">
+        <div class="course-abstract"><strong>📌 Bölüm Özeti:</strong> 7. ve 8. haftalarda incelediğimiz <strong>Yansızlık</strong>, <strong>Rao-Cramér Alt Sınırı (CRLB)</strong> ve <strong>Yeterli İstatistik</strong> kavramlarını bu hafta tek bir çatıda birleştiriyoruz. <strong>Minimum Varyanslı Yansız Tahmin Edici (MVUE)</strong> tanımı ile CRLB'nin yetersiz kaldığı durumları inceliyor; <strong>Rao-Blackwell Teoremi</strong>, <strong>Lehmann-Scheffé Teklik Teoremi</strong>, <strong>Tamlık (Completeness)</strong> ve <strong>Tam Yeterli İstatistikler</strong> üzerinden sistematik olarak MVUE üretmeyi öğreniyoruz.</div>
+<hr class="my-4"/>
+
+<h2 id="buyuk-resim-9-hafta" class="section-title"><span class="title-anchor">§</span> Büyük Resim: CRLB Yetmediğinde En İyi Yansız Tahmini Nasıl Buluruz?</h2>
+<div class="callout callout-sezgi">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">💡</span>
+    <span class="callout-title">Sezgisel Bakış &amp; Mantık: Yeterlilik + Tamlık = Kusursuz Yansız Tahmin</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    7. haftada gördüğümüz üzere yansızlık önemli bir özellik olmasına rağmen tek başına bir tahmin ediciyi yeterince iyi yapmaz (örneğin sadece ilk gözlem \(X_1\)'i kullanmak da \(\mu\) için yansızdır ama diğer \(n-1\) gözlemi çöpe attığı için varyansı büyüktür). En iyi tahmin edici, yansız tahmin ediciler arasında <strong>minimum varyansa</strong> sahip olan tahmin edicidir (<strong>MVUE</strong>).
+</p>
+<p class="course-paragraph">
+    Peki 6. ve 8. haftalardaki <strong>Rao-Cramér Alt Sınırı (RCLB)</strong> neden her zaman yeterli olmaz? İşte bu haftanın çıkış noktası:
+</p>
+<ol class="course-ordered-list">
+<li>Bazı durumlarda tahmin edicinin varyansı kapalı formda hesaplanamaz; bu yüzden RCLB ile karşılaştırılıp etkinliği kontrol edilemez.</li>
+<li>Bazı durumlarda ise en iyi yansız tahmin edici (MVUE) gerçekten vardır ancak varyansı RCLB'den kesin olarak büyüktür (yani <strong>etkinliği 1 değildir</strong>).</li>
+</ol>
+<p class="course-paragraph">
+    Bu nedenle, varyans ve etkinlik hesaplamaya gerek kalmadan doğrudan MVUE'yi üreten iki güçlü teoreme başvuracağız: <strong>Rao-Blackwell</strong> ve <strong>Lehmann-Scheffé</strong>.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-tanim">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📘</span>
+    <span class="callout-title">Tanım: Minimum Varyanslı Yansız Tahmin Edici (MVUE / UMVUE)</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(\hat{\theta}\), \(\theta\) (veya \(\tau(\theta)\)) parametresi için bir tahmin edici olsun. Eğer her \(\theta \in \Theta\) için:
+</p>
+<div class="math-display">\[ E_\theta(\hat{\theta}) = \theta \qquad \text{ve} \qquad V_\theta(\hat{\theta}) \le V_\theta(\tilde{\theta}) \]</div>
+<p class="course-paragraph">
+    koşulları sağlanıyorsa (burada \(\tilde{\theta}\), \(\theta\) için diğer tüm yansız tahmin edicileri ifade eder), \(\hat{\theta}\) tahmin edicisine <strong>Minimum Varyanslı Yansız Tahmin Edici (MVUE)</strong> denir.
+</p>
+  </div>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="rao-blackwell-teoremi" class="section-title"><span class="title-anchor">§</span> Rao-Blackwell Teoremi ve Koşullu Beklenen Değer İle İyileştirme</h2>
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">Teorem: Rao-Blackwell Teoremi</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n\) parametresi \(\theta\) olan kitleden gelen bir örneklem olsun. \(r(\theta)\) parametre fonksiyonunun herhangi bir yansız tahmin edicisi \(W\) ve \(\theta\) için <strong>yeterli istatistik</strong> \(T\) verilsin. Bu durumda koşullu beklenen değer olarak tanımlanan:
+</p>
+<div class="math-display">\[ \varphi(T) = E(W \mid T) \]</div>
+<p class="course-paragraph">
+    tahmin edicisi \(r(\theta)\) için yine <strong>yansızdır</strong> ve varyansı \(W\)'nin varyansından daha küçüktür (veya ona eşittir):
+</p>
+<div class="math-display">\[ \boxed{E_\theta\big(\varphi(T)\big) = r(\theta) \qquad \text{ve} \qquad \text{Var}_\theta\big(\varphi(T)\big) \le \text{Var}_\theta(W)} \]</div>
+  </div>
+</div>
+
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">İspat: İteratif Beklenen Değer ve Toplam Varyans Yasası</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Hatırlatma — <strong>Toplam Varyans Yasası (Law of Total Variance):</strong> Herhangi iki \(Y, X\) rastgele değişkeni için \(\text{Var}(Y) = E\big[\text{Var}(Y \mid X)\big] + \text{Var}\big[E(Y \mid X)\big]\)'dir.
+</p>
+<ol class="course-ordered-list">
+<li><strong>\(\varphi(T)\)'nin Geçerli Bir İstatistik Oluşu:</strong> \(T\), \(\theta\) için yeterli istatistik olduğundan, \(T\) verildiğinde \(\mathbf{X} = (X_1, \dots, X_n)\)'in koşullu dağılımı \(\theta\)'ya bağlı değildir. Dolayısıyla \(\varphi(T) = E(W(\mathbf{X}) \mid T)\) koşullu beklenen değeri de bilinmeyen \(\theta\) parametresine bağlı değildir; yani geçerli bir istatistiktir.</li>
+<li><strong>Yansızlık:</strong> Koşullu beklenen değerin iteratiflik özelliğinden:
+<div class="math-display">\[ E_\theta\big(\varphi(T)\big) = E_\theta\big[E(W \mid T)\big] = E_\theta(W) = r(\theta) \]</div>
+Böylece \(\varphi(T)\), \(r(\theta)\) için yansızdır.</li>
+<li><strong>Varyansın Küçülmesi:</strong> Toplam varyans açılımını \(W\) ve \(T\) için yazalım:
+<div class="math-display">\[ \text{Var}_\theta(W) = \text{Var}_\theta\big[E(W \mid T)\big] + E_\theta\big[\text{Var}(W \mid T)\big] = \text{Var}_\theta\big(\varphi(T)\big) + \underbrace{E_\theta\big[\text{Var}(W \mid T)\big]}_{\ge \, 0} \]</div>
+Her \(T\) değeri için koşullu varyans \(\text{Var}(W \mid T) \ge 0\) olduğundan \(E_\theta[\text{Var}(W \mid T)] \ge 0\)'dır. Dolayısıyla:
+<div class="math-display">\[ \text{Var}_\theta\big(\varphi(T)\big) \le \text{Var}_\theta(W) \]</div>
+elde edilir. (Eşitlik yalnızca \(W\) zaten \(T\)'nin bir fonksiyonuysa gerçekleşir; aksi halde varyans <strong>kesin olarak azalır</strong>.)
+</li>
+</ol>
+  </div>
+</div>
+
+<div class="callout callout-sezgi">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">💡</span>
+    <span class="callout-title">Sezgisel Bakış &amp; Mantık: Rao-Blackwell Tek Başına MVUE'yi Garanti Eder mi?</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Rao-Blackwell Teoremi elimizdeki kaba bir \(W\) tahmin edicisini yeterli \(T\)'ye koşullayarak iyileştirir. Ancak şu kritik soruyu yanıtlamaz: <em>"Başka bir \(W'\) ile başlasaydık daha da küçük varyanslı bir \(\varphi'(T)\) elde edebilir miydik?"</em> İşte bu noktada önce MVUE'nin tekliğini (varsa benzersiz olduğunu), ardından <strong>Tamlık (Completeness)</strong> kavramıyla bulduğumuz tahmin edicinin kesinlikle MVUE olduğunu göstereceğiz.
+</p>
+  </div>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="lehmann-scheffe-teklik" class="section-title"><span class="title-anchor">§</span> MVUE'nin Tekliği (Lehmann-Scheffé Teklik Teoremi)</h2>
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">Teorem &amp; İspat: MVUE Varsa Tektir</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    <strong>Teorem:</strong> Herhangi bir \(W\) tahmin edicisi \(r(\theta)\) için MVUE ise, (olasılık \(1\) ile) <strong>tektir</strong>.
+</p>
+<p class="course-paragraph">
+<br/>
+<strong>İspat (Olmayana Ergi Yöntemi):</strong>
+</p>
+<ol class="course-ordered-list">
+<li>\(W\)'den farklı, \(W^+\) gibi başka bir MVUE bulunduğunu kabul edelim. Bu durumda her ikisi de yansız ve minimum varyanslı olduğundan:
+<div class="math-display">\[ E_\theta(W) = E_\theta(W^+) = r(\theta) \qquad \text{ve} \qquad \text{Var}_\theta(W) = \text{Var}_\theta(W^+) \]</div>
+</li>
+<li>İkisinin aritmetik ortalaması olan \(W^* = \frac{W + W^+}{2}\) tahmin edicisini tanımlayalım. Beklenen değerin doğrusallığından:
+<div class="math-display">\[ E_\theta(W^*) = \frac{E_\theta(W) + E_\theta(W^+)}{2} = \frac{r(\theta) + r(\theta)}{2} = r(\theta) \]</div>
+yani \(W^*\) da \(r(\theta)\) için yansızdır.</li>
+<li>Cauchy-Schwarz eşitsizliğinden \(|\text{Cov}(W, W^+)| \le \sqrt{\text{Var}(W)\text{Var}(W^+)} = \text{Var}(W)\) olduğundan \(W^*\)'nin varyansı:
+<div class="math-display">\[ \begin{aligned} \text{Var}(W^*) &= \text{Var}\left(\frac{W + W^+}{2}\right) = \frac{1}{4}\text{Var}(W) + \frac{1}{4}\text{Var}(W^+) + \frac{1}{2}\text{Cov}(W, W^+) \\ &\le \frac{1}{4}\text{Var}(W) + \frac{1}{4}\text{Var}(W) + \frac{1}{2}\sqrt{\text{Var}(W)\text{Var}(W^+)} = \text{Var}(W) \end{aligned} \]</div>
+</li>
+<li>\(W\) zaten MVUE (minimum varyanslı) olduğundan \(\text{Var}(W^*) &lt; \text{Var}(W)\) olamaz; bu nedenle \(\text{Var}(W^*) = \text{Var}(W)\) olmak zorundadır. Bu eşitlik ise ancak Cauchy-Schwarz sınırında, yani \(\text{Cov}(W, W^+) = \text{Var}(W) = \text{Var}(W^+)\) iken sağlanır. Bu durumda \(\text{Var}(W - W^+) = \text{Var}(W) + \text{Var}(W^+) - 2\text{Cov}(W, W^+) = 0\) ve \(E(W - W^+) = 0\) olur; yani olasılık \(1\) ile \(W = W^+\)'dır.</li>
+<li>Farklı bir MVUE olduğu varsayımı çelişkiye yol açtığından, <strong>MVUE varsa tektir</strong>.</li>
+</ol>
+  </div>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="rao-blackwell-uygulamasi" class="section-title"><span class="title-anchor">§</span> Çözümlü Rao-Blackwell Uygulaması: Poisson'da \(e^{-\theta}\) Tahmini</h2>
+<div class="callout callout-odev">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">✏️</span>
+    <span class="callout-title">Çözümlü Örnek: \(P(X = 0) = e^{-\theta}\) Olasılığının MVUE Tahmin Edicisi</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} \text{Poisson}(\theta)\), \(P(X = x) = \frac{e^{-\theta}\theta^x}{x!}\) olsun. (6. haftada RCLB'den \(\theta\)'nın MVUE tahmin edicisinin \(\bar{X}_n\) olduğunu göstermiştik.) Şimdi \(r(\theta) = P(X = 0) = e^{-\theta}\) olasılığının MVUE tahmin edicisini Rao-Blackwell yöntemiyle bulunuz.
+</p>
+<p class="course-paragraph">
+<br/>
+<strong>Adım Adım Çözüm:</strong>
+</p>
+<ol class="course-ordered-list">
+<li><strong>Yeterli İstatistik ve Başlangıç (Kaba) Yansız Tahmin Edici:</strong> 8. haftadan bildiğimiz üzere \(T = \sum_{i=1}^n X_i\), \(\theta\) için yeterli (ve tam) istatistiktir. \(r(\theta) = e^{-\theta}\) için yalnızca ilk gözleme bakan basit bir yansız tahmin edici seçelim:
+<div class="math-display">\[ W = \begin{cases} 1, &amp; X_1 = 0 \\ 0, &amp; \text{diğer durumlarda} \end{cases} \]</div>
+\(W\) sadece \(0\) ve \(1\) değerlerini alan bir Bernoulli değişkeni olup:
+<div class="math-display">\[ E_\theta(W) = 1 \cdot P(W = 1) + 0 \cdot P(W = 0) = P(W = 1) = P(X_1 = 0) = e^{-\theta} = r(\theta) \]</div>
+Yani \(W\), \(r(\theta) = e^{-\theta}\) için yansızdır.</li>
+<li><strong>Yardımcı Dağılımlar:</strong> \(T = \sum_{i=1}^n X_i \sim \text{Poisson}(n\theta)\) olup \(P(T = t) = \frac{e^{-n\theta}(n\theta)^t}{t!}\) şeklindedir. Ayrıca \(X_1\) ile \(X_2, \dots, X_n\) bağımsız olduğundan:
+<div class="math-display">\[ Y = X_2 + X_3 + \dots + X_n \sim \text{Poisson}\big((n-1)\theta\big) \]</div>
+ve \(X_1\) ile \(Y\) birbirinden bağımsızdır.</li>
+<li><strong>Koşullu Beklenen Değer \(\varphi(t) = E(W \mid T = t)\) Hesabı:</strong>
+<div class="math-display">\[ \begin{aligned} \varphi(t) &= E(W \mid T = t) = 0 \cdot P(W = 0 \mid T = t) + 1 \cdot P(W = 1 \mid T = t) \\ &= P(W = 1 \mid T = t) = P(X_1 = 0 \mid T = t) = \frac{P(X_1 = 0, \, T = t)}{P(T = t)} \\ &= \frac{P(X_1 = 0, \, X_2 + \dots + X_n = t)}{P(X_1 + X_2 + \dots + X_n = t)} = \frac{P(X_1 = 0) \, P(X_2 + \dots + X_n = t)}{P(T = t)} \\ &= \frac{e^{-\theta} \cdot \dfrac{e^{-(n-1)\theta}\big((n-1)\theta\big)^t}{t!}}{\dfrac{e^{-n\theta}(n\theta)^t}{t!}} = \frac{e^{-n\theta}\theta^t / t!}{e^{-n\theta}\theta^t / t!} \cdot \frac{(n-1)^t}{n^t} = \left(\frac{n-1}{n}\right)^t = \left(1 - \frac{1}{n}\right)^t \end{aligned} \]</div>
+</li>
+<li><strong>Sonuç ve Asimptotik Karşılaştırma:</strong> \(T = \sum_{i=1}^n X_i\) yerine konursa \(r(\theta) = e^{-\theta}\) için MVUE tahmin edicisi:
+<div class="math-display">\[ \boxed{\varphi(T) = E(W \mid T) = \left(1 - \frac{1}{n}\right)^{\sum_{i=1}^n X_i}} \]</div>
+(T tam yeterli olduğu için bu iyileştirilmiş tahmin edici doğrudan MVUE'dir.) Dikkat edilirse \(n \to \infty\) iken \(\left(1 - \frac{1}{n}\right)^n \to e^{-1}\) olduğundan:
+<div class="math-display">\[ \varphi(T) = \left[\left(1 - \frac{1}{n}\right)^n\right]^{\bar{X}_n} \longrightarrow e^{-\bar{X}_n} \]</div>
+yani büyük örneklemde \(e^{-\theta}\)'nın En Çok Olabilirlik Tahmini (MLE) olan \(e^{-\bar{X}_n}\)'ye yakınsar!</li>
+<li><strong>Neden Bu Örnek CRLB'nin Sınırını Gösterir?</strong> \(W\)'nin varyansı \(\text{Var}(W) = e^{-\theta}(1 - e^{-\theta})\), \(\varphi(T)\)'nin varyansı ise \(\text{Var}(\varphi(T)) = e^{-2\theta}(e^{\theta/n} - 1)\)'dir. Oysa \(r(\theta) = e^{-\theta}\) için Cramér-Rao Alt Sınırı \(\text{CRLB} = \frac{[r'(\theta)]^2}{n I(\theta)} = \frac{\theta e^{-2\theta}}{n}\)'dir. \(e^{\theta/n} - 1 &gt; \frac{\theta}{n}\) olduğundan sonlu \(n\) için \(\text{Var}(\varphi(T)) &gt; \text{CRLB}\)'dir! Yani \(\varphi(T)\) <strong>MVUE olmasına rağmen RCLB'ye ulaşamaz (\(\text{eff} &lt; 1\))</strong> — bu da bölümün girişindeki 2. uyarının canlı kanıtıdır.</li>
+</ol>
+  </div>
+</div>
+
+<div class="table-container">
+<div class="tikz-diagram-card">
+  <div class="tikz-diagram-header">Grafik</div>
+</div>
+<p class="table-caption"><strong>Açıklama:</strong> \(n=2\) için \(e^{-\theta}\) tahmininde kaba yansız tahmin edici \(\text{Var}(W)\), Rao-Blackwell MVUE \(\text{Var}(\varphi(T))\) ve teorik CRLB eğrilerinin karşılaştırması.</p>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="tamlik-ve-lehmann-scheffe" class="section-title"><span class="title-anchor">§</span> Tamlık (Completeness) ve Lehmann-Scheffé Teoremi</h2>
+<div class="callout callout-tanim">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">📘</span>
+    <span class="callout-title">Tanım: Tam İstatistik (Complete Statistic)</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(T = T(X_1, X_2, \dots, X_n)\) bir istatistik olsun. \(T\)'nin herhangi bir ölçülebilir \(h(\cdot)\) fonksiyonu için:
+</p>
+<div class="math-display">\[ E_\theta\big(h(T)\big) = 0, \quad \forall \theta \in \Theta \quad \implies \quad P_\theta\big(h(T) = 0\big) = 1 \quad (\text{yani } h(t) = 0) \]</div>
+<p class="course-paragraph">
+    koşulu yalnızca önemsiz \(h(t) = 0\) fonksiyonu için sağlanıyorsa, \(T\) istatistiğine <strong>tam (complete)</strong> istatistik denir. Başka bir deyişle, tam bir istatistiğin \(0\)'ın yansız tahmin edicisi olabilen sıfırdan farklı hiçbir fonksiyonu yoktur.
+</p>
+  </div>
+</div>
+
+<div class="callout callout-teorem">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">🟣</span>
+    <span class="callout-title">Teorem: Lehmann-Scheffé Teoremi (Tamlık İle MVUE Kurma)</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(T\), \(\theta\) parametresi için <strong>tam ve yeterli istatistik</strong> olsun. Eğer \(\hat{\theta} = g(T)\) biçiminde tanımlanan bir istatistik \(\theta\) (veya \(r(\theta)\)) için yansız ise, yani \(E_\theta(g(T)) = \theta\) sağlanıyorsa, bu durumda \(\hat{\theta} = g(T)\), \(\theta\) için <strong>en küçük varyanslı yansız tahmin edici (MVUE)</strong>'dir (ve tektir).
+</p>
+<p class="course-paragraph">
+<br/>
+<strong>İspat (Rao-Blackwell + Tamlık Birleşimi):</strong>
+</p>
+<ol class="course-ordered-list">
+<li>\(\tilde{\theta}\), \(\theta\) için başka herhangi bir yansız tahmin edici olsun (\(E_\theta(\tilde{\theta}) = \theta\)).</li>
+<li>\(T\) yeterli istatistik olduğundan <strong>Rao-Blackwell Teoremi</strong> gereği \(\psi(T) = E(\tilde{\theta} \mid T)\) istatistiği de yansızdır (\(E_\theta(\psi(T)) = \theta\)) ve \(\text{Var}_\theta(\psi(T)) \le \text{Var}_\theta(\tilde{\theta})\) sağlanır.</li>
+<li>Şimdi \(h(T) = g(T) - \psi(T)\) farkını tanımlayalım. Her \(\theta \in \Theta\) için:
+<div class="math-display">\[ E_\theta\big(h(T)\big) = E_\theta\big(g(T)\big) - E_\theta\big(\psi(T)\big) = \theta - \theta = 0 \]</div>
+</li>
+<li>\(T\) <strong>tam</strong> bir istatistik olduğundan bu koşul \(P_\theta(h(T) = 0) = 1\), yani \(g(T) = \psi(T)\) (olasılık \(1\) ile) olmasını zorunlu kılar.</li>
+<li>Sonuç olarak \(\text{Var}_\theta(g(T)) = \text{Var}_\theta(\psi(T)) \le \text{Var}_\theta(\tilde{\theta})\) elde edilir. \(\tilde{\theta}\) keyfi bir yansız tahmin edici olduğundan \(g(T)\) <strong>MVUE</strong>'dir!</li>
+</ol>
+  </div>
+</div>
+
+<div class="callout callout-odev">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">✏️</span>
+    <span class="callout-title">Çözümlü Alıştırma: Poisson Dağılımında Tamlık İspatı ve MVUE</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    \(X_1, X_2, \dots, X_n \overset{\text{i.i.d.}}{\sim} \text{Poisson}(\theta)\) (\(\theta &gt; 0\)) ve \(T = \sum_{i=1}^n X_i\) olsun. \(T\)'nin tam olduğunu gösteriniz ve \(\theta\) için MVUE'yi bulunuz.
+</p>
+<p class="course-paragraph">
+<br/>
+<strong>Adım Adım Çözüm:</strong>
+</p>
+<ol class="course-ordered-list">
+<li><strong>\(T\)'nin Dağılımı:</strong> \(T = \sum_{i=1}^n X_i \sim \text{Poisson}(n\theta)\) olup olasılık kütle fonksiyonu:
+<div class="math-display">\[ P_\theta(T = t) = \frac{e^{-n\theta}(n\theta)^t}{t!}, \qquad t = 0, 1, 2, \dots \]</div>
+</li>
+<li><strong>Tamlık İspatı:</strong> Herhangi bir \(h(\cdot)\) fonksiyonu için \(\forall \theta &gt; 0\) altında \(E_\theta(h(T)) = 0\) olduğunu varsayalım:
+<div class="math-display">\[ E_\theta\big(h(T)\big) = \sum_{t=0}^\infty h(t) \frac{e^{-n\theta}(n\theta)^t}{t!} = e^{-n\theta} \sum_{t=0}^\infty \left(\frac{h(t) \, n^t}{t!}\right) \theta^t = 0 \]</div>
+Tüm \(\theta &gt; 0\) değerleri için \(e^{-n\theta} &gt; 0\) olduğundan bu eşitlik yalnızca kuvvet serisinin sıfır olmasıyla mümkündür:
+<div class="math-display">\[ \sum_{t=0}^\infty \left(\frac{h(t) \, n^t}{t!}\right) \theta^t = 0, \qquad \forall \theta &gt; 0 \]</div>
+Bir kuvvet serisinin açık bir aralıkta özdeş sıfır olması, tüm katsayılarının sıfır olmasını gerektirir:
+<div class="math-display">\[ \frac{h(t) \, n^t}{t!} = 0 \implies \boxed{h(t) = 0}, \qquad \forall t \in \{0, 1, 2, \dots\} \]</div>
+Dolayısıyla \(T = \sum_{i=1}^n X_i\) istatistiği <strong>tamdır</strong>.</li>
+<li><strong>MVUE'nin Bulunması:</strong> 8. haftada \(T\)'nin \(\theta\) için <strong>yeterli</strong> olduğunu göstermiştik; şimdi <strong>tam</strong> olduğunu da ispatladık. \(g(T) = \frac{T}{n}\) fonksiyonunu seçelim:
+<div class="math-display">\[ E_\theta\big(g(T)\big) = E_\theta\left(\frac{T}{n}\right) = \frac{1}{n} E_\theta(T) = \frac{n\theta}{n} = \theta \]</div>
+\(g(T) = \frac{T}{n} = \bar{X}_n\) hem tam yeterli istatistiğin bir fonksiyonudur hem de \(\theta\) için yansızdır. O halde Lehmann-Scheffé Teoremi gereğince \(\boxed{\bar{X}_n}\) parametresi \(\theta\) için <strong>MVUE</strong>'dir.</li>
+</ol>
+  </div>
+</div>
+
+<div class="callout callout-sezgi">
+  <div class="callout-header">
+<p class="course-paragraph">
+    <span class="callout-icon">💡</span>
+    <span class="callout-title">Tamlık için İstatistiksel Yorum: Tamlık Bize Ne Anlatır?</span>
+</p>
+  </div>
+  <div class="callout-body">
+<p class="course-paragraph">
+    Yeterli bir istatistik \(T\), parametre \(\theta\) hakkındaki tüm bilgiyi korur; ancak <strong>fazladan gürültü</strong> (parametreden bağımsız veya sıfır beklentili bir yapı) barındırabilir. Örneğin, \(X_1, X_2 \sim N(\theta, 1)\) için \((X_1, X_2)\) ikilisinin tamamı da yeterli istatistiktir; fakat \(h(X_1, X_2) = X_1 - X_2\) fonksiyonunun beklenen değeri her \(\theta\) için \(E_\theta(X_1 - X_2) = \theta - \theta = 0\) olmasına rağmen \(X_1 - X_2 \not\equiv 0\)'dır! Yani \((X_1, X_2)\) yeterli olmasına rağmen <strong>tam değildir</strong>; çünkü içinde \(\theta\)'dan bağımsız bir gürültü bileşeni (\(X_1 - X_2\)) taşımaktadır.
+</p>
+<p class="course-paragraph">
+    Buna karşılık \(T\) hem <strong>yeterli</strong> hem de <strong>tam</strong> olduğunda:
+</p>
+<ul class="course-list">
+<li><strong>Minimal Veri Sıkıştırma:</strong> \(T\)'nin içinde \(\theta\)'ya dair hiçbir bilgi kaybı yoktur (yeterlilik) ve sıfır ortalamalı hiçbir gereksiz serbestlik / gürültü fazlalığı da kalmamıştır (tamlık).</li>
+<li><strong>Yansız Fonksiyonun Tekliği:</strong> Tamlık, aynı parametreyi tahmin eden iki farklı yansız \(g_1(T)\) ve \(g_2(T)\) fonksiyonunun var olmasını imkansız kılar (çünkü \(E[g_1(T)-g_2(T)]=0 \implies g_1(T)=g_2(T)\)). Bu yüzden tam yeterli bir istatistik üzerinden kurduğunuz <em>herhangi bir</em> yansız tahmin edici, otomatik olarak <strong>tek ve en düşük varyanslı (MVUE)</strong> tahmin edici olmak zorundadır.</li>
+</ul>
+  </div>
+</div>
+
+<div class="table-container">
+<div class="tikz-diagram-card">
+  <div class="tikz-diagram-header">Grafik</div>
+</div>
+<p class="table-caption"><strong>Açıklama:</strong> Yansız tahmin edici \(W\)'den Yeterlilik, Rao-Blackwell, Tamlık ve Lehmann-Scheffé adımlarıyla tek MVUE'ye ulaşma akışı.</p>
+</div>
+
+<hr class="my-4"/>
+
+<h2 id="9-hafta-ozet-tablosu" class="section-title"><span class="title-anchor">§</span> 9. Hafta Hızlı Tekrar ve Karşılaştırma Tablosu</h2>
+<div class="table-container">
+<div class="table-responsive"><table class="academic-table">
+<thead><tr><th scope="col"><strong>Kavram / Teorem</strong></th><th scope="col"><strong>Matematiksel Koşul</strong></th><th scope="col"><strong>Sağladığı Sonuç</strong></th></tr></thead><tbody>
+<tr><td><strong>MVUE</strong></td><td>\(E_\theta(\hat{\theta}) = \theta\) ve \(V_\theta(\hat{\theta}) \le V_\theta(\tilde{\theta})\)</td><td>Tüm yansız tahmin ediciler içinde minimum varyansa sahip en iyi tahmin edici.</td></tr>
+<tr><td><strong>Rao-Blackwell Teoremi</strong></td><td>\(T\) yeterli, \(E(W)=r(\theta) \implies \varphi(T)=E(W\mid T)\)</td><td>\(E(\varphi(T))=r(\theta)\) ve \(\text{Var}(\varphi(T)) \le \text{Var}(W)\) (varyans düşer).</td></tr>
+<tr><td><strong>MVUE Teklik Teoremi</strong></td><td>\(W, W^+\) MVUE \(\implies W^*=(W+W^+)/2\)</td><td>Cauchy-Schwarz ile \(W = W^+\) (olasılık 1 ile); MVUE varsa tektir.</td></tr>
+<tr><td><strong>Tamlık (Completeness)</strong></td><td>\(E_\theta(h(T))=0 \;(\forall\theta) \implies h(T)=0\)</td><td>İstatistikte sıfır ortalamalı gereksiz gürültü bileşeni olmadığını gösterir.</td></tr>
+<tr><td><strong>Lehmann-Scheffé Teoremi</strong></td><td>\(T\) tam yeterli ve \(E_\theta(g(T))=\tau(\theta)\)</td><td>\(g(T)\), \(\tau(\theta)\) için <strong>tek MVUE</strong>'dir (CRLB'ye ulaşmasa bile!).</td></tr>
+</tbody>
+</table></div>
+<p class="table-caption"><strong>Açıklama:</strong> 9. Hafta MVUE, Rao-Blackwell, Tamlık ve Lehmann-Scheffé Özeti</p>
+</div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+        <a href="hafta-08.html" class="btn-secondary">⬅️ Hafta 8</a>
+        <a href="index.html" class="btn-secondary">📚 Ders Ana Sayfası</a>
+        <span></span>
+      </div>
+    </main>
+  </div>
+
+  
+<footer>
+  <div class="container" style="max-width: 960px; margin: 0 auto; padding: 0 1rem;">
+    <p><strong>Master Statistics</strong> • GitHub Pages ile Barındırılmaktadır</p>
+    <p style="margin-top: 0.5rem; font-size: 0.85rem;">Tüm matematiksel formüller yerel MathJax 3 motoru ile işlenmektedir.</p>
+  </div>
+</footer>
+
+  <script src="../../assets/js/main.js"></script>
+  <script src="../../assets/js/week-charts.js"></script>
+</body>
+</html>

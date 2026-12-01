@@ -11,7 +11,7 @@ $requiredFiles = @(
     "courses\istatistik-teorisi\index.html"
 )
 
-1..7 | ForEach-Object {
+1..9 | ForEach-Object {
     $requiredFiles += "courses\istatistik-teorisi\hafta-{0:D2}.html" -f $_
 }
 
