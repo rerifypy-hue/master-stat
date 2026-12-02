@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>4. Hafta: Doğrusal Regresyonun Matrisel Temelleri, Gauss-Markov (BLUE) ve En Çok Olabilirlik</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --hairline-rule: 1px solid var(--outline-variant);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Shared semantic & interaction tokens */
+      --positive: #2b6e52;
+      --positive-bg: #e7f3ed;
+      --warning: #8f5c00;
+      --warning-bg: #f9efd8;
+      --error-bg: #fbeae8;
+      --tag-bg: #f5e6c4;
+      --focus: #1f4e5f;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.35rem + 3.2vw, 3.5rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.4vw, 2.2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09375rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header & Section Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-pill {
+      display: inline-block;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.1875rem 0.55rem;
+      border-radius: var(--badge-radius);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hero-block {
+      padding-top: var(--space-sm);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline-rule);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 24ch;
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--secondary);
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 62ch;
+    }
+
+    /* Quick Roadmap Index */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .toc-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-decoration: none;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+
+    .toc-item:hover {
+      background-color: var(--surface-container);
+      box-shadow: inset 0 -2px 0 var(--secondary);
+    }
+
+    .toc-item:active {
+      transform: translateY(1px);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .toc-label {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      color: var(--on-surface);
+    }
+
+    /* Section Architecture */
+    .lecture-section {
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-deck {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0;
+      max-width: 65ch;
+    }
+
+    .prose-col {
+      max-width: 68ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .prose-col p {
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .prose-col ul, .prose-col ol {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .sub-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 0;
+    }
+
+    /* Split Content & Sidebar Layout */
+    .two-col-narrative {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Warm Stone Sidebar / Methodology Callout */
+    .aside-box {
+      background-color: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .aside-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    /* Crisp White Bordered Figure Cards */
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+
+    .figure-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline-rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .figure-card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .figure-card-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      background-color: var(--tag-bg);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    /* Math Display Blocks */
+    .math-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 3px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      overflow-x: auto;
+    }
+
+    .math-card-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-xs);
+    }
+
+    .math-note {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Interactive Workspace Grids */
+    .lab-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    @container (max-width: 720px) {
+      .lab-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .controls-panel {
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .control-value {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+
+    select.briefing-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-sm);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn-primary, .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-primary:disabled, .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-step-active {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    /* KPI / Stat Strip */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-tile {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: 2px solid var(--secondary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .stat-tile.gold-accent {
+      border-top-color: var(--data-2);
+    }
+
+    .stat-tile.green-accent {
+      border-top-color: var(--data-3);
+    }
+
+    .stat-tile.red-accent {
+      border-top-color: var(--data-4);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.4rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    .stat-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Matrix Display Box */
+    .matrix-readout {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+    }
+
+    /* SVG Plot Container */
+    .viz-frame {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .viz-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    .svg-axis {
+      stroke: var(--on-surface);
+      stroke-width: 1.25;
+    }
+
+    .svg-tick-text {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+
+    .svg-label-primary {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: var(--data-1);
+    }
+
+    .svg-label-gold {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: var(--tertiary);
+    }
+
+    .svg-label-green {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: var(--data-3);
+    }
+
+    .svg-label-red {
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: var(--data-4);
+    }
+
+    /* Proof Stepper */
+    .proof-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .proof-step-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+
+    .proof-step-card:hover {
+      background-color: var(--surface-container);
+    }
+
+    .proof-step-card.active {
+      background-color: var(--surface-container);
+      box-shadow: inset 0 3px 0 var(--primary-container), inset 0 0 0 1px var(--secondary);
+    }
+
+    .proof-detail-panel {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+
+    table.briefing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+
+    table.briefing-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border-bottom: var(--section-rule);
+      color: var(--on-surface);
+    }
+
+    table.briefing-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline-rule);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    table.briefing-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Quiz / Concept Check */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .quiz-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-option-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .quiz-option-btn.selected-correct {
+      background-color: var(--positive-bg);
+      box-shadow: inset 3px 0 0 var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .quiz-option-btn.selected-wrong {
+      background-color: var(--error-bg);
+      box-shadow: inset 3px 0 0 var(--error);
+      color: var(--on-surface);
+    }
+
+    .quiz-feedback {
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: none;
+    }
+
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background-color: var(--positive-bg);
+      color: var(--positive);
+      border-left: 3px solid var(--positive);
+    }
+
+    .quiz-feedback.wrong {
+      background-color: var(--error-bg);
+      color: var(--error);
+      border-left: 3px solid var(--error);
+    }
+
+    /* Variance Decomposition Bar */
+    .decomp-bar-track {
+      height: 14px;
+      width: 100%;
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .decomp-explained {
+      background-color: var(--data-1);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .decomp-residual {
+      background-color: var(--data-2);
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Collapsible Detail */
+    details.method-details {
+      background-color: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--card-border);
+    }
+
+    details.method-details summary {
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      color: var(--secondary);
+    }
+
+    details.method-details[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--hairline-rule);
+      padding-bottom: var(--space-xs);
+    }
+
+    .footer-note {
+      border-top: var(--section-rule);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Mobile Breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .two-col-narrative {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-md);
+      }
+      .lab-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    /* Master Statistics Portal Navigation */
+    .ms-portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-portal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: #121212;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .ms-portal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f5fa8;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .ms-portal-sep {
+      color: #b0b0b0;
+      font-size: 0.85rem;
+    }
+    .ms-portal-link {
+      text-decoration: none;
+      color: #4b5563;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .ms-portal-link:hover {
+      background: #f2f2f2;
+      color: #121212;
+    }
+    .ms-portal-link.is-course {
+      color: #1f5fa8;
+      background: #eef4fc;
+    }
+    .ms-portal-weeks {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .ms-week-pill {
+      text-decoration: none;
+      font-family: var(--font-label, monospace);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #374151;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      transition: all 140ms ease;
+    }
+    .ms-week-pill:hover {
+      border-color: #121212;
+      color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-week-pill.is-active {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-week-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid #d4d4d4;
+      color: #121212;
+      background: #ffffff;
+      transition: all 140ms ease;
+    }
+    .ms-pager-btn:hover {
+      border-color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-pager-btn.is-primary {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-pager-btn.is-primary:hover {
+      background: #2b2b2b;
+    }
+    @media (max-width: 720px) {
+      .ms-portal-inner {
+        padding: 0.55rem 1rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="ms-portal-bar" aria-label="Portal ve hafta gezintisi">
+    <div class="ms-portal-inner">
+      <div class="ms-portal-left">
+        <a href="../../index.html" class="ms-portal-brand"><span class="ms-portal-badge">MS</span><span>Master Statistics</span></a>
+        <span class="ms-portal-sep">/</span>
+        <a href="index.html" class="ms-portal-link is-course">Lineer Modeller</a>
+        <a href="../istatistik-teorisi/index.html" class="ms-portal-link">İstatistik Teorisi</a>
+      </div>
+      <div class="ms-portal-weeks"><a href="hafta-01.html" class="ms-week-pill">H1</a><a href="hafta-02.html" class="ms-week-pill">H2</a><a href="hafta-03.html" class="ms-week-pill">H3</a><a href="hafta-04.html" class="ms-week-pill is-active" aria-current="page">H4</a><a href="hafta-05.html" class="ms-week-pill">H5</a><a href="hafta-06.html" class="ms-week-pill">H6</a><a href="hafta-07.html" class="ms-week-pill">H7</a><a href="hafta-08.html" class="ms-week-pill">H8</a></div>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+
+    <!-- DOSYA BAŞLIĞI VE GİRİŞ -->
+    <header class="hero-block">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">4. Hafta Ders Dosyası</span>
+          <span class="dossier-meta">Ekonometri ve İstatistiksel Çıkarım · Matrisel Yaklaşım</span>
+        </div>
+        <span class="dossier-meta">5 Ana Modül · İnteraktif İspatlar</span>
+      </div>
+
+      <h1 class="hero-title">Doğrusal Regresyonun Matrisel Temelleri, Gauss-Markov (BLUE) ve En Çok Olabilirlik</h1>
+
+      <p class="standfirst">
+        Klasik doğrusal regresyon, yalnızca gözlemlere bir doğru uydurma tekniği değildir. Koşullu beklentilerin izdüşüm geometrisi, matris kalkülüsü ile en küçük kareler optimizasyonu, Gauss-Markov teoreminin minimum varyans garantisi ve normallik altında En Çok Olabilirlik çıkarımı tek bir tutarlı teorik yapıda birleşir.
+      </p>
+
+      <nav class="toc-grid" aria-label="Bölüm dizini">
+        <a class="toc-item" href="#bolum-01">
+          <span class="index-num">01</span>
+          <span class="toc-label">Parçalanmış Vektörler ve Koşullu Beklentiler</span>
+        </a>
+        <a class="toc-item" href="#bolum-02">
+          <span class="index-num">02</span>
+          <span class="toc-label">En Küçük Kareler (EKY) ve Matrisel Türetim</span>
+        </a>
+        <a class="toc-item" href="#bolum-03">
+          <span class="index-num">03</span>
+          <span class="toc-label">EKY Sapmasızlığı ve Varyans-Kovaryans Matrisi</span>
+        </a>
+        <a class="toc-item" href="#bolum-04">
+          <span class="index-num">04</span>
+          <span class="toc-label">BLUE (Gauss-Markov) Teoremi ve İspatı</span>
+        </a>
+        <a class="toc-item" href="#bolum-05">
+          <span class="index-num">05</span>
+          <span class="toc-label">En Çok Olabilirlik (EÇO) ve Parametre Çıkarımı</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- BÖLÜM 01: PARÇALANMIŞ VEKTÖRLER VE KOŞULLU BEKLENTİLER -->
+    <section id="bolum-01" class="lecture-section">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Bölüm 01</span>
+            <span class="dossier-meta">Çok Değişkenli Rassal Vektörler</span>
+          </div>
+          <span class="dossier-meta">Schur Tümleyeni · İteratif Beklenti</span>
+        </div>
+        <h2 class="section-title">Parçalanmış Vektörler ve Koşullu Beklentiler</h2>
+        <p class="section-deck">
+          Bir rassal vektörü açıklanan ve açıklayıcı bloklara ayırmak, koşullu ortalamanın nasıl doğrusal bir güncellemeye dönüştüğünü ve koşullandırmanın belirsizliği neden azalttığını gösterir.
+        </p>
+      </div>
+
+      <div class="two-col-narrative">
+        <div class="prose-col">
+          <p>
+            Ekonometrik modellerde elimizdeki değişkenler bir arada gözlemlenir. Toplam \(p = p_1 + p_2\) boyutlu bir \(Z\) rassal vektörünü, ilgilendiğimiz hedef alt-vektör \(Z_1 \in \mathbb{R}^{p_1}\) ve elimizdeki bilgi kümesini temsil eden \(Z_2 \in \mathbb{R}^{p_2}\) biçiminde iki bloğa ayırabiliriz. Bu işleme <strong>vektör parçalama</strong> (partitioning) adı verilir.
+          </p>
+
+          <div class="math-card">
+            <div class="math-card-label">Parçalanmış Beklenti ve Kovaryans Yapısı</div>
+            $$Z = \begin{bmatrix} Z_1 \\ Z_2 \end{bmatrix}, \quad \mu = E(Z) = \begin{bmatrix} \mu_1 \\ \mu_2 \end{bmatrix}, \quad \Sigma = \text{Var}(Z) = \begin{bmatrix} \Sigma_{11} & \Sigma_{12} \\ \Sigma_{21} & \Sigma_{22} \end{bmatrix}$$
+            <p class="math-note">
+              Burada \(\Sigma_{11} = \text{Var}(Z_1)\), \(\Sigma_{22} = \text{Var}(Z_2)\) simetrik kovaryans bloklarıdır; \(\Sigma_{12} = \text{Cov}(Z_1, Z_2) = \Sigma_{21}'\) ise iki blok arasındaki çapraz kovaryans matrisidir.
+            </p>
+          </div>
+
+          <p>
+            Bir \(Y\) değişkenini yalnızca bir \(X\) vektörünün bilgisiyle tahmin etmek istediğimizde, <strong>Koşullu Beklenti</strong> \(E(Y|X)\) ortalama kare hatasını (MSE) en aza indiren en iyi öngörücüdür. İki temel özdeşlik, koşulsuz yapılar ile koşullu yapılar arasındaki köprüyü kurar:
+          </p>
+
+          <ul>
+            <li>
+              <strong>Yinelenen Beklentiler Yasası (Law of Iterated Expectations):</strong> Koşullu beklentinin tüm \(X\) değerleri üzerinden ortalaması, koşulsuz beklentiye eşittir: \(E_X[E(Y|X)] = E(Y)\).
+            </li>
+            <li>
+              <strong>Toplam Varyans Yasası (EVE’s Law):</strong> Toplam belirsizlik iki ortogonal parçaya ayrılır:
+              $$\text{Var}(Y) = \underbrace{E[\text{Var}(Y|X)]}_{\text{Koşullu Kalıntı Varyansı}} + \underbrace{\text{Var}[E(Y|X)]}_{\text{Açıklanan Varyans}}$$
+            </li>
+          </ul>
+
+          <p>
+            Eğer \(Z = [Z_1', Z_2']'\) ortak olarak Çok Değişkenli Normal dağılıma (\(Z \sim \mathcal{N}(\mu, \Sigma)\)) sahipse, koşullu beklenti \(Z_2\)’nin tam olarak doğrusal bir fonksiyonudur ve koşullu varyans \(Z_2\)’nin aldığı değerden bağımsız bir sabite dönüşür:
+          </p>
+
+          <div class="math-card">
+            <div class="math-card-label">Normal Dağılımda Koşullu Momentler (Schur Tümleyeni)</div>
+            $$E(Z_1 \mid Z_2 = z_2) = \mu_1 + \Sigma_{12}\Sigma_{22}^{-1}(z_2 - \mu_2)$$
+            $$\text{Var}(Z_1 \mid Z_2 = z_2) = \Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}$$
+            <p class="math-note">
+              \(\Sigma_{12}\Sigma_{22}^{-1}\) terimi tam olarak popülasyon regresyon eğim katsayıları matrisidir; \(\Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\) ifadesi ise \(\Sigma_{22}\) bloğunun \(\Sigma\) içindeki <strong>Schur tümleyenidir</strong> ve koşullu bilginin varyansı ne kadar düşürdüğünü ölçer.
+            </p>
+          </div>
+        </div>
+
+        <aside class="aside-box">
+          <h3 class="aside-title">Matris Parçalama Hatırlatıcısı</h3>
+          <p>
+            Parçalanmış bir kare matrisin tersi alınırken blok boyutları uyumlu olmalıdır. Regresyonda \(\Sigma_{22}\) blokunun terslenebilir (pozitif tanımlı) olması, açıklayıcı değişkenler arasında tam çoklu doğrusallık bulunmadığını garanti eder.
+          </p>
+          <p>
+            Tek boyutlu iki değişken (\(Y\) ve \(X\)) durumunda \(\Sigma_{12} = \rho \sigma_Y \sigma_X\) ve \(\Sigma_{22} = \sigma_X^2\) olduğundan:
+          </p>
+          <div>
+            $$E(Y|X=x) = \mu_Y + \rho \frac{\sigma_Y}{\sigma_X}(x - \mu_X)$$
+            $$\text{Var}(Y|X=x) = \sigma_Y^2(1 - \rho^2)$$
+          </div>
+          <p>
+            Korelasyon \(|\rho| \to 1\) yaklaştıkça koşullu varyans sıfıra iner; \(\rho = 0\) olduğunda ise \(X\)’i bilmek \(Y\) üzerindeki belirsizliği hiç azaltmaz.
+          </p>
+        </aside>
+      </div>
+
+      <!-- İnteraktif Modül 01 -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <div>
+            <h3 class="figure-card-title">İnteraktif Laboratuvar 01: Koşullu Beklenti ve Schur Varyans İndirgemesi</h3>
+            <p class="figure-card-sub">İki Değişkenli Normal Dağılım · \(\mu_X = 5.0, \; \mu_Y = 10.0\) sabit</p>
+          </div>
+          <span class="tag-chip">Bölüm 01 · Keşif</span>
+        </div>
+
+        <div class="lab-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m1-rho">Korelasyon Katsayısı (\(\rho\))</label>
+                <span class="control-value" id="m1-rho-val">0.75</span>
+              </div>
+              <input type="range" id="m1-rho" min="-0.95" max="0.95" step="0.05" value="0.75" oninput="updateModule1()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m1-x0">Koşullandırma Noktası (\(X = x_0\))</label>
+                <span class="control-value" id="m1-x0-val">7.0</span>
+              </div>
+              <input type="range" id="m1-x0" min="1.5" max="8.5" step="0.25" value="7.0" oninput="updateModule1()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m1-sy">\(Y\) Standart Sapması (\(\sigma_Y\))</label>
+                <span class="control-value" id="m1-sy-val">3.0</span>
+              </div>
+              <input type="range" id="m1-sy" min="1.5" max="4.5" step="0.25" value="3.0" oninput="updateModule1()">
+            </div>
+
+            <div class="matrix-readout" id="m1-matrix-box" aria-live="polite"></div>
+
+            <div>
+              <div class="control-label-row" style="margin-bottom: var(--space-xs);">
+                <span class="control-label">Toplam Varyans Ayrışımı (\(\sigma_Y^2\))</span>
+                <span class="control-value" id="m1-r2-pct">56.3% Açıklanan</span>
+              </div>
+              <div class="decomp-bar-track" role="img" aria-label="Açıklanan ve koşullu kalıntı varyans oranı">
+                <div class="decomp-explained" id="m1-bar-exp" style="width: 56.25%;"></div>
+                <div class="decomp-residual" id="m1-bar-res" style="width: 43.75%;"></div>
+              </div>
+              <div class="figure-card-sub" style="margin-top: var(--space-xs);">
+                Petrol: \(\text{Var}[E(Y|X)]\) · Altın: \(E[\text{Var}(Y|X)]\)
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="viz-frame">
+              <svg id="m1-svg" viewBox="0 0 640 360" role="img" aria-label="İki değişkenli normal dağılım elipsi ve koşullu yoğunluk dilimi"></svg>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="stat-label">Koşullu Beklenti \(E(Y|X=x_0)\)</div>
+                <div class="stat-value" id="m1-cond-mean">12.25</div>
+                <div class="stat-sub">Doğrusal Regresyon Çizgisi</div>
+              </div>
+              <div class="stat-tile gold-accent">
+                <div class="stat-label">Koşullu Varyans \(\text{Var}(Y|X=x_0)\)</div>
+                <div class="stat-value" id="m1-cond-var">3.94</div>
+                <div class="stat-sub" id="m1-var-drop">Koşulsuzdan %56.3 daha düşük</div>
+              </div>
+              <div class="stat-tile green-accent">
+                <div class="stat-label">Eğim Katsayısı \(\Sigma_{12}\Sigma_{22}^{-1}\)</div>
+                <div class="stat-value" id="m1-slope">1.125</div>
+                <div class="stat-sub">\(\sigma_X = 2.0\) sabit iken</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 02: EN KÜÇÜK KARELER (OLS / EKY) TAHMİNİ VE MATRİSEL TÜRETİMİ -->
+    <section id="bolum-02" class="lecture-section">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Bölüm 02</span>
+            <span class="dossier-meta">Matris Kalkülüsü ve İzdüşüm Geometrisi</span>
+          </div>
+          <span class="dossier-meta">Normal Denklemler · İdempotent Matrisler</span>
+        </div>
+        <h2 class="section-title">En Küçük Kareler (OLS / EKY) Tahmini ve Matrisel Türetimi</h2>
+        <p class="section-deck">
+          Kalıntı kareler toplamını minimize etmek, gözlem vektörü \(Y\)’yi açıklayıcı değişkenlerin sütun uzayına dik olarak izdüşürmektir.
+        </p>
+      </div>
+
+      <div class="two-col-narrative">
+        <div class="prose-col">
+          <p>
+            \(n\) gözlemli ve \(k\) parametreli doğrusal regresyon modeli matris formunda \(Y = X\beta + \varepsilon\) biçiminde yazılır. Burada \(Y\) (\(n \times 1\)) bağımlı değişken vektörü, \(X\) (\(n \times k\)) tasarım matrisi, \(\beta\) (\(k \times 1\)) bilinmeyen parametre vektörü ve \(\varepsilon\) (\(n \times 1\)) gözlemlenemeyen hata terimi vektörüdür.
+          </p>
+          <p>
+            Herhangi bir aday parametre vektörü \(b \in \mathbb{R}^k\) seçildiğinde, örneklem kalıntı vektörü \(e(b) = Y - Xb\) olur. EKY yönteminin amacı, kalıntıların Öklid normunun karesini (Kalıntı Kareler Toplamı, SSR) minimize eden \(\hat{\beta}\) vektörünü bulmaktır:
+          </p>
+
+          <div class="math-card">
+            <div class="math-card-label">Amaç Fonksiyonu ve Matris Türevi</div>
+            $$S(b) = e'e = (Y - Xb)'(Y - Xb) = Y'Y - 2b'X'Y + b'X'Xb$$
+            $$\frac{\partial S(b)}{\partial b} = -2X'Y + 2X'Xb = 0 \implies \underbrace{(X'X)\hat{\beta} = X'Y}_{\text{Normal Denklemler}}$$
+            <p class="math-note">
+              İkinci mertebe türev (Hessian matrisi) \(\frac{\partial^2 S(b)}{\partial b \partial b'} = 2X'X\) biçimindedir. \(X\) tam sütun rankına (\(\text{rank}(X) = k\)) sahipse \(X'X\) simetrik ve pozitif tanımlıdır; dolayısıyla tek bir küresel minimum vardır:
+            </p>
+            $$\hat{\beta}_{EKY} = (X'X)^{-1}X'Y$$
+          </div>
+
+          <h3 class="sub-heading">İzdüşüm Matrisleri \(P\) ve \(M\)</h3>
+          <p>
+            EKY tahmin edicisi, gözlemlenen \(Y\) vektörünü iki dik bileşene ayırır: \(\hat{Y} = X\hat{\beta} = PY\) (tahmin edilen değerler) ve \(e = Y - \hat{Y} = MY\) (kalıntılar).
+          </p>
+          <ul>
+            <li>
+              <strong>İzdüşüm (Şapka / Hat) Matrisi:</strong> \(P = X(X'X)^{-1}X'\). \(Y\) vektörünü \(X\)’in sütun uzayı \(\mathcal{C}(X)\) üzerine dik izdüşürür. Simetriktir (\(P' = P\)) ve idempotenttir (\(P^2 = P\)). İzi (trace), modeldeki parametre sayısına eşittir: \(\text{tr}(P) = \text{tr}(X(X'X)^{-1}X') = \text{tr}((X'X)^{-1}X'X) = \text{tr}(I_k) = k\).
+            </li>
+            <li>
+              <strong>Kalıntı Üretici (Annihilator) Matris:</strong> \(M = I_n - P = I_n - X(X'X)^{-1}X'\). Aynı şekilde simetrik (\(M'=M\)) ve idempotenttir (\(M^2=M\)). \(X\) sütunlarını sıfırlar: \(MX = X - X(X'X)^{-1}X'X = 0\). İzi ise serbestlik derecesidir: \(\text{tr}(M) = n - k\).
+            </li>
+            <li>
+              <strong>Diklik (Ortogonallik):</strong> \(PM = P(I_n - P) = P - P^2 = 0\). Bu sayede Normal Denklemler \(X'e = X'(Y - X\hat{\beta}) = 0\) sağlanır ve Pisagor ayrışımı geçerlidir: \(Y'Y = \hat{Y}'\hat{Y} + e'e\) (TSS = ESS + SSR).
+            </li>
+          </ul>
+        </div>
+
+        <aside class="aside-box">
+          <h3 class="aside-title">Matris Kalkülüsü Özeti</h3>
+          <p>
+            Türetimin her adımında iki temel matris türevi kuralı kullanılır (\(a\) bir vektör, \(A\) simetrik bir matris iken):
+          </p>
+          <div>
+            $$\frac{\partial (b'a)}{\partial b} = a$$
+            $$\frac{\partial (b'Ab)}{\partial b} = 2Ab$$
+          </div>
+          <p>
+            Burada \((Y'Xb)' = b'X'Y\) skaler bir büyüklük olduğu için kendi transpozesine eşittir; bu nedenle \(-Y'Xb - b'X'Y = -2b'X'Y\) şeklinde birleşir.
+          </p>
+          <p>
+            \(X\) içinde sabit terim (1’lerden oluşan bir sütun) bulunduğunda, \(X'e = 0\) koşulunun ilk satırı \(\sum_{i=1}^n e_i = 0\) anlamına gelir: EKY kalıntılarının ortalaması tam olarak sıfırdır.
+          </p>
+        </aside>
+      </div>
+
+      <!-- İnteraktif Modül 02 -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <div>
+            <h3 class="figure-card-title">İnteraktif Laboratuvar 02: Normal Denklemler ve \(S(\beta)\) Minimizasyonu</h3>
+            <p class="figure-card-sub">8 gözlemli örneklem · \(\beta_0, \beta_1\) aday değerlerini değiştirerek \(X'e = 0\) anını gözlemleyin</p>
+          </div>
+          <span class="tag-chip">Bölüm 02 · Geometri</span>
+        </div>
+
+        <div class="lab-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m2-b0">Aday Sabit Terim (\(b_0\))</label>
+                <span class="control-value" id="m2-b0-val">0.80</span>
+              </div>
+              <input type="range" id="m2-b0" min="-0.50" max="4.00" step="0.02" value="0.80" oninput="updateModule2()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m2-b1">Aday Eğim (\(b_1\))</label>
+                <span class="control-value" id="m2-b1-val">1.30</span>
+              </div>
+              <input type="range" id="m2-b1" min="0.20" max="1.90" step="0.01" value="1.30" oninput="updateModule2()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-primary" onclick="snapModule2ToOLS()">EKY Optimumuna Kilitle</button>
+              <button type="button" class="btn-secondary" onclick="resetModule2()">Bozulmuş Doğruya Dön</button>
+            </div>
+
+            <div class="matrix-readout" id="m2-matrix-readout" aria-live="polite"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="viz-frame">
+              <svg id="m2-svg" viewBox="0 0 680 340" role="img" aria-label="EKY regresyon doğrusu kalıntıları ve SSR parabolü"></svg>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-tile gold-accent">
+                <div class="stat-label">Mevcut SSR = \(e'e\)</div>
+                <div class="stat-value" id="m2-ssr">4.82</div>
+                <div class="stat-sub" id="m2-ssr-opt">Minimum EKY SSR: 0.43</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-label">Diklik Kontrolü \(\sum e_i\)</div>
+                <div class="stat-value" id="m2-sum-e">-1.60</div>
+                <div class="stat-sub">Optimumda tam 0.00</div>
+              </div>
+              <div class="stat-tile green-accent">
+                <div class="stat-label">Gradyan \(\partial S / \partial b_1\)</div>
+                <div class="stat-value" id="m2-grad">+14.40</div>
+                <div class="stat-sub">\(\sum x_i e_i = 0\) anında sıfırlanır</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 03: OLS TAHMİN EDİCİSİNİN SAPMASIZLIĞI VE VARYANS MATRİSİ -->
+    <section id="bolum-03" class="lecture-section">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Bölüm 03</span>
+            <span class="dossier-meta">Sonlu Örneklem Özellikleri</span>
+          </div>
+          <span class="dossier-meta">Klasik Varsayımlar · Kovaryans Matrisi</span>
+        </div>
+        <h2 class="section-title">OLS Tahmin Edicisinin Sapmasızlığı ve Varyans Matrisi</h2>
+        <p class="section-deck">
+          \(\hat{\beta}\) bir veri fonksiyonu olduğu için rassaldır; kesin dışsallık ortalama hatayı sıfırlarken hata varyansı ve açıklayıcı değişken çeşitliliği tahminin kesinliğini belirler.
+        </p>
+      </div>
+
+      <div class="two-col-narrative">
+        <div class="prose-col">
+          <p>
+            EKY formülü \(\hat{\beta} = (X'X)^{-1}X'Y\) saf bir cebirsel hesaplamadır; ancak \(\hat{\beta}\)’nın gerçek popülasyon parametresi \(\beta\) hakkında ne söylediğine karar verebilmek için veri üretim sürecine ilişkin <strong>Klasik Doğrusal Model (Gauss-Markov) Varsayımları</strong> gerekir:
+          </p>
+
+          <ol>
+            <li><strong>Doğrusallık (V1):</strong> \(Y = X\beta + \varepsilon\). Model parametrelerde doğrusaldır.</li>
+            <li><strong>Tam Sütun Rankı (V2):</strong> \(\text{rank}(X) = k\) (olası tüm \(X\)’ler için \((X'X)^{-1}\) mevcuttur).</li>
+            <li><strong>Kesin Dışsallık (V3):</strong> \(E(\varepsilon \mid X) = 0\). Hata teriminin koşullu ortalaması sıfırdır; açıklayıcılar hatalarla sistematik ilişki taşımaz.</li>
+            <li><strong>Küresel Hatalar (V4):</strong> \(\text{Var}(\varepsilon \mid X) = E(\varepsilon\varepsilon' \mid X) = \sigma^2 I_n\). Tüm gözlemlerde hata varyansı sabit (\(\sigma^2\), eşvaryanslılık) ve farklı gözlemlerin hataları ilişkisizdir (otokorelasyonsuzluk).</li>
+          </ol>
+
+          <div class="math-card">
+            <div class="math-card-label">Sapmasızlık İspatı (Unbiasedness)</div>
+            $$\hat{\beta} = (X'X)^{-1}X'(X\beta + \varepsilon) = \underbrace{(X'X)^{-1}X'X}_{I_k}\beta + (X'X)^{-1}X'\varepsilon = \beta + (X'X)^{-1}X'\varepsilon$$
+            $$E(\hat{\beta} \mid X) = \beta + (X'X)^{-1}X'\underbrace{E(\varepsilon \mid X)}_{0} = \beta$$
+            <p class="math-note">
+              Yinelenen Beklentiler Yasası ile koşulsuz beklenti de \(E(\hat{\beta}) = E[E(\hat{\beta} \mid X)] = \beta\) olur. Yani \(\hat{\beta}\), popülasyon parametresi \(\beta\)’nın <strong>sapmasız</strong> (unbiased) bir tahmin edicisidir.
+            </p>
+          </div>
+
+          <div class="math-card">
+            <div class="math-card-label">Varyans-Kovaryans Matrisi ve \(\sigma^2\) Tahmini</div>
+            $$\text{Var}(\hat{\beta} \mid X) = E\left[(\hat{\beta} - \beta)(\hat{\beta} - \beta)' \;\middle|\; X\right]$$
+            $$= E\left[(X'X)^{-1}X'\varepsilon\varepsilon'X(X'X)^{-1} \;\middle|\; X\right] = (X'X)^{-1}X' \underbrace{E(\varepsilon\varepsilon' \mid X)}_{\sigma^2 I_n} X(X'X)^{-1} = \sigma^2(X'X)^{-1}$$
+            <p class="math-note">
+              \(\sigma^2\) bilinmediği için kalıntılardan tahmin edilir. \(e = MY = M(X\beta+\varepsilon) = M\varepsilon\) olduğundan \(E(e'e \mid X) = E(\varepsilon'M\varepsilon \mid X) = \text{tr}(M \cdot \sigma^2 I_n) = \sigma^2(n - k)\). Bu nedenle \(s^2 = \frac{e'e}{n-k}\), \(\sigma^2\)’nin sapmasız tahmin edicisidir.
+            </p>
+          </div>
+        </div>
+
+        <aside class="aside-box">
+          <h3 class="aside-title">Kesinliği Belirleyen 3 Etken</h3>
+          <p>
+            Tek açıklayıcılı basit regresyonda eğim varyansı \(\text{Var}(\hat{\beta}_1 \mid X) = \frac{\sigma^2}{\sum_{i=1}^n (x_i - \bar{x})^2}\) biçimini alır. Bu formül, tahminin standart hatasını küçültmenin üç yolunu açıkça gösterir:
+          </p>
+          <ul>
+            <li>Gözlem gürültüsü \(\sigma^2\) ne kadar küçükse, varyans o kadar küçülür.</li>
+            <li>Örneklem büyüklüğü \(n\) arttıkça paydadaki toplam büyür ve varyans azalır.</li>
+            <li>Açıklayıcı değişken \(X\) değerleri ortalamadan ne kadar geniş yayılırsa (\(\sum (x_i-\bar{x})^2\) artarsa), eğim o kadar keskin ölçülür.</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- İnteraktif Modül 03 -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <div>
+            <h3 class="figure-card-title">İnteraktif Laboratuvar 03: Örnekleme Dağılımı ve Varyans Matrisi Simülatörü</h3>
+            <p class="figure-card-sub">Gerçek Popülasyon: \(Y = 2.0 + 1.5X + \varepsilon\) · \(\beta_0 = 2.0, \; \beta_1 = 1.5\)</p>
+          </div>
+          <span class="tag-chip">Bölüm 03 · Monte Carlo</span>
+        </div>
+
+        <div class="lab-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m3-n">Örneklem Büyüklüğü (\(n\))</label>
+                <span class="control-value" id="m3-n-val">24</span>
+              </div>
+              <input type="range" id="m3-n" min="12" max="80" step="4" value="24" oninput="resetAndRedrawM3()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m3-sigma">Hata Standart Sapması (\(\sigma\))</label>
+                <span class="control-value" id="m3-sigma-val">2.0</span>
+              </div>
+              <input type="range" id="m3-sigma" min="0.5" max="4.0" step="0.25" value="2.0" oninput="resetAndRedrawM3()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m3-spread">\(X\) Yayılım Ölçeği</label>
+                <span class="control-value" id="m3-spread-val">1.0×</span>
+              </div>
+              <input type="range" id="m3-spread" min="0.5" max="2.0" step="0.25" value="1.0" oninput="resetAndRedrawM3()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-primary" onclick="drawSamplesM3(1)">+1 Örneklem</button>
+              <button type="button" class="btn-primary" onclick="drawSamplesM3(40)">+40 Monte Carlo</button>
+              <button type="button" class="btn-secondary" onclick="resetAndRedrawM3()">Sıfırla</button>
+            </div>
+
+            <div class="matrix-readout" id="m3-cov-matrix" aria-live="polite"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="viz-frame">
+              <svg id="m3-svg" viewBox="0 0 680 340" role="img" aria-label="Tekrarlı örneklemler altında EKY doğrularının gerçek doğru etrafındaki dağılımı"></svg>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="stat-label">Çekilen Örneklem Sayısı</div>
+                <div class="stat-value" id="m3-count">1</div>
+                <div class="stat-sub">Her çizgi bir \(\hat{\beta}^{(m)}\)</div>
+              </div>
+              <div class="stat-tile gold-accent">
+                <div class="stat-label">Ampirik Ortalama \(\bar{\hat{\beta}}_1\)</div>
+                <div class="stat-value" id="m3-emp-mean">1.500</div>
+                <div class="stat-sub">Gerçek \(\beta_1 = 1.500\) (Sapmasızlık)</div>
+              </div>
+              <div class="stat-tile green-accent">
+                <div class="stat-label">Teorik \(\text{SE}(\hat{\beta}_1 \mid X)\)</div>
+                <div class="stat-value" id="m3-theo-se">0.141</div>
+                <div class="stat-sub" id="m3-emp-se">Ampirik SD: —</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 04: BLUE (GAUSS-MARKOV) TEOREMİ VE İSPATI -->
+    <section id="bolum-04" class="lecture-section">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Bölüm 04</span>
+            <span class="dossier-meta">Etkinlik Teorisi · Gauss-Markov Teoremi</span>
+          </div>
+          <span class="dossier-meta">Pozitif Yarı-Tanımlı Fark · \(DD' \succeq 0\)</span>
+        </div>
+        <h2 class="section-title">BLUE (En İyi Doğrusal Sapmasız Tahmin Edici) Teoremi ve İspatı</h2>
+        <p class="section-deck">
+          Klasik varsayımlar (V1–V4) altında normallik şartı aranmaksızın, \(Y\)’nin doğrusal ve sapmasız tüm kombinasyonları arasında en küçük kovaryans matrisine sahip tahmin edici EKY’dir.
+        </p>
+      </div>
+
+      <div class="prose-col" style="max-width: 75ch;">
+        <p>
+          <strong>Gauss-Markov Teoremi</strong>, EKY tahmin edicisinin yalnızca sapmasız değil, aynı zamanda kendi sınıfındaki en etkin tahmin edici olduğunu kanıtlar. <strong>BLUE</strong> kısaltmasının her harfi kesin bir matematiksel koşulu temsil eder:
+          <strong>B</strong>est (en küçük varyanslı), <strong>L</strong>inear (\(\tilde{\beta} = CY\) biçiminde \(Y\)’nin doğrusal kombinasyonu), <strong>U</strong>nbiased (\(E(\tilde{\beta} \mid X) = \beta\)), <strong>E</strong>stimator.
+        </p>
+      </div>
+
+      <!-- Adım Adım İspat Gezgini -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <div>
+            <h3 class="figure-card-title">Matrisel İspatın 4 Yapısal Adımı</h3>
+            <p class="figure-card-sub">Her adımı tıklayarak \(\text{Var}(\tilde{\beta} \mid X) - \text{Var}(\hat{\beta} \mid X) = \sigma^2 DD' \succeq 0\) türetimini inceleyin</p>
+          </div>
+          <span class="tag-chip">Teorem İspatı</span>
+        </div>
+
+        <div class="proof-steps-grid" role="tablist" aria-label="Gauss-Markov ispat adımları">
+          <button type="button" class="proof-step-card active" onclick="selectProofStep(0, this)" role="tab" aria-selected="true">
+            <div class="index-num">ADIM 01</div>
+            <div class="toc-label">Doğrusal Rakip Tanımı: \(\tilde{\beta} = CY\)</div>
+          </button>
+          <button type="button" class="proof-step-card" onclick="selectProofStep(1, this)" role="tab" aria-selected="false">
+            <div class="index-num">ADIM 02</div>
+            <div class="toc-label">Sapmasızlık Kısıtı: \(DX = 0\)</div>
+          </button>
+          <button type="button" class="proof-step-card" onclick="selectProofStep(2, this)" role="tab" aria-selected="false">
+            <div class="index-num">ADIM 03</div>
+            <div class="toc-label">Varyans Ayrışımı: \(\sigma^2(X'X)^{-1} + \sigma^2 DD'\)</div>
+          </button>
+          <button type="button" class="proof-step-card" onclick="selectProofStep(3, this)" role="tab" aria-selected="false">
+            <div class="index-num">ADIM 04</div>
+            <div class="toc-label">Matris Sıralaması: \(a'\text{Var}(\tilde{\beta})a \ge a'\text{Var}(\hat{\beta})a\)</div>
+          </button>
+        </div>
+
+        <div class="proof-detail-panel" id="proof-detail-panel" aria-live="polite">
+          <!-- JS tarafından ilk adımla doldurulur, ayrıca başlangıç içeriği verilir -->
+          <div class="math-card-label">Adım 01 · Doğrusal Tahmin Edici Sınıfı ve Sapma Matrisi \(D\)</div>
+          <p style="margin: 0 0 var(--space-sm);">
+            \(Y\)’nin doğrusal bir fonksiyonu olan herhangi bir alternatif tahmin edici \(\tilde{\beta} = CY\) olarak yazılabilir; burada \(C\), \(X\)’e bağlı \(k \times n\) boyutlu bir ağırlık matrisidir. Genelliği kaybetmeden \(C\) matrisini EKY ağırlık matrisi \((X'X)^{-1}X'\) ile bir fark matrisi \(D\)’nin toplamı biçiminde ifade ederiz:
+          </p>
+          <div>$$C = (X'X)^{-1}X' + D \quad \text{veya} \quad D = C - (X'X)^{-1}X'$$</div>
+        </div>
+      </div>
+
+      <!-- İnteraktif Modül 04: Gauss-Markov Arena -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <div>
+            <h3 class="figure-card-title">İnteraktif Laboratuvar 04: BLUE Yarış Arenası (\(\hat{\beta}_{EKY}\) vs. \(\tilde{\beta}(\lambda)\))</h3>
+            <p class="figure-card-sub">\(DX = 0\) koşulunu sağlayan bir \(D_0\) matrisi ile sapmasızlığı bozmadan ağırlıkları saptırın</p>
+          </div>
+          <span class="tag-chip">Bölüm 04 · Etkinlik</span>
+        </div>
+
+        <div class="lab-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m4-lambda">Sapma Ölçeği (\(\lambda\))</label>
+                <span class="control-value" id="m4-lambda-val">0.80</span>
+              </div>
+              <input type="range" id="m4-lambda" min="-1.50" max="1.50" step="0.05" value="0.80" oninput="updateModule4()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn-primary" onclick="setLambdaM4(0)">\(\lambda = 0\) (EKY’ye Eşitle)</button>
+              <button type="button" class="btn-secondary" onclick="setLambdaM4(1.0)">\(\lambda = 1.0\) Yap</button>
+            </div>
+
+            <div class="matrix-readout" id="m4-verify-box" aria-live="polite"></div>
+
+            <details class="method-details">
+              <summary>Kullanılan \(d_0\) vektörü nasıl inşa edildi?</summary>
+              <p style="margin: 0; font-size: 0.875rem;">
+                Merkezlenmiş \(x = [-3.5, -2.5, \dots, 3.5]'\) için \(d_{0,i} \propto (x_i^2 - \overline{x^2})\) seçildiğinde \(\sum d_{0,i} = 0\) ve \(\sum d_{0,i}x_i = 0\) özdeşlikleri sağlanır. Bu sayede \(D X = 0\) olduğu için \(\tilde{\beta}_1(\lambda)\) her \(\lambda\) değerinde sapmasız kalır!
+              </p>
+            </details>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="viz-frame">
+              <svg id="m4-svg" viewBox="0 0 680 340" role="img" aria-label="EKY ve alternatif sapmasız tahmin edicinin ağırlık ve örnekleme dağılımı karşılaştırması"></svg>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="stat-label">\(\text{Var}(\hat{\beta}_{1,EKY} \mid X)\)</div>
+                <div class="stat-value" id="m4-var-ols">0.0238</div>
+                <div class="stat-sub">\(\sigma^2 = 1\) altında alt sınır</div>
+              </div>
+              <div class="stat-tile gold-accent">
+                <div class="stat-label">\(\text{Var}(\tilde{\beta}_1(\lambda) \mid X)\)</div>
+                <div class="stat-value" id="m4-var-alt">0.0390</div>
+                <div class="stat-sub" id="m4-var-diff">Ek ceza \(\lambda^2 \sigma^2 d'd = +0.0152\)</div>
+              </div>
+              <div class="stat-tile green-accent">
+                <div class="stat-label">Göreli Etkinlik (EKY / Rakip)</div>
+                <div class="stat-value" id="m4-eff">1.64×</div>
+                <div class="stat-sub">\(\tilde{\beta}\) varyansı %64 daha büyük</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 05: EN ÇOK OLABİLİRLİK TAHMİNİ (ML / EÇO) VE PARAMETRE ÇIKARIMI -->
+    <section id="bolum-05" class="lecture-section">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Bölüm 05</span>
+            <span class="dossier-meta">Parametrik Dağılım Varsayımı ve Çıkarım</span>
+          </div>
+          <span class="dossier-meta">Log-Olabilirlik · Fisher Bilgisi · t ve F Testleri</span>
+        </div>
+        <h2 class="section-title">En Çok Olabilirlik Tahmini (ML / EÇO) ve Parametre Çıkarımı</h2>
+        <p class="section-deck">
+          Hata terimlerine Normallik varsayımı eklendiğinde, EKY eğim katsayıları En Çok Olabilirlik tahminleriyle özdeşleşir ve kesin sonlu örneklem test istatistikleri elde edilir.
+        </p>
+      </div>
+
+      <div class="two-col-narrative">
+        <div class="prose-col">
+          <p>
+            Gauss-Markov teoremi hataların dağılım biçimini belirtmeyi gerektirmez; ancak sonlu örneklemde hipotez testleri ve güven aralıkları kurabilmek için <strong>Normallik Varsayımı (V5)</strong> eklenir: \(\varepsilon \mid X \sim \mathcal{N}(0, \sigma^2 I_n)\). Bu durumda bağımlı değişkenin koşullu dağılımı \(Y \mid X \sim \mathcal{N}(X\beta, \sigma^2 I_n)\) olur.
+          </p>
+
+          <div class="math-card">
+            <div class="math-card-label">Olabilirlik ve Log-Olabilirlik Fonksiyonu</div>
+            $$L(\beta, \sigma^2 \mid Y, X) = (2\pi \sigma^2)^{-n/2} \exp\left( -\frac{(Y - X\beta)'(Y - X\beta)}{2\sigma^2} \right)$$
+            $$\ell(\beta, \sigma^2) = \ln L = -\frac{n}{2}\ln(2\pi) - \frac{n}{2}\ln(\sigma^2) - \frac{1}{2\sigma^2}(Y - X\beta)'(Y - X\beta)$$
+          </div>
+
+          <p>
+            Log-olabilirlik fonksiyonu \(\ell(\beta, \sigma^2)\)’yi \(\beta\) ve \(\sigma^2\)’ye göre maksimize etmek için birinci mertebe koşulları (Skor Denklemleri) sıfıra eşitlenir:
+          </p>
+
+          <ul>
+            <li>
+              <strong>Eğim Parametreleri için EÇO:</strong> \(\frac{\partial \ell}{\partial \beta} = \frac{1}{\sigma^2} X'(Y - X\beta) = 0 \implies \hat{\beta}_{EÇO} = (X'X)^{-1}X'Y = \hat{\beta}_{EKY}\). Çünkü \(\ell\)’yi \(\beta\)’ya göre maksimize etmek, \(-(Y-X\beta)'(Y-X\beta)\) terimini maksimize etmek yani kalıntı kareler toplamını minimize etmekle birebir aynıdır!
+            </li>
+            <li>
+              <strong>Hata Varyansı için EÇO:</strong> \(\frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{e'e}{2\sigma^4} = 0 \implies \hat{\sigma}^2_{EÇO} = \frac{e'e}{n}\). Burada dikkat edilmesi gereken kritik fark şudur: \(E(\hat{\sigma}^2_{EÇO} \mid X) = \frac{n-k}{n}\sigma^2 \neq \sigma^2\). Dolayısıyla \(\hat{\sigma}^2_{EÇO}\) sonlu örneklemde <strong>aşağı yönlü sapmalıdır</strong>, ancak \(n \to \infty\) iken tutarlıdır.
+            </li>
+          </ul>
+
+          <div class="math-card">
+            <div class="math-card-label">Fisher Bilgi Matrisi, Cramér-Rao Alt Sınırı ve t-Testi</div>
+            $$\mathcal{I}(\beta, \sigma^2) = -E\begin{bmatrix} \frac{\partial^2 \ell}{\partial \beta \partial \beta'} & \frac{\partial^2 \ell}{\partial \beta \partial \sigma^2} \\ \frac{\partial^2 \ell}{\partial \sigma^2 \partial \beta'} & \frac{\partial^2 \ell}{\partial (\sigma^2)^2} \end{bmatrix} = \begin{bmatrix} \frac{1}{\sigma^2}(X'X) & 0 \\ 0 & \frac{n}{2\sigma^4} \end{bmatrix}$$
+            $$t_j = \frac{\hat{\beta}_j - \beta_{j,0}}{\sqrt{s^2 [(X'X)^{-1}]_{jj}}} \sim t_{n-k} \quad (H_0: \beta_j = \beta_{j,0} \text{ altında})$$
+            <p class="math-note">
+              Bilgi matrisinin köşegen dışı bloklarının sıfır olması, \(\hat{\beta}\) ile \(\hat{\sigma}^2\)’nin asimptotik olarak bağımsız olduğunu gösterir. Ayrıca \(\text{Var}(\hat{\beta}\mid X) = \sigma^2(X'X)^{-1} = [\mathcal{I}(\beta)]^{-1}\) olduğu için, EKY/EÇO tahmin edicisi yalnızca doğrusal sınıfta değil, <strong>tüm doğrusal ve doğrusal olmayan sapmasız tahmin ediciler arasında</strong> Cramér-Rao alt sınırına ulaşan (BUE) tahmin edicidir.
+            </p>
+          </div>
+        </div>
+
+        <aside class="aside-box">
+          <h3 class="aside-title">Üç Klasik EÇO Hipotez Testi</h3>
+          <p>
+            Kısıtlı (\(\tilde{\theta}_R\)) ve kısıtsız (\(\hat{\theta}_U\)) modeller karşılaştırılırken üç asimptotik test ailesi kullanılır:
+          </p>
+          <ul>
+            <li><strong>Wald Testi:</strong> Yalnızca kısıtsız tahmini kullanır; \(R\hat{\beta}-q\) sapmasının kovaryans ağırlıklı karesini ölçer (\(F\) testi bunun sonlu örneklem karşılığıdır).</li>
+            <li><strong>Olabilirlik Oranı (LR):</strong> \(\text{LR} = 2[\ell(\hat{\theta}_U) - \ell(\tilde{\theta}_R)] \xrightarrow{d} \chi^2_q\).</li>
+            <li><strong>Lagrange Çarpanı (Skor):</strong> Yalnızca kısıtlı modelde skor vektörünün sıfırdan uzaklığını ölçer.</li>
+          </ul>
+          <p>
+            Doğrusal regresyonda bu üç test arasında her zaman \(\text{Wald} \ge \text{LR} \ge \text{LM}\) sıralaması geçerlidir.
+          </p>
+        </aside>
+      </div>
+
+      <!-- İnteraktif Modül 05 -->
+      <div class="figure-card">
+        <div class="figure-card-header">
+          <div>
+            <h3 class="figure-card-title">İnteraktif Laboratuvar 05: Log-Olabilirlik Eğrisi, Varyans Sapması ve t-Çıkarımı</h3>
+            <p class="figure-card-sub">Örneklem: \(\hat{\beta}_1 = 1.05, \; \text{SSR} = 12.0, \; \sum(x_i - \bar{x})^2 = 42.0\)</p>
+          </div>
+          <span class="tag-chip">Bölüm 05 · EÇO & Çıkarım</span>
+        </div>
+
+        <div class="lab-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m5-n">Gözlem Sayısı (\(n\))</label>
+                <span class="control-value" id="m5-n-val">20</span>
+              </div>
+              <input type="range" id="m5-n" min="8" max="80" step="2" value="20" oninput="updateModule5()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m5-k">Parametre Sayısı (\(k\))</label>
+                <span class="control-value" id="m5-k-val">2</span>
+              </div>
+              <input type="range" id="m5-k" min="2" max="6" step="1" value="2" oninput="updateModule5()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="m5-h0">Sıfır Hipotezi (\(H_0: \beta_1 = \beta_{1,0}\))</label>
+                <span class="control-value" id="m5-h0-val">0.80</span>
+              </div>
+              <input type="range" id="m5-h0" min="0.00" max="1.60" step="0.05" value="0.80" oninput="updateModule5()">
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="m5-alpha">Anlamlılık Düzeyi (\(\alpha\))</label>
+              <select class="briefing-select" id="m5-alpha" onchange="updateModule5()">
+                <option value="0.10">0.10 (%90 Güven Düzeyi)</option>
+                <option value="0.05" selected>0.05 (%95 Güven Düzeyi)</option>
+                <option value="0.01">0.01 (%99 Güven Düzeyi)</option>
+              </select>
+            </div>
+
+            <div class="matrix-readout" id="m5-decision-box" aria-live="polite"></div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div class="viz-frame">
+              <svg id="m5-svg" viewBox="0 0 680 340" role="img" aria-label="Log-olabilirlik zirvesi ve Student-t dağılımında hipotez testi bölgesi"></svg>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="stat-label">Sapmasız \(s^2 = \text{SSR}/(n-k)\)</div>
+                <div class="stat-value" id="m5-s2">0.667</div>
+                <div class="stat-sub" id="m5-s2-mle">EÇO \(\hat{\sigma}^2 = \text{SSR}/n\): 0.600</div>
+              </div>
+              <div class="stat-tile gold-accent">
+                <div class="stat-label">\(t\)-İstatistiği (\(df = n-k\))</div>
+                <div class="stat-value" id="m5-tstat">1.984</div>
+                <div class="stat-sub" id="m5-pval">p-değeri: 0.0627</div>
+              </div>
+              <div class="stat-tile green-accent">
+                <div class="stat-label">Güven Aralığı (\(\hat{\beta}_1\))</div>
+                <div class="stat-value" id="m5-ci">[0.78, 1.32]</div>
+                <div class="stat-sub" id="m5-tcrit">Kritik değer: ±2.101</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SENTEZ TABLOSU VE KAVRAM KONTROLÜ -->
+    <section class="lecture-section">
+      <div>
+        <div class="dossier-bar">
+          <div class="dossier-bar-left">
+            <span class="dossier-pill">Haftalık Sentez</span>
+            <span class="dossier-meta">Karşılaştırma Özeti ve Kavram Kontrolü</span>
+          </div>
+          <span class="dossier-meta">EKY vs. EÇO</span>
+        </div>
+        <h2 class="section-title">EKY ve EÇO Yaklaşımlarının Karşılaştırmalı Özeti</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table class="briefing-table">
+          <thead>
+            <tr>
+              <th>Ölçüt</th>
+              <th>En Küçük Kareler (EKY / OLS)</th>
+              <th>En Çok Olabilirlik (EÇO / MLE)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Temel İlke</strong></td>
+              <td>Kalıntı kareler toplamını \(e'e\) minimize etmek (geometrik dik izdüşüm).</td>
+              <td>Gözlemlenen verinin ortak olasılık yoğunluğunu \(L(\beta, \sigma^2)\) maksimize etmek.</td>
+            </tr>
+            <tr>
+              <td><strong>Dağılım Varsayımı</strong></td>
+              <td>Gerekmez. Yalnızca ilk iki moment (V1–V4: \(E(\varepsilon|X)=0\), \(\text{Var}(\varepsilon|X)=\sigma^2I_n\)) yeterlidir.</td>
+              <td>Tam parametrik dağılım gerekir (V5: \(\varepsilon \mid X \sim \mathcal{N}(0, \sigma^2 I_n)\)).</td>
+            </tr>
+            <tr>
+              <td><strong>\(\beta\) Tahmin Edicisi</strong></td>
+              <td>\(\hat{\beta}_{EKY} = (X'X)^{-1}X'Y\)</td>
+              <td>Normal hatalar altında özdeş: \(\hat{\beta}_{EÇO} = (X'X)^{-1}X'Y\).</td>
+            </tr>
+            <tr>
+              <td><strong>\(\sigma^2\) Tahmin Edicisi</strong></td>
+              <td>\(s^2 = \frac{e'e}{n-k}\) (Serbestlik derecesi düzeltmeli; sonlu örneklemde sapmasız).</td>
+              <td>\(\hat{\sigma}^2_{EÇO} = \frac{e'e}{n}\) (Sonlu örneklemde aşağı yönlü sapmalı; asimptotik tutarlı).</td>
+            </tr>
+            <tr>
+              <td><strong>Etkinlik Özelliği</strong></td>
+              <td><strong>BLUE:</strong> Doğrusal ve sapmasız tüm tahmin ediciler arasında minimum varyanslı.</td>
+              <td><strong>BUE / CRLB:</strong> Doğrusal veya doğrusal olmayan tüm sapmasız tahmin ediciler arasında en etkin.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="quiz-grid" aria-label="Kendini sına soruları">
+        <div class="quiz-card">
+          <div class="index-num">KONTROL 01 · KOŞULLU VARYANS</div>
+          <p style="margin: 0; font-weight: 600;">
+            Çok değişkenli normal dağılımda \(Z_1\)’in \(Z_2\) koşulu altındaki varyansı \(\Sigma_{11} - \Sigma_{12}\Sigma_{22}^{-1}\Sigma_{21}\) ile verilir. Eğer \(\Sigma_{12} = 0\) ise ne söylenebilir?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 0, false)">
+              Koşullu varyans sıfıra eşitlenir.
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 0, true)">
+              \(Z_2\) bilgisi \(Z_1\) belirsizliğini azaltmaz; koşullu ve koşulsuz varyans eşit kalır.
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 0, false)">
+              \(\Sigma_{22}\) matrisi terslenemez hale gelir.
+            </button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-0" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="index-num">KONTROL 02 · İZDÜŞÜM MATRİSLERİ</div>
+          <p style="margin: 0; font-weight: 600;">
+            \(n = 30\) gözlem ve \(k = 4\) parametreli (sabit dahil) bir EKY modelinde kalıntı üretici matris \(M = I_n - X(X'X)^{-1}X'\) için \(\text{tr}(M)\) ve \(MX\) değerleri sırasıyla nedir?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 1, false)">
+              \(\text{tr}(M) = 4\) ve \(MX = X\)
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 1, true)">
+              \(\text{tr}(M) = 26\) ve \(MX = 0\)
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 1, false)">
+              \(\text{tr}(M) = 30\) ve \(MX = I_4\)
+            </button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-1" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="index-num">KONTROL 03 · GAUSS-MARKOV (BLUE)</div>
+          <p style="margin: 0; font-weight: 600;">
+            Gauss-Markov teoremi ispatında \(\tilde{\beta} = [(X'X)^{-1}X' + D]Y\) tahmin edicisinin sapmasız olması hangi matris koşulunu zorunlu kılar?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 2, true)">
+              \(DX = 0\) olmalıdır; böylece \(\text{Var}(\tilde{\beta}\mid X) = \sigma^2(X'X)^{-1} + \sigma^2 DD'\) bulunur.
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 2, false)">
+              \(DD' = I_k\) olmalıdır; aksi halde varyans tanımsız olur.
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 2, false)">
+              \(\varepsilon\) hataları mutlaka Normal dağılımlı olmalıdır.
+            </button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-2" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div class="index-num">KONTROL 04 · EÇO VARYANS TAHMİNİ</div>
+          <p style="margin: 0; font-weight: 600;">
+            Normal doğrusal regresyon modelinde EÇO hata varyansı tahmin edicisi \(\hat{\sigma}^2_{EÇO} = \frac{e'e}{n}\) için aşağıdakilerden hangisi doğrudur?
+          </p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 3, false)">
+              Sonlu örneklemde yukarı yönlü sapmalıdır.
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 3, false)">
+              \(n \to \infty\) iken tutarsızdır.
+            </button>
+            <button type="button" class="quiz-option-btn" onclick="checkQuiz(this, 3, true)">
+              Sonlu örneklemde \(E(\hat{\sigma}^2_{EÇO}\mid X) = \frac{n-k}{n}\sigma^2\) nedeniyle sapmalıdır, ancak \(n \to \infty\) iken tutarlıdır.
+            </button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-3" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>4. Hafta Ekonometri / Çok Değişkenli İstatistiksel Modelleme Ders Notları Sentezi</span>
+      <span>Matrisel Türetim, Gauss-Markov İspatı ve En Çok Olabilirlik Çıkarımı</span>
+    </footer>
+  
+    <nav class="ms-week-pager" aria-label="Haftalar arası geçiş">
+      <a href="hafta-03.html" class="ms-pager-btn">⬅️ Hafta 3</a>
+      <a href="index.html" class="ms-pager-btn">📚 Ders Ana Sayfası</a>
+      <a href="hafta-05.html" class="ms-pager-btn is-primary">Hafta 5 ➡️</a>
+    </nav>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    /* =====================================================================
+       YARDIMCI MATEMATİK VE SVG FONKSİYONLARI
+       ===================================================================== */
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    function svgEl(tag, attrs, textContent) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        const keys = Object.keys(attrs);
+        for (let i = 0; i < keys.length; i++) {
+          el.setAttribute(keys[i], attrs[keys[i]]);
+        }
+      }
+      if (textContent !== undefined) {
+        el.textContent = textContent;
+      }
+      return el;
+    }
+
+    function clearSvg(id) {
+      const svg = document.getElementById(id);
+      if (!svg) return null;
+      while (svg.firstChild) {
+        svg.removeChild(svg.firstChild);
+      }
+      return svg;
+    }
+
+    function setTxt(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    /* Standart Normal Rastgele Sayı (Box-Muller) */
+    function randn() {
+      let u = 0;
+      let v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    /* Gamma(z) için Lanczos yaklaşımı ve Student-t iki yönlü p-değeri */
+    function logGamma(z) {
+      const cof = [
+        76.18009172947146, -86.50532032941677, 24.01409824083091,
+        -1.231739572450155, 0.001208650973866179, -0.000005395239384953
+      ];
+      let y = z;
+      let tmp = z + 5.5;
+      tmp -= (z + 0.5) * Math.log(tmp);
+      let ser = 1.000000000190015;
+      for (let j = 0; j < 6; j++) {
+        y += 1;
+        ser += cof[j] / y;
+      }
+      return -tmp + Math.log(2.5066282746310005 * ser / z);
+    }
+
+    function betacf(a, b, x) {
+      const maxit = 120;
+      const eps = 3e-7;
+      const fpmin = 1e-30;
+      const qab = a + b;
+      const qap = a + 1.0;
+      const qam = a - 1.0;
+      let c = 1.0;
+      let d = 1.0 - qab * x / qap;
+      if (Math.abs(d) < fpmin) d = fpmin;
+      d = 1.0 / d;
+      let h = d;
+      for (let m = 1; m <= maxit; m++) {
+        const m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1.0 + aa * d;
+        if (Math.abs(d) < fpmin) d = fpmin;
+        c = 1.0 + aa / c;
+        if (Math.abs(c) < fpmin) c = fpmin;
+        d = 1.0 / d;
+        h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1.0 + aa * d;
+        if (Math.abs(d) < fpmin) d = fpmin;
+        c = 1.0 + aa / c;
+        if (Math.abs(c) < fpmin) c = fpmin;
+        d = 1.0 / d;
+        const del = d * c;
+        h *= del;
+        if (Math.abs(del - 1.0) < eps) break;
+      }
+      return h;
+    }
+
+    function betai(a, b, x) {
+      if (x <= 0.0) return 0.0;
+      if (x >= 1.0) return 1.0;
+      const bt = Math.exp(
+        logGamma(a + b) - logGamma(a) - logGamma(b) +
+        a * Math.log(x) + b * Math.log(1.0 - x)
+      );
+      if (x < (a + 1.0) / (a + b + 2.0)) {
+        return bt * betacf(a, b, x) / a;
+      }
+      return 1.0 - bt * betacf(b, a, 1.0 - x) / b;
+    }
+
+    function tTwoTailPValue(tAbs, df) {
+      const x = df / (df + tAbs * tAbs);
+      return betai(df / 2.0, 0.5, x);
+    }
+
+    function tCriticalApprox(alpha, df) {
+      /* İkiye bölme (bisection) ile kesin t kritik değeri */
+      let lo = 0.0;
+      let hi = 15.0;
+      for (let i = 0; i < 45; i++) {
+        const mid = 0.5 * (lo + hi);
+        const p = tTwoTailPValue(mid, df);
+        if (p > alpha) lo = mid;
+        else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    function tPdf(t, df) {
+      const coef = Math.exp(logGamma((df + 1) / 2) - logGamma(df / 2)) / Math.sqrt(df * Math.PI);
+      return coef * Math.pow(1 + (t * t) / df, -(df + 1) / 2);
+    }
+
+    /* =====================================================================
+       MODÜL 01: PARÇALANMIŞ VEKTÖRLER VE KOŞULLU BEKLENTİ
+       ===================================================================== */
+    function updateModule1() {
+      const rhoEl = document.getElementById(`m1-rho`);
+      const x0El = document.getElementById(`m1-x0`);
+      const syEl = document.getElementById(`m1-sy`);
+      if (!rhoEl || !x0El || !syEl) return;
+
+      const rho = parseFloat(rhoEl.value);
+      const x0 = parseFloat(x0El.value);
+      const sy = parseFloat(syEl.value);
+      const sx = 2.0;
+      const mux = 5.0;
+      const muy = 10.0;
+
+      setTxt(`m1-rho-val`, rho.toFixed(2));
+      setTxt(`m1-x0-val`, x0.toFixed(2));
+      setTxt(`m1-sy-val`, sy.toFixed(2));
+
+      const varY = sy * sy;
+      const varX = sx * sx;
+      const covXY = rho * sy * sx;
+      const slope = covXY / varX;
+      const condMean = muy + slope * (x0 - mux);
+      const condVar = varY * (1 - rho * rho);
+      const condSd = Math.sqrt(condVar);
+      const r2 = rho * rho;
+
+      setTxt(`m1-cond-mean`, condMean.toFixed(2));
+      setTxt(`m1-cond-var`, condVar.toFixed(2));
+      setTxt(`m1-slope`, slope.toFixed(3));
+      setTxt(`m1-var-drop`, `Koşulsuzdan %${(r2 * 100).toFixed(1)} daha düşük`);
+      setTxt(`m1-r2-pct`, `%${(r2 * 100).toFixed(1)} Açıklanan`);
+
+      const barExp = document.getElementById(`m1-bar-exp`);
+      const barRes = document.getElementById(`m1-bar-res`);
+      if (barExp) barExp.style.width = `${(r2 * 100).toFixed(1)}%`;
+      if (barRes) barRes.style.width = `${((1 - r2) * 100).toFixed(1)}%`;
+
+      const matBox = document.getElementById(`m1-matrix-box`);
+      if (matBox) {
+        matBox.innerHTML =
+          `<div><strong>Parçalanmış Σ:</strong> [ [ Σ₁₁=${varY.toFixed(2)}, Σ₁₂=${covXY.toFixed(2)} ], [ Σ₂₁=${covXY.toFixed(2)}, Σ₂₂=${varX.toFixed(2)} ] ]</div>` +
+          `<div style="margin-top:4px;"><strong>Schur Tümleyeni:</strong> Σ₁₁ − Σ₁₂Σ₂₂⁻¹Σ₂₁ = ${varY.toFixed(2)} − ${(varY * r2).toFixed(2)} = <strong>${condVar.toFixed(2)}</strong></div>`;
+      }
+
+      const svg = clearSvg(`m1-svg`);
+      if (!svg) return;
+
+      const W = 640, H = 360;
+      const pad = { l: 55, r: 28, t: 26, b: 44 };
+      const xMin = 0, xMax = 10;
+      const yMin = 0, yMax = 20;
+
+      function sxCoord(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r); }
+      function syCoord(y) { return H - pad.b - ((y - yMin) / (yMax - yMin)) * (H - pad.t - pad.b); }
+
+      /* Izgara çizgileri */
+      for (let gx = 0; gx <= 10; gx += 2) {
+        const px = sxCoord(gx);
+        svg.appendChild(svgEl(`line`, { x1: px, y1: pad.t, x2: px, y2: H - pad.b, class: `svg-gridline` }));
+        svg.appendChild(svgEl(`text`, { x: px, y: H - pad.b + 18, 'text-anchor': `middle`, class: `svg-tick-text` }, gx));
+      }
+      for (let gy = 0; gy <= 20; gy += 4) {
+        const py = syCoord(gy);
+        svg.appendChild(svgEl(`line`, { x1: pad.l, y1: py, x2: W - pad.r, y2: py, class: `svg-gridline` }));
+        svg.appendChild(svgEl(`text`, { x: pad.l - 10, y: py + 4, 'text-anchor': `end`, class: `svg-tick-text` }, gy));
+      }
+
+      /* Eksenler */
+      svg.appendChild(svgEl(`line`, { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, class: `svg-axis` }));
+      svg.appendChild(svgEl(`line`, { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, class: `svg-axis` }));
+      svg.appendChild(svgEl(`text`, { x: (pad.l + W - pad.r) / 2, y: H - 8, 'text-anchor': `middle`, class: `svg-tick-text` }, `Bilgi Değişkeni X`));
+      svg.appendChild(svgEl(`text`, { x: 16, y: (pad.t + H - pad.b) / 2, 'text-anchor': `middle`, transform: `rotate(-90 16 ${(pad.t + H - pad.b) / 2})`, class: `svg-tick-text` }, `Hedef Y`));
+
+      /* 2-SD ve 1.2-SD Bivariate Normal kontur elipsleri */
+      const levels = [2.0, 1.15];
+      for (let li = 0; li < levels.length; li++) {
+        const c = levels[li];
+        let pts = ``;
+        const steps = 90;
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * 2 * Math.PI;
+          const u = Math.cos(theta);
+          const v = Math.sin(theta);
+          /* Cholesky dönüşümü: x = mux + c*sx*u, y = muy + c*sy*(rho*u + sqrt(1-rho^2)*v) */
+          const ex = mux + c * sx * u;
+          const ey = muy + c * sy * (rho * u + Math.sqrt(1 - rho * rho) * v);
+          pts += `${i === 0 ? 'M' : 'L'} ${sxCoord(ex).toFixed(1)} ${syCoord(ey).toFixed(1)} `;
+        }
+        pts += `Z`;
+        svg.appendChild(svgEl(`path`, {
+          d: pts,
+          fill: li === 0 ? `var(--surface-container)` : `var(--primary-container)`,
+          'fill-opacity': li === 0 ? `0.55` : `0.18`,
+          stroke: `var(--data-context)`,
+          'stroke-width': li === 0 ? `1.5` : `1.2`
+        }));
+      }
+
+      /* Regresyon çizgisi E(Y|X=x) */
+      const yLeft = muy + slope * (xMin - mux);
+      const yRight = muy + slope * (xMax - mux);
+      svg.appendChild(svgEl(`line`, {
+        x1: sxCoord(xMin), y1: syCoord(yLeft),
+        x2: sxCoord(xMax), y2: syCoord(yRight),
+        stroke: `var(--data-1)`, 'stroke-width': `2.5`
+      }));
+
+      /* Koşullu dikey kesit X = x0 */
+      const px0 = sxCoord(x0);
+      svg.appendChild(svgEl(`line`, {
+        x1: px0, y1: pad.t, x2: px0, y2: H - pad.b,
+        stroke: `var(--data-2)`, 'stroke-width': `1.8`, 'stroke-dasharray': `5 4`
+      }));
+
+      /* Koşullu Normal yoğunluk eğrisi (x = x0 yanında yana dönük çan eğrisi) */
+      let bellPath = ``;
+      const bellWidth = 65;
+      const bellSteps = 60;
+      for (let i = 0; i <= bellSteps; i++) {
+        const yy = yMin + (i / bellSteps) * (yMax - yMin);
+        const z = (yy - condMean) / condSd;
+        const density = Math.exp(-0.5 * z * z);
+        const bx = px0 + density * bellWidth;
+        const by = syCoord(yy);
+        bellPath += `${i === 0 ? 'M' : 'L'} ${bx.toFixed(1)} ${by.toFixed(1)} `;
+      }
+      svg.appendChild(svgEl(`path`, {
+        d: bellPath,
+        fill: `var(--data-2)`,
+        'fill-opacity': `0.22`,
+        stroke: `var(--data-2)`,
+        'stroke-width': `2.2`
+      }));
+
+      /* ±1.96 koşullu standart sapma bandı */
+      const yLo = Math.max(yMin, condMean - 1.96 * condSd);
+      const yHi = Math.min(yMax, condMean + 1.96 * condSd);
+      svg.appendChild(svgEl(`line`, {
+        x1: px0, y1: syCoord(yLo), x2: px0, y2: syCoord(yHi),
+        stroke: `var(--data-3)`, 'stroke-width': `4`, 'stroke-linecap': `round`
+      }));
+
+      /* Koşullu ortalama noktası */
+      svg.appendChild(svgEl(`circle`, {
+        cx: px0, cy: syCoord(condMean), r: 5.5,
+        fill: `var(--data-1)`, stroke: `var(--surface-container-low)`, 'stroke-width': `2`
+      }));
+
+      /* Doğrudan etiketler */
+      const labelY = Math.min(H - pad.b - 12, Math.max(pad.t + 16, syCoord(condMean) - 10));
+      svg.appendChild(svgEl(`text`, {
+        x: Math.min(W - pad.r - 120, px0 + 10), y: labelY,
+        class: `svg-label-primary`
+      }, `E(Y|X=${x0.toFixed(1)}) = ${condMean.toFixed(2)}`));
+
+      svg.appendChild(svgEl(`text`, {
+        x: sxCoord(8.4), y: pad.t + 16, 'text-anchor': `end`, class: `svg-label-gold`
+      }, `f(y | X=${x0.toFixed(1)}) çan eğrisi`));
+    }
+
+    /* =====================================================================
+       MODÜL 02: EN KÜÇÜK KARELER (OLS / EKY) VE MATRİSEL TÜRETİM
+       ===================================================================== */
+    const m2DataX = [1, 2, 3, 4, 5, 6, 7, 8];
+    const m2DataY = [2.8, 3.9, 4.7, 6.1, 6.8, 8.2, 8.9, 10.2];
+
+    function computeM2OLS() {
+      const n = m2DataX.length;
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (let i = 0; i < n; i++) {
+        sx += m2DataX[i];
+        sy += m2DataY[i];
+        sxx += m2DataX[i] * m2DataX[i];
+        sxy += m2DataX[i] * m2DataY[i];
+      }
+      const det = n * sxx - sx * sx;
+      const b1Hat = (n * sxy - sx * sy) / det;
+      const b0Hat = (sxx * sy - sx * sxy) / det;
+      let ssrMin = 0;
+      for (let i = 0; i < n; i++) {
+        const r = m2DataY[i] - (b0Hat + b1Hat * m2DataX[i]);
+        ssrMin += r * r;
+      }
+      return { n, sx, sy, sxx, sxy, det, b0Hat, b1Hat, ssrMin };
+    }
+
+    function snapModule2ToOLS() {
+      const ols = computeM2OLS();
+      const b0Input = document.getElementById(`m2-b0`);
+      const b1Input = document.getElementById(`m2-b1`);
+      if (b0Input) b0Input.value = ols.b0Hat.toFixed(2);
+      if (b1Input) b1Input.value = ols.b1Hat.toFixed(2);
+      updateModule2();
+    }
+
+    function resetModule2() {
+      const b0Input = document.getElementById(`m2-b0`);
+      const b1Input = document.getElementById(`m2-b1`);
+      if (b0Input) b0Input.value = `0.80`;
+      if (b1Input) b1Input.value = `1.30`;
+      updateModule2();
+    }
+
+    function updateModule2() {
+      const b0El = document.getElementById(`m2-b0`);
+      const b1El = document.getElementById(`m2-b1`);
+      if (!b0El || !b1El) return;
+
+      const b0 = parseFloat(b0El.value);
+      const b1 = parseFloat(b1El.value);
+      setTxt(`m2-b0-val`, b0.toFixed(2));
+      setTxt(`m2-b1-val`, b1.toFixed(2));
+
+      const ols = computeM2OLS();
+      let ssr = 0;
+      let sumE = 0;
+      let sumXE = 0;
+      const resids = [];
+      for (let i = 0; i < ols.n; i++) {
+        const e = m2DataY[i] - (b0 + b1 * m2DataX[i]);
+        resids.push(e);
+        ssr += e * e;
+        sumE += e;
+        sumXE += m2DataX[i] * e;
+      }
+      const gradB1 = -2 * sumXE;
+
+      setTxt(`m2-ssr`, ssr.toFixed(2));
+      setTxt(`m2-ssr-opt`, `Minimum EKY SSR: ${ols.ssrMin.toFixed(2)}`);
+      setTxt(`m2-sum-e`, sumE.toFixed(2));
+      setTxt(`m2-grad`, `${gradB1 >= 0 ? '+' : ''}${gradB1.toFixed(2)}`);
+
+      const matEl = document.getElementById(`m2-matrix-readout`);
+      if (matEl) {
+        matEl.innerHTML =
+          `<div><strong>X'X:</strong> [[${ols.n}, ${ols.sx}], [${ols.sx}, ${ols.sxx}]] · <strong>X'Y:</strong> [${ols.sy.toFixed(1)}, ${ols.sxy.toFixed(1)}]'</div>` +
+          `<div style="margin-top:4px;"><strong>β̂_EKY:</strong> [${ols.b0Hat.toFixed(3)}, ${ols.b1Hat.toFixed(3)}]' · <strong>X'e:</strong> [${sumE.toFixed(2)}, ${sumXE.toFixed(2)}]'</div>`;
+      }
+
+      const svg = clearSvg(`m2-svg`);
+      if (!svg) return;
+
+      /* Çift panel: Sol (Saçılım ve Kalıntılar), Sağ (SSR Parabolü) */
+      /* Sol panel koordinatları: x in [20..390], y in [26..295] */
+      const L = { x0: 48, x1: 380, y0: 26, y1: 292 };
+      const R = { x0: 435, x1: 655, y0: 26, y1: 292 };
+
+      function lx(x) { return L.x0 + (x / 9) * (L.x1 - L.x0); }
+      function ly(y) { return L.y1 - (y / 12) * (L.y1 - L.y0); }
+
+      /* Sol ızgara */
+      for (let x = 0; x <= 8; x += 2) {
+        svg.appendChild(svgEl(`line`, { x1: lx(x), y1: L.y0, x2: lx(x), y2: L.y1, class: `svg-gridline` }));
+        svg.appendChild(svgEl(`text`, { x: lx(x), y: L.y1 + 16, 'text-anchor': `middle`, class: `svg-tick-text` }, x));
+      }
+      for (let y = 0; y <= 12; y += 3) {
+        svg.appendChild(svgEl(`line`, { x1: L.x0, y1: ly(y), x2: L.x1, y2: ly(y), class: `svg-gridline` }));
+        svg.appendChild(svgEl(`text`, { x: L.x0 - 8, y: ly(y) + 4, 'text-anchor': `end`, class: `svg-tick-text` }, y));
+      }
+      svg.appendChild(svgEl(`line`, { x1: L.x0, y1: L.y1, x2: L.x1, y2: L.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`line`, { x1: L.x0, y1: L.y0, x2: L.x0, y2: L.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`text`, { x: (L.x0 + L.x1) / 2, y: 16, 'text-anchor': `middle`, class: `svg-label-primary` }, `Gözlemler, EKY Doğrusu ve Kalıntılar (eᵢ)`));
+
+      /* Optimal EKY doğrusu (ince kesikli referans) */
+      svg.appendChild(svgEl(`line`, {
+        x1: lx(0.3), y1: ly(ols.b0Hat + ols.b1Hat * 0.3),
+        x2: lx(8.6), y2: ly(ols.b0Hat + ols.b1Hat * 8.6),
+        stroke: `var(--data-3)`, 'stroke-width': `1.8`, 'stroke-dasharray': `5 4`
+      }));
+
+      /* Aday doğru */
+      svg.appendChild(svgEl(`line`, {
+        x1: lx(0.3), y1: ly(b0 + b1 * 0.3),
+        x2: lx(8.6), y2: ly(b0 + b1 * 8.6),
+        stroke: `var(--data-1)`, 'stroke-width': `2.6`
+      }));
+
+      /* Kalıntı çubukları ve gözlem noktaları */
+      for (let i = 0; i < ols.n; i++) {
+        const px = lx(m2DataX[i]);
+        const py = ly(m2DataY[i]);
+        const pyHat = ly(b0 + b1 * m2DataX[i]);
+        svg.appendChild(svgEl(`line`, {
+          x1: px, y1: py, x2: px, y2: pyHat,
+          stroke: `var(--data-2)`, 'stroke-width': `2.4`
+        }));
+        svg.appendChild(svgEl(`circle`, {
+          cx: px, cy: py, r: 4.5,
+          fill: `var(--on-surface)`, stroke: `var(--surface-container-low)`, 'stroke-width': `1.5`
+        }));
+      }
+      svg.appendChild(svgEl(`text`, { x: L.x0 + 8, y: L.y0 + 14, class: `svg-label-green` }, `Kesikli: EKY Optimumu`));
+
+      /* Sağ panel: b0 sabit tutulurken S(b0, beta1) dışbükey parabolü */
+      const b1Min = 0.2, b1Max = 1.9;
+      function rx(val) { return R.x0 + ((val - b1Min) / (b1Max - b1Min)) * (R.x1 - R.x0); }
+      function ssrAt(beta1Val) {
+        let s = 0;
+        for (let i = 0; i < ols.n; i++) {
+          const r = m2DataY[i] - (b0 + beta1Val * m2DataX[i]);
+          s += r * r;
+        }
+        return s;
+      }
+
+      const curveVals = [];
+      let sMax = 20;
+      for (let t = 0; t <= 40; t++) {
+        const bt = b1Min + (t / 40) * (b1Max - b1Min);
+        const sv = ssrAt(bt);
+        curveVals.push({ b: bt, s: sv });
+        if (sv > sMax) sMax = sv;
+      }
+      sMax = Math.min(180, Math.max(40, sMax));
+      function ry(sVal) { return R.y1 - (Math.min(sVal, sMax) / sMax) * (R.y1 - R.y0); }
+
+      svg.appendChild(svgEl(`line`, { x1: R.x0, y1: R.y1, x2: R.x1, y2: R.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`line`, { x1: R.x0, y1: R.y0, x2: R.x0, y2: R.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`text`, { x: (R.x0 + R.x1) / 2, y: 16, 'text-anchor': `middle`, class: `svg-label-gold` }, `Dışbükey S(b₁) Parabolü`));
+      svg.appendChild(svgEl(`text`, { x: (R.x0 + R.x1) / 2, y: R.y1 + 18, 'text-anchor': `middle`, class: `svg-tick-text` }, `Eğim b₁ (${b1Min} – ${b1Max})`));
+
+      let dCurve = ``;
+      for (let i = 0; i < curveVals.length; i++) {
+        dCurve += `${i === 0 ? 'M' : 'L'} ${rx(curveVals[i].b).toFixed(1)} ${ry(curveVals[i].s).toFixed(1)} `;
+      }
+      svg.appendChild(svgEl(`path`, { d: dCurve, fill: `none`, stroke: `var(--data-2)`, 'stroke-width': `2.5` }));
+
+      /* Parabol üzerindeki minimum (b0 sabit iken en iyi b1) */
+      const condBestB1 = (ols.sxy - b0 * ols.sx) / ols.sxx;
+      const condBestSSR = ssrAt(condBestB1);
+      if (condBestB1 >= b1Min && condBestB1 <= b1Max) {
+        svg.appendChild(svgEl(`circle`, {
+          cx: rx(condBestB1), cy: ry(condBestSSR), r: 4,
+          fill: `var(--data-3)`
+        }));
+      }
+
+      /* Mevcut nokta */
+      svg.appendChild(svgEl(`circle`, {
+        cx: rx(b1), cy: ry(ssr), r: 5.5,
+        fill: `var(--data-1)`, stroke: `var(--surface-container-low)`, 'stroke-width': `2`
+      }));
+      svg.appendChild(svgEl(`text`, {
+        x: Math.min(R.x1 - 55, Math.max(R.x0 + 8, rx(b1) - 18)),
+        y: Math.max(R.y0 + 18, ry(ssr) - 12),
+        class: `svg-label-primary`
+      }, `SSR=${ssr.toFixed(1)}`));
+    }
+
+    /* =====================================================================
+       MODÜL 03: SAPMASIZLIK VE VARYANS-KOVARYANS MATRİSİ SİMÜLATÖRÜ
+       ===================================================================== */
+    let m3Samples = [];
+
+    function getM3XVector(n, spread) {
+      const xs = [];
+      for (let i = 0; i < n; i++) {
+        const u = -3.0 + (6.0 * i) / (n - 1);
+        xs.push(5.0 + spread * u);
+      }
+      return xs;
+    }
+
+    function runOneSampleM3(xs, sigma) {
+      const n = xs.length;
+      const trueB0 = 2.0;
+      const trueB1 = 1.5;
+      const ys = [];
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (let i = 0; i < n; i++) {
+        const y = trueB0 + trueB1 * xs[i] + sigma * randn();
+        ys.push(y);
+        sx += xs[i];
+        sy += y;
+        sxx += xs[i] * xs[i];
+        sxy += xs[i] * y;
+      }
+      const det = n * sxx - sx * sx;
+      const b1 = (n * sxy - sx * sy) / det;
+      const b0 = (sxx * sy - sx * sxy) / det;
+      return { b0, b1, xs, ys };
+    }
+
+    function drawSamplesM3(count) {
+      const nEl = document.getElementById(`m3-n`);
+      const sEl = document.getElementById(`m3-sigma`);
+      const spEl = document.getElementById(`m3-spread`);
+      if (!nEl || !sEl || !spEl) return;
+
+      const n = parseInt(nEl.value, 10);
+      const sigma = parseFloat(sEl.value);
+      const spread = parseFloat(spEl.value);
+      const xs = getM3XVector(n, spread);
+
+      for (let i = 0; i < count; i++) {
+        m3Samples.push(runOneSampleM3(xs, sigma));
+      }
+      if (m3Samples.length > 160) {
+        m3Samples = m3Samples.slice(m3Samples.length - 160);
+      }
+      renderModule3(n, sigma, spread, xs);
+    }
+
+    function resetAndRedrawM3() {
+      m3Samples = [];
+      drawSamplesM3(1);
+    }
+
+    function renderModule3(n, sigma, spread, xs) {
+      setTxt(`m3-n-val`, String(n));
+      setTxt(`m3-sigma-val`, sigma.toFixed(2));
+      setTxt(`m3-spread-val`, `${spread.toFixed(2)}×`);
+
+      let sx = 0, sxx = 0;
+      for (let i = 0; i < n; i++) {
+        sx += xs[i];
+        sxx += xs[i] * xs[i];
+      }
+      const det = n * sxx - sx * sx;
+      const varB0 = (sigma * sigma * sxx) / det;
+      const covB01 = (-sigma * sigma * sx) / det;
+      const varB1 = (sigma * sigma * n) / det;
+      const theoSE1 = Math.sqrt(varB1);
+
+      const covBox = document.getElementById(`m3-cov-matrix`);
+      if (covBox) {
+        covBox.innerHTML =
+          `<div><strong>Teorik Var(β̂|X) = σ²(X'X)⁻¹:</strong></div>` +
+          `<div style="margin-top:4px;">[ [ ${varB0.toFixed(4)}, ${covB01.toFixed(4)} ], [ ${covB01.toFixed(4)}, <strong>${varB1.toFixed(4)}</strong> ] ]</div>`;
+      }
+
+      const m = m3Samples.length;
+      let sumB1 = 0;
+      for (let i = 0; i < m; i++) sumB1 += m3Samples[i].b1;
+      const meanB1 = sumB1 / m;
+
+      let empVarSum = 0;
+      for (let i = 0; i < m; i++) {
+        const d = m3Samples[i].b1 - meanB1;
+        empVarSum += d * d;
+      }
+      const empSE = m > 1 ? Math.sqrt(empVarSum / (m - 1)) : null;
+
+      setTxt(`m3-count`, String(m));
+      setTxt(`m3-emp-mean`, meanB1.toFixed(3));
+      setTxt(`m3-theo-se`, theoSE1.toFixed(3));
+      setTxt(`m3-emp-se`, empSE !== null ? `Ampirik SD: ${empSE.toFixed(3)}` : `Ampirik SD: En az 2 örneklem`);
+
+      const svg = clearSvg(`m3-svg`);
+      if (!svg) return;
+
+      const W = 680, H = 340;
+      const pad = { l: 50, r: 24, t: 24, b: 40 };
+      const xMin = -1.5, xMax = 11.5;
+      const yMin = -6, yMax = 24;
+
+      function px(x) { return pad.l + ((x - xMin) / (xMax - xMin)) * (W - pad.l - pad.r); }
+      function py(y) { return H - pad.b - ((y - yMin) / (yMax - yMin)) * (H - pad.t - pad.b); }
+
+      for (let gx = 0; gx <= 10; gx += 2) {
+        svg.appendChild(svgEl(`line`, { x1: px(gx), y1: pad.t, x2: px(gx), y2: H - pad.b, class: `svg-gridline` }));
+        svg.appendChild(svgEl(`text`, { x: px(gx), y: H - pad.b + 16, 'text-anchor': `middle`, class: `svg-tick-text` }, gx));
+      }
+      for (let gy = -5; gy <= 20; gy += 5) {
+        svg.appendChild(svgEl(`line`, { x1: pad.l, y1: py(gy), x2: W - pad.r, y2: py(gy), class: `svg-gridline` }));
+        svg.appendChild(svgEl(`text`, { x: pad.l - 8, y: py(gy) + 4, 'text-anchor': `end`, class: `svg-tick-text` }, gy));
+      }
+      svg.appendChild(svgEl(`line`, { x1: pad.l, y1: H - pad.b, x2: W - pad.r, y2: H - pad.b, class: `svg-axis` }));
+      svg.appendChild(svgEl(`line`, { x1: pad.l, y1: pad.t, x2: pad.l, y2: H - pad.b, class: `svg-axis` }));
+
+      /* Geçmiş örneklemler (gri bağlam çizgileri) */
+      for (let i = 0; i < m - 1; i++) {
+        const s = m3Samples[i];
+        svg.appendChild(svgEl(`line`, {
+          x1: px(xMin), y1: py(s.b0 + s.b1 * xMin),
+          x2: px(xMax), y2: py(s.b0 + s.b1 * xMax),
+          stroke: `var(--data-context)`, 'stroke-width': `1.2`, 'stroke-opacity': `0.75`
+        }));
+      }
+
+      /* Son örneklemin noktaları ve doğrusu */
+      const latest = m3Samples[m - 1];
+      for (let i = 0; i < latest.xs.length; i++) {
+        const cy = py(latest.ys[i]);
+        if (cy >= pad.t && cy <= H - pad.b) {
+          svg.appendChild(svgEl(`circle`, {
+            cx: px(latest.xs[i]), cy: cy, r: 3.3,
+            fill: `var(--data-2)`, 'fill-opacity': `0.8`
+          }));
+        }
+      }
+      svg.appendChild(svgEl(`line`, {
+        x1: px(xMin), y1: py(latest.b0 + latest.b1 * xMin),
+        x2: px(xMax), y2: py(latest.b0 + latest.b1 * xMax),
+        stroke: `var(--data-2)`, 'stroke-width': `2.2`
+      }));
+
+      /* Gerçek popülasyon doğrusu */
+      svg.appendChild(svgEl(`line`, {
+        x1: px(xMin), y1: py(2.0 + 1.5 * xMin),
+        x2: px(xMax), y2: py(2.0 + 1.5 * xMax),
+        stroke: `var(--data-1)`, 'stroke-width': `3`
+      }));
+
+      svg.appendChild(svgEl(`text`, { x: pad.l + 10, y: pad.t + 16, class: `svg-label-primary` }, `Gerçek Popülasyon: Y = 2.0 + 1.5X`));
+      svg.appendChild(svgEl(`text`, { x: pad.l + 10, y: pad.t + 34, class: `svg-label-gold` }, `Son Örneklem EKY: ŷ = ${latest.b0.toFixed(2)} + ${latest.b1.toFixed(2)}X`));
+    }
+
+    /* =====================================================================
+       MODÜL 04: GAUSS-MARKOV (BLUE) TEOREMİ İSPAT ADIMLARI VE ARENA
+       ===================================================================== */
+    const proofSteps = [
+      {
+        label: `Adım 01 · Doğrusal Tahmin Edici Sınıfı ve Sapma Matrisi D`,
+        body: `Y’nin doğrusal bir fonksiyonu olan herhangi bir alternatif tahmin edici \\(\\tilde{\\beta} = CY\\) olarak yazılabilir; burada \\(C\\), \\(X\\)’e bağlı \\(k \\times n\\) boyutlu bir ağırlık matrisidir. Genelliği kaybetmeden \\(C\\) matrisini EKY ağırlık matrisi \\((X'X)^{-1}X'\\) ile bir fark matrisi \\(D\\)’nin toplamı biçiminde ifade ederiz:`,
+        math: `$$C = (X'X)^{-1}X' + D \\quad \\text{veya} \\quad D = C - (X'X)^{-1}X'$$`
+      },
+      {
+        label: `Adım 02 · Sapmasızlık Koşulunun Matrisel Sonucu: DX = 0`,
+        body: `Alternatif tahmin edicinin her gerçek \\(\\beta\\) değeri için sapmasız olmasını isteriz. \\(E(\\varepsilon \\mid X) = 0\\) varsayımı kullanıldığında koşul \\(CX = I_k\\) olur:`,
+        math: `$$E(\\tilde{\\beta} \\mid X) = E(C(X\\beta + \\varepsilon) \\mid X) = CX\\beta = \\left[(X'X)^{-1}X' + D\\right]X\\beta = (I_k + DX)\\beta = \\beta \\implies DX = 0$$`
+      },
+      {
+        label: `Adım 03 · Kovaryans Matrisinin Genişletilmesi (Çapraz Terimlerin Sıfırlanması)`,
+        body: `\\(CX = I_k\\) olduğundan \\(\\tilde{\\beta} - \\beta = C\\varepsilon\\) yazılır. Küresel hatalar (\\(\\text{Var}(\\varepsilon\\mid X) = \\sigma^2 I_n\\)) ve \\(DX = 0 \\iff X'D' = 0\\) özdeşliği kullanıldığında çapraz terimler yok olur:`,
+        math: `$$\\text{Var}(\\tilde{\\beta} \\mid X) = \\sigma^2 CC' = \\sigma^2\\left[(X'X)^{-1}X' + D\\right]\\left[X(X'X)^{-1} + D'\\right] = \\sigma^2(X'X)^{-1} + \\sigma^2 DD'$$`
+      },
+      {
+        label: `Adım 04 · Pozitif Yarı-Tanımlılık ve Minimum Varyans Kararı`,
+        body: `Herhangi bir \\(a \\in \\mathbb{R}^k\\) doğrusal kombinasyonu için \\(a'DD'a = (D'a)'(D'a) = \\|D'a\\|^2 \\ge 0\\) olduğundan \\(DD'\\) pozitif yarı-tanımlıdır (\\(DD' \\succeq 0\\)). Eşitlik yalnızca \\(D = 0\\), yani \\(\\tilde{\\beta} = \\hat{\\beta}_{EKY}\\) iken sağlanır:`,
+        math: `$$\\text{Var}(a'\\tilde{\\beta} \\mid X) - \\text{Var}(a'\\hat{\\beta}_{EKY} \\mid X) = \\sigma^2 \\|D'a\\|^2 \\ge 0 \\quad \\forall a \\in \\mathbb{R}^k$$`
+      }
+    ];
+
+    function selectProofStep(idx, btn) {
+      const buttons = document.querySelectorAll(`.proof-step-card`);
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove(`active`);
+        buttons[i].setAttribute(`aria-selected`, `false`);
+      }
+      if (btn) {
+        btn.classList.add(`active`);
+        btn.setAttribute(`aria-selected`, `true`);
+      }
+      const panel = document.getElementById(`proof-detail-panel`);
+      if (!panel) return;
+      const step = proofSteps[idx];
+      panel.innerHTML =
+        `<div class="math-card-label">${step.label}</div>` +
+        `<p style="margin: 0 0 var(--space-sm);">${step.body}</p>` +
+        `<div>${step.math}</div>`;
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(panel, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `\\(`, right: `\\)`, display: false }
+          ]
+        });
+      }
+    }
+
+    function setLambdaM4(val) {
+      const el = document.getElementById(`m4-lambda`);
+      if (el) el.value = String(val);
+      updateModule4();
+    }
+
+    function updateModule4() {
+      const lamEl = document.getElementById(`m4-lambda`);
+      if (!lamEl) return;
+      const lam = parseFloat(lamEl.value);
+      setTxt(`m4-lambda-val`, lam.toFixed(2));
+
+      /* Merkezlenmiş x ve orthogonal d vektörü */
+      const x = [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5];
+      const sxx = 42.0;
+      const d0 = [7, 1, -3, -5, -5, -3, 1, 7];
+      const d = [];
+      const wOls = [];
+      const wAlt = [];
+      let sumD = 0, sumDX = 0, normOls2 = 0, normAlt2 = 0, normD2 = 0;
+
+      for (let i = 0; i < x.length; i++) {
+        const di = d0[i] / 56.0;
+        const wo = x[i] / sxx;
+        const wa = wo + lam * di;
+        d.push(di);
+        wOls.push(wo);
+        wAlt.push(wa);
+        sumD += di;
+        sumDX += di * x[i];
+        normOls2 += wo * wo;
+        normAlt2 += wa * wa;
+        normD2 += di * di;
+      }
+
+      const penalty = lam * lam * normD2;
+      const eff = normAlt2 / normOls2;
+
+      setTxt(`m4-var-ols`, normOls2.toFixed(4));
+      setTxt(`m4-var-alt`, normAlt2.toFixed(4));
+      setTxt(`m4-var-diff`, `Ek ceza λ²σ²d'd = +${penalty.toFixed(4)}`);
+      setTxt(`m4-eff`, `${eff.toFixed(2)}×`);
+
+      const vBox = document.getElementById(`m4-verify-box`);
+      if (vBox) {
+        vBox.innerHTML =
+          `<div><strong>Sapmasızlık Kontrolü (DX):</strong> [ Σdᵢ = ${sumD.toFixed(4)}, Σdᵢxᵢ = ${sumDX.toFixed(4)} ]</div>` +
+          `<div style="margin-top:4px;"><strong>E(β̃₁|X) = β₁</strong> her λ için korunur; ancak <strong>Var(β̃₁) ≥ Var(β̂₁)</strong>.</div>`;
+      }
+
+      const svg = clearSvg(`m4-svg`);
+      if (!svg) return;
+
+      /* Sol: Gözlem Ağırlıkları Karşılaştırması, Sağ: Örnekleme Dağılımı Yoğunlukları */
+      const L = { x0: 44, x1: 335, y0: 30, y1: 295 };
+      const R = { x0: 380, x1: 656, y0: 30, y1: 295 };
+
+      /* Sol Panel: 8 gözlem için ağırlıklar */
+      const yMid = (L.y0 + L.y1) / 2;
+      const maxW = 0.24;
+      function wy(val) { return yMid - (val / maxW) * ((L.y1 - L.y0) / 2 - 12); }
+
+      svg.appendChild(svgEl(`line`, { x1: L.x0, y1: yMid, x2: L.x1, y2: yMid, class: `svg-axis` }));
+      svg.appendChild(svgEl(`text`, { x: (L.x0 + L.x1) / 2, y: 16, 'text-anchor': `middle`, class: `svg-label-primary` }, `Gözlem Ağırlıkları: c_EKY (Petrol) vs c̃(λ) (Altın)`));
+
+      const slotW = (L.x1 - L.x0) / 8;
+      for (let i = 0; i < 8; i++) {
+        const cx = L.x0 + i * slotW + slotW * 0.18;
+        const bw = slotW * 0.28;
+
+        const hOls = yMid - wy(wOls[i]);
+        svg.appendChild(svgEl(`rect`, {
+          x: cx,
+          y: hOls >= 0 ? wy(wOls[i]) : yMid,
+          width: bw,
+          height: Math.max(1, Math.abs(hOls)),
+          fill: `var(--data-1)`
+        }));
+
+        const hAlt = yMid - wy(wAlt[i]);
+        svg.appendChild(svgEl(`rect`, {
+          x: cx + bw + 2,
+          y: hAlt >= 0 ? wy(wAlt[i]) : yMid,
+          width: bw,
+          height: Math.max(1, Math.abs(hAlt)),
+          fill: `var(--data-2)`
+        }));
+
+        svg.appendChild(svgEl(`text`, {
+          x: cx + bw, y: L.y1 + 16, 'text-anchor': `middle`, class: `svg-tick-text`
+        }, `i=${i + 1}`));
+      }
+
+      /* Sağ Panel: Örnekleme Dağılımı Eğrileri (Merkez β1 = 1.5) */
+      const bMin = 0.85, bMax = 2.15;
+      const sdOls = Math.sqrt(normOls2);
+      const sdAlt = Math.sqrt(normAlt2);
+      const peakMax = 1 / (Math.sqrt(2 * Math.PI) * sdOls);
+
+      function rx(b) { return R.x0 + ((b - bMin) / (bMax - bMin)) * (R.x1 - R.x0); }
+      function ry(dVal) { return R.y1 - (dVal / (peakMax * 1.12)) * (R.y1 - R.y0); }
+
+      svg.appendChild(svgEl(`line`, { x1: R.x0, y1: R.y1, x2: R.x1, y2: R.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`line`, {
+        x1: rx(1.5), y1: R.y0, x2: rx(1.5), y2: R.y1,
+        stroke: `var(--outline-variant)`, 'stroke-width': `1.2`, 'stroke-dasharray': `4 3`
+      }));
+      svg.appendChild(svgEl(`text`, { x: (R.x0 + R.x1) / 2, y: 16, 'text-anchor': `middle`, class: `svg-label-gold` }, `Örnekleme Yoğunluğu (Gerçek β₁ = 1.5)`));
+      svg.appendChild(svgEl(`text`, { x: rx(1.5), y: R.y1 + 16, 'text-anchor': `middle`, class: `svg-tick-text` }, `β₁=1.5`));
+
+      function buildNormalPath(sd) {
+        let p = ``;
+        const steps = 80;
+        for (let i = 0; i <= steps; i++) {
+          const b = bMin + (i / steps) * (bMax - bMin);
+          const z = (b - 1.5) / sd;
+          const pdf = Math.exp(-0.5 * z * z) / (Math.sqrt(2 * Math.PI) * sd);
+          p += `${i === 0 ? 'M' : 'L'} ${rx(b).toFixed(1)} ${ry(pdf).toFixed(1)} `;
+        }
+        return p;
+      }
+
+      svg.appendChild(svgEl(`path`, {
+        d: buildNormalPath(sdAlt),
+        fill: `var(--data-2)`, 'fill-opacity': `0.18`,
+        stroke: `var(--data-2)`, 'stroke-width': `2.2`
+      }));
+      svg.appendChild(svgEl(`path`, {
+        d: buildNormalPath(sdOls),
+        fill: `var(--data-1)`, 'fill-opacity': `0.16`,
+        stroke: `var(--data-1)`, 'stroke-width': `2.8`
+      }));
+      svg.appendChild(svgEl(`text`, { x: rx(1.5) + 8, y: R.y0 + 18, class: `svg-label-primary` }, `EKY (En Dar)`));
+      svg.appendChild(svgEl(`text`, { x: rx(1.5) + 8, y: R.y0 + 36, class: `svg-label-gold` }, `Rakip β̃ (Daha Yayvan)`));
+    }
+
+    /* =====================================================================
+       MODÜL 05: EN ÇOK OLABİLİRLİK (EÇO) VE T-ÇIKARIMI
+       ===================================================================== */
+    function updateModule5() {
+      const nEl = document.getElementById(`m5-n`);
+      const kEl = document.getElementById(`m5-k`);
+      const h0El = document.getElementById(`m5-h0`);
+      const alphaEl = document.getElementById(`m5-alpha`);
+      if (!nEl || !kEl || !h0El || !alphaEl) return;
+
+      const n = parseInt(nEl.value, 10);
+      let k = parseInt(kEl.value, 10);
+      if (k >= n - 2) {
+        k = n - 2;
+        kEl.value = String(k);
+      }
+      const b10 = parseFloat(h0El.value);
+      const alpha = parseFloat(alphaEl.value);
+
+      setTxt(`m5-n-val`, String(n));
+      setTxt(`m5-k-val`, String(k));
+      setTxt(`m5-h0-val`, b10.toFixed(2));
+
+      const b1Hat = 1.05;
+      const ssr = 12.0;
+      const sxx = 42.0;
+      const df = n - k;
+      const s2 = ssr / df;
+      const sig2Mle = ssr / n;
+      const seB1 = Math.sqrt(s2 / sxx);
+      const tStat = (b1Hat - b10) / seB1;
+      const pVal = tTwoTailPValue(Math.abs(tStat), df);
+      const tCrit = tCriticalApprox(alpha, df);
+      const ciLow = b1Hat - tCrit * seB1;
+      const ciHigh = b1Hat + tCrit * seB1;
+      const reject = Math.abs(tStat) > tCrit;
+
+      setTxt(`m5-s2`, s2.toFixed(3));
+      setTxt(`m5-s2-mle`, `EÇO σ̂² = SSR/n: ${sig2Mle.toFixed(3)}`);
+      setTxt(`m5-tstat`, tStat.toFixed(3));
+      setTxt(`m5-pval`, `p-değeri: ${pVal < 0.0001 ? '< 0.0001' : pVal.toFixed(4)}`);
+      setTxt(`m5-ci`, `[${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`);
+      setTxt(`m5-tcrit`, `Kritik değer: ±${tCrit.toFixed(3)}`);
+
+      const decBox = document.getElementById(`m5-decision-box`);
+      if (decBox) {
+        const verdict = reject
+          ? `<span style="color:var(--error);font-weight:700;">H₀ REDDEDİLİR</span> (|t| = ${Math.abs(tStat).toFixed(2)} > ${tCrit.toFixed(2)})`
+          : `<span style="color:var(--positive);font-weight:700;">H₀ REDDEDİLEMEZ</span> (|t| = ${Math.abs(tStat).toFixed(2)} ≤ ${tCrit.toFixed(2)})`;
+        decBox.innerHTML =
+          `<div><strong>Karar (α = ${alpha.toFixed(2)}):</strong> ${verdict}</div>` +
+          `<div style="margin-top:4px;"><strong>EÇO Varyans Sapma Oranı:</strong> (n−k)/n = ${(df / n).toFixed(3)}</div>`;
+      }
+
+      const svg = clearSvg(`m5-svg`);
+      if (!svg) return;
+
+      /* Sol: Log-Olabilirlik Eğrisi ℓ(β₁), Sağ: Student-t Yoğunluk ve Red Bölgesi */
+      const L = { x0: 48, x1: 330, y0: 28, y1: 292 };
+      const R = { x0: 382, x1: 656, y0: 28, y1: 292 };
+
+      /* Sol panel: Log-olabilirlik ℓ(β₁ | σ̂²_EÇO) */
+      const bMin = 0.0, bMax = 2.1;
+      function lx(b) { return L.x0 + ((b - bMin) / (bMax - bMin)) * (L.x1 - L.x0); }
+      function logLik(b) {
+        const diff = b - b1Hat;
+        const ssrB = ssr + sxx * diff * diff;
+        return -0.5 * n * Math.log(2 * Math.PI * sig2Mle) - ssrB / (2 * sig2Mle);
+      }
+      const llMax = logLik(b1Hat);
+      const llMin = logLik(0.0);
+      function ly(ll) { return L.y1 - ((ll - llMin) / (llMax - llMin + 1)) * (L.y1 - L.y0); }
+
+      svg.appendChild(svgEl(`line`, { x1: L.x0, y1: L.y1, x2: L.x1, y2: L.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`line`, { x1: L.x0, y1: L.y0, x2: L.x0, y2: L.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`text`, { x: (L.x0 + L.x1) / 2, y: 16, 'text-anchor': `middle`, class: `svg-label-primary` }, `Log-Olabilirlik ℓ(β₁) Zirvesi = β̂_EKY`));
+      svg.appendChild(svgEl(`text`, { x: (L.x0 + L.x1) / 2, y: L.y1 + 18, 'text-anchor': `middle`, class: `svg-tick-text` }, `Parametre β₁ (Zirve = 1.05)`));
+
+      let llPath = ``;
+      for (let i = 0; i <= 60; i++) {
+        const b = bMin + (i / 60) * (bMax - bMin);
+        llPath += `${i === 0 ? 'M' : 'L'} ${lx(b).toFixed(1)} ${ly(logLik(b)).toFixed(1)} `;
+      }
+      svg.appendChild(svgEl(`path`, { d: llPath, fill: `none`, stroke: `var(--data-1)`, 'stroke-width': `2.6` }));
+
+      /* Zirve noktası ve H0 noktası */
+      svg.appendChild(svgEl(`line`, {
+        x1: lx(b1Hat), y1: ly(llMax), x2: lx(b1Hat), y2: L.y1,
+        stroke: `var(--data-1)`, 'stroke-width': `1.4`, 'stroke-dasharray': `4 3`
+      }));
+      svg.appendChild(svgEl(`circle`, { cx: lx(b1Hat), cy: ly(llMax), r: 5, fill: `var(--data-1)` }));
+
+      svg.appendChild(svgEl(`line`, {
+        x1: lx(b10), y1: ly(logLik(b10)), x2: lx(b10), y2: L.y1,
+        stroke: `var(--data-2)`, 'stroke-width': `1.6`, 'stroke-dasharray': `3 3`
+      }));
+      svg.appendChild(svgEl(`circle`, { cx: lx(b10), cy: ly(logLik(b10)), r: 4.5, fill: `var(--data-2)` }));
+      svg.appendChild(svgEl(`text`, { x: lx(b1Hat) + 6, y: ly(llMax) - 6, class: `svg-label-primary` }, `β̂_EÇO=1.05`));
+      svg.appendChild(svgEl(`text`, { x: Math.min(L.x1 - 45, lx(b10) + 5), y: L.y1 - 8, class: `svg-label-gold` }, `H₀=${b10.toFixed(2)}`));
+
+      /* Sağ Panel: Student-t dağılımı ve kritik bölge */
+      const tMin = -4.5, tMax = 4.5;
+      function rx(t) { return R.x0 + ((t - tMin) / (tMax - tMin)) * (R.x1 - R.x0); }
+      const peakT = tPdf(0, df);
+      function ry(dVal) { return R.y1 - (dVal / (peakT * 1.15)) * (R.y1 - R.y0); }
+
+      svg.appendChild(svgEl(`line`, { x1: R.x0, y1: R.y1, x2: R.x1, y2: R.y1, class: `svg-axis` }));
+      svg.appendChild(svgEl(`text`, { x: (R.x0 + R.x1) / 2, y: 16, 'text-anchor': `middle`, class: `svg-label-green` }, `t(${df}) Dağılımı ve Red Bölgeleri (α=${alpha})`));
+      svg.appendChild(svgEl(`text`, { x: (R.x0 + R.x1) / 2, y: R.y1 + 18, 'text-anchor': `middle`, class: `svg-tick-text` }, `t-istatistiği (−4.5 … +4.5)`));
+
+      /* Sol ve sağ kuyruk red gölgeleri */
+      function buildTailArea(startT, endT) {
+        let p = `M ${rx(startT).toFixed(1)} ${R.y1.toFixed(1)} `;
+        for (let i = 0; i <= 25; i++) {
+          const tt = startT + (i / 25) * (endT - startT);
+          p += `L ${rx(tt).toFixed(1)} ${ry(tPdf(tt, df)).toFixed(1)} `;
+        }
+        p += `L ${rx(endT).toFixed(1)} ${R.y1.toFixed(1)} Z`;
+        return p;
+      }
+      if (tCrit < tMax) {
+        svg.appendChild(svgEl(`path`, { d: buildTailArea(tMin, -tCrit), fill: `var(--data-4)`, 'fill-opacity': `0.28` }));
+        svg.appendChild(svgEl(`path`, { d: buildTailArea(tCrit, tMax), fill: `var(--data-4)`, 'fill-opacity': `0.28` }));
+      }
+
+      /* t yoğunluk eğrisi */
+      let tCurve = ``;
+      for (let i = 0; i <= 80; i++) {
+        const tt = tMin + (i / 80) * (tMax - tMin);
+        tCurve += `${i === 0 ? 'M' : 'L'} ${rx(tt).toFixed(1)} ${ry(tPdf(tt, df)).toFixed(1)} `;
+      }
+      svg.appendChild(svgEl(`path`, { d: tCurve, fill: `none`, stroke: `var(--data-3)`, 'stroke-width': `2.2` }));
+
+      /* Gözlenen t-istatistiği çizgisi */
+      const clampedT = Math.max(tMin, Math.min(tMax, tStat));
+      svg.appendChild(svgEl(`line`, {
+        x1: rx(clampedT), y1: R.y0 + 14, x2: rx(clampedT), y2: R.y1,
+        stroke: reject ? `var(--data-4)` : `var(--data-1)`, 'stroke-width': `2.5`
+      }));
+      svg.appendChild(svgEl(`circle`, {
+        cx: rx(clampedT), cy: R.y0 + 14, r: 4.5,
+        fill: reject ? `var(--data-4)` : `var(--data-1)`
+      }));
+      svg.appendChild(svgEl(`text`, {
+        x: Math.min(R.x1 - 50, Math.max(R.x0 + 6, rx(clampedT) + 6)),
+        y: R.y0 + 20,
+        class: reject ? `svg-label-red` : `svg-label-primary`
+      }, `t=${tStat.toFixed(2)}`));
+    }
+
+    /* =====================================================================
+       KAVRAM KONTROLÜ (QUIZ)
+       ===================================================================== */
+    const quizExplanations = [
+      {
+        ok: `Doğru. Σ₁₂ = 0 ise iki blok kovaryanssızdır; Normal dağılım altında bu bağımsızlık anlamına gelir ve koşullu varyans koşulsuz Σ₁₁’e eşit kalır.`,
+        bad: `Tekrar düşünün: Σ₁₂ = 0 olduğunda Σ₁₂Σ₂₂⁻¹Σ₂₁ çarpımı sıfırlanır ve koşullu varyans Σ₁₁ olarak değişmeden kalır.`
+      },
+      {
+        ok: `Doğru. M = Iₙ − P simetrik ve idempotenttir; X’i sıfırlar (MX = 0) ve izi serbestlik derecesi olan n − k = 30 − 4 = 26’dır.`,
+        bad: `Eksik nokta: P izi parametre sayısı k = 4 iken, kalıntı üretici M matrisinin izi n − k = 26’dır ve MX = 0’dır.`
+      },
+      {
+        ok: `Doğru. Sapmasızlık koşulu CX = Iₖ gerektirir; C = (X'X)⁻¹X' + D yazıldığında (Iₖ + DX)β = β olması için DX = 0 zorunludur.`,
+        bad: `Dikkat: Gauss-Markov teoremi normallik gerektirmez. Doğrusal sapmasızlık koşulu CX = Iₖ yani DX = 0 özdeşliğini zorunlu kılar.`
+      },
+      {
+        ok: `Doğru. E(e'e|X) = (n−k)σ² olduğu için n’e bölen EÇO tahmin edicisinin beklentisi (n−k)/n · σ² olur; örneklem büyüdükçe bu oran 1’e yakınsar.`,
+        bad: `Hatalı: EÇO varyans tahmin edicisi sonlu örneklemde (n−k)/n çarpanı nedeniyle aşağı yönlü sapmalıdır, ancak n → ∞ iken tutarlıdır.`
+      }
+    ];
+
+    function checkQuiz(btn, qIdx, isCorrect) {
+      const card = btn.closest(`.quiz-card`);
+      if (!card) return;
+      const allBtns = card.querySelectorAll(`.quiz-option-btn`);
+      for (let i = 0; i < allBtns.length; i++) {
+        allBtns[i].classList.remove(`selected-correct`, `selected-wrong`);
+      }
+      btn.classList.add(isCorrect ? `selected-correct` : `selected-wrong`);
+
+      const fb = document.getElementById(`quiz-fb-${qIdx}`);
+      if (!fb) return;
+      fb.className = `quiz-feedback visible ${isCorrect ? `correct` : `wrong`}`;
+      fb.textContent = isCorrect ? quizExplanations[qIdx].ok : quizExplanations[qIdx].bad;
+    }
+
+    /* =====================================================================
+       BAŞLATMA
+       ===================================================================== */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `\\(`, right: `\\)`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      updateModule1();
+      updateModule2();
+      resetAndRedrawM3();
+      const firstProofBtn = document.querySelector(`.proof-step-card`);
+      selectProofStep(0, firstProofBtn);
+      updateModule4();
+      updateModule5();
+    });
+  </script>
+</body>
+</html>

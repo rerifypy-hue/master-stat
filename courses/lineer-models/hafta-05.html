@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>5. Hafta: Güven Aralıkları, Hipotez Testleri ve Doğrusal Model Geometrisi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Semantic & Focus */
+      --positive: #1b8a6b;
+      --warning: #9a5400;
+      --focus: #121212;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-1) 16%, var(--background)) 58%);
+      --highlight-2: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-2) 16%, var(--background)) 58%);
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.25rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout structure: Figure flush-left editorial grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Masthead / Hero */
+    .masthead {
+      border-bottom: var(--ink-rule-heavy);
+      padding-bottom: var(--space-xl);
+      margin-bottom: var(--space-md);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm);
+    }
+    h1.display-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md);
+      max-width: 24ch;
+    }
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.3rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    /* Inline chapter index (scroll landmarks, not tabs) */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .toc-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .toc-link:hover {
+      color: var(--on-surface);
+      border-bottom-color: var(--on-surface);
+    }
+    .toc-num {
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    /* Section Headings */
+    .lecture-section {
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+    .lecture-section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md);
+      max-width: 34ch;
+    }
+    h3.sub-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 66ch;
+    }
+
+    /* Figure Color-Keyed Text Highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+
+    /* Mathematical Equation Blocks */
+    .math-block {
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--on-surface);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 66ch;
+      overflow-x: auto;
+    }
+    .math-block-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .math-display {
+      font-size: 1.05rem;
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+    }
+
+    /* Interactive Figure Container (Breaks out to full 1120px width) */
+    .figure-module {
+      margin: var(--space-xl) 0;
+      padding-top: var(--space-md);
+      border-top: var(--ink-rule);
+      container-type: inline-size;
+    }
+    .figure-header {
+      margin-bottom: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs);
+    }
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .viz-grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (max-width: 780px) {
+      .viz-grid, .viz-grid-equal {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .chart-stage {
+      width: 100%;
+      min-height: 290px;
+      position: relative;
+    }
+    .chart-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* Controls Sidebar in Figure */
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    label.ctrl-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .ctrl-value {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 32px;
+      margin: 0;
+    }
+    select.ctrl-select, input[type="number"].ctrl-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    select.ctrl-select {
+      padding-right: var(--space-xl);
+    }
+
+    /* Button Row & Chips */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      border-color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .btn.is-active, .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-surface-variant);
+      border-color: var(--on-surface-variant);
+    }
+
+    /* Ink-Ruled Stat Blocks */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      margin-top: var(--space-xs);
+      color: var(--on-surface-variant);
+    }
+    .stat-delta.is-reject { color: var(--tertiary); font-weight: 500; }
+    .stat-delta.is-accept { color: var(--secondary); font-weight: 500; }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-md);
+    }
+
+    /* SVG Chart Styling (Figure Rules) */
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-third {
+      stroke: var(--data-3);
+      stroke-width: 2px;
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .axis-tick {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .label-story {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--tertiary);
+    }
+    .label-compare {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--secondary);
+    }
+    .label-ink {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--on-surface);
+    }
+    .label-muted {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .area-reject {
+      fill: var(--data-1);
+      fill-opacity: 0.18;
+    }
+    .area-accept {
+      fill: var(--data-2);
+      fill-opacity: 0.14;
+    }
+
+    /* Tables (No vertical lines, no zebra fills) */
+    .table-wrap {
+      overflow-x: auto;
+      margin: var(--space-lg) 0;
+    }
+    table.figure-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    table.figure-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+    }
+    table.figure-table td {
+      border-bottom: var(--hairline);
+      padding: var(--space-md) var(--space-md) var(--space-md) 0;
+      vertical-align: top;
+    }
+    table.figure-table td.mono-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    table.figure-table th.num, table.figure-table td.num {
+      text-align: right;
+      padding-right: 0;
+    }
+
+    /* Interactive Proof / Stepper Reveal */
+    .step-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+      max-width: 66ch;
+    }
+    .step-item {
+      border-top: var(--hairline);
+      padding: var(--space-md) 0;
+      display: grid;
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: baseline;
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+    }
+
+    /* Quiz Section */
+    .quiz-grid {
+      display: grid;
+      gap: var(--space-lg);
+      max-width: 72ch;
+      margin-top: var(--space-lg);
+    }
+    .quiz-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+    }
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      margin: 0 0 var(--space-md);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-opt {
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.45;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .quiz-opt.is-correct {
+      background: color-mix(in srgb, var(--data-3) 12%, var(--background));
+      border-color: var(--positive);
+    }
+    .quiz-opt.is-wrong {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      border-color: var(--error);
+    }
+    .quiz-feedback {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--on-surface);
+      display: none;
+    }
+    .quiz-feedback.is-visible { display: block; }
+
+    /* Footer */
+    footer.lecture-footer {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+      .step-item { grid-template-columns: 1fr; gap: var(--space-xs); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    /* Master Statistics Portal Navigation */
+    .ms-portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-portal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: #121212;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .ms-portal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f5fa8;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .ms-portal-sep {
+      color: #b0b0b0;
+      font-size: 0.85rem;
+    }
+    .ms-portal-link {
+      text-decoration: none;
+      color: #4b5563;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .ms-portal-link:hover {
+      background: #f2f2f2;
+      color: #121212;
+    }
+    .ms-portal-link.is-course {
+      color: #1f5fa8;
+      background: #eef4fc;
+    }
+    .ms-portal-weeks {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .ms-week-pill {
+      text-decoration: none;
+      font-family: var(--font-label, monospace);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #374151;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      transition: all 140ms ease;
+    }
+    .ms-week-pill:hover {
+      border-color: #121212;
+      color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-week-pill.is-active {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-week-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid #d4d4d4;
+      color: #121212;
+      background: #ffffff;
+      transition: all 140ms ease;
+    }
+    .ms-pager-btn:hover {
+      border-color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-pager-btn.is-primary {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-pager-btn.is-primary:hover {
+      background: #2b2b2b;
+    }
+    @media (max-width: 720px) {
+      .ms-portal-inner {
+        padding: 0.55rem 1rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="ms-portal-bar" aria-label="Portal ve hafta gezintisi">
+    <div class="ms-portal-inner">
+      <div class="ms-portal-left">
+        <a href="../../index.html" class="ms-portal-brand"><span class="ms-portal-badge">MS</span><span>Master Statistics</span></a>
+        <span class="ms-portal-sep">/</span>
+        <a href="index.html" class="ms-portal-link is-course">Lineer Modeller</a>
+        <a href="../istatistik-teorisi/index.html" class="ms-portal-link">İstatistik Teorisi</a>
+      </div>
+      <div class="ms-portal-weeks"><a href="hafta-01.html" class="ms-week-pill">H1</a><a href="hafta-02.html" class="ms-week-pill">H2</a><a href="hafta-03.html" class="ms-week-pill">H3</a><a href="hafta-04.html" class="ms-week-pill">H4</a><a href="hafta-05.html" class="ms-week-pill is-active" aria-current="page">H5</a><a href="hafta-06.html" class="ms-week-pill">H6</a><a href="hafta-07.html" class="ms-week-pill">H7</a><a href="hafta-08.html" class="ms-week-pill">H8</a></div>
+    </div>
+  </nav>
+
+
+  <main class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <p class="kicker">Doğrusal Modeller &amp; İstatistiksel Çıkarım · 5. Hafta Ders Anlatımı</p>
+      <h1 class="display-title">Güven Aralıkları, Hipotez Testleri ve Parametre Uzayı Geometrisi</h1>
+      <p class="deck">
+        Doğrusal modellerde çıkarım tek bir geometrik ilkeye dayanır: kısıtsız parametre uzayı $\Omega$ ile sıfır hipotezinin tanımladığı kısıtlı alt uzay $\omega$ arasındaki dik mesafeyi ölçmek. Bu mesafe, olabilirlik oranı testi (MLR) üzerinden $\chi^2$, $t$ ve $F$ dağılımlarına dönüşür.
+      </p>
+      <nav class="toc-strip" aria-label="Bölüm dizini">
+        <a class="toc-link" href="#bolum-1"><span class="toc-num">01</span> İkilik İlkesi</a>
+        <a class="toc-link" href="#bolum-2"><span class="toc-num">02</span> $\sigma^2$ &amp; $\chi^2$ Testi</a>
+        <a class="toc-link" href="#bolum-3"><span class="toc-num">03</span> $\omega \subset \Omega$ Geometrisi</a>
+        <a class="toc-link" href="#bolum-4"><span class="toc-num">04</span> Olabilirlik Oranı (MLR)</a>
+        <a class="toc-link" href="#bolum-5"><span class="toc-num">05</span> $H_0: L\beta = \ell_0$ ve $t/F$</a>
+        <a class="toc-link" href="#bolum-6"><span class="toc-num">06</span> Özet &amp; Kontrol</a>
+      </nav>
+    </header>
+
+    <!-- BÖLÜM 1: TEMEL ÇERÇEVE VE GÜVEN ARALIĞI - HİPOTEZ TESTİ İKİLİĞİ -->
+    <section id="bolum-1" class="lecture-section">
+      <p class="section-kicker">Bölüm 01 · Temel Çerçeve ve İkilik</p>
+      <h2 class="section-title">Güven aralığı ile çift yönlü hipotez testi aynı olasılık ifadesinin iki yüzüdür</h2>
+
+      <div class="prose-col">
+        <p>
+          Klasik normal doğrusal modelde $n$ gözlemli yanıt vektörü $Y = X\beta + \varepsilon$ biçiminde ifade edilir; burada $X \in \mathbb{R}^{n \times p}$ tam sütun rankına ($\text{rank}(X) = p &lt; n$) sahip tasarım matrisi ve hata terimi $\varepsilon \sim \mathcal{N}_n(0, \sigma^2 I_n)$ şeklindedir. En küçük kareler (ve normal dağılım altında en çok olabilirlik) kestiricisi $\hat{\beta} = (X^\top X)^{-1} X^\top Y$, gerçek parametre $\beta$ etrafında $\mathcal{N}_p(\beta, \sigma^2(X^\top X)^{-1})$ dağılır.
+        </p>
+        <p>
+          Modeldeki bilinmeyen hata varyansı $\sigma^2$, artık kareler toplamı $\text{SSR} = \|Y - X\hat{\beta}\|^2$ aracılığıyla yansız biçimde $s^2 = \frac{\text{SSR}}{n-p}$ ile kestirilir ve $\hat{\beta}$'dan bağımsız olarak $\frac{(n-p)s^2}{\sigma^2} \sim \chi^2_{n-p}$ dağılımına uyar. Bu iki temel sonuç sayesinde herhangi bir tekil parametre $\beta_j$ (veya doğrusal bileşim $c^\top\beta$) için <span class="hl-2">$(1-\alpha)$ güven aralığı</span> ile <span class="hl-1">$H_0: \beta_j = b_0$ hipotez testi</span> birebir ikilidir: $b_0$ değeri güven aralığının içindeyse $H_0$ reddedilemez; aralığın dışındaysa $\alpha$ düzeyinde reddedilir.
+        </p>
+      </div>
+
+      <div class="math-block">
+        <div class="math-block-label">Pivotal Nicelik ve İkilik Özdeşliği</div>
+        <div class="math-display">
+          $$T = \frac{\hat{\beta}_j - b_0}{\text{SH}(\hat{\beta}_j)} \sim t_{n-p} \quad \Longleftrightarrow \quad |T| \le t_{n-p,\, 1-\alpha/2} \iff b_0 \in \left[\hat{\beta}_j \mp t_{n-p,\, 1-\alpha/2}\,\text{SH}(\hat{\beta}_j)\right]$$
+        </div>
+      </div>
+
+      <!-- İNTERAKTİF ÖĞE 1: İKİLİK LABORATUVARI -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Güven Aralığı ve Hipotez Testi İkiliği Laboratuvarı</h3>
+          <p class="chart-sub">Model: $\hat{\beta}_j = 2.40$, $\text{SH}_0 = 0.65$ · $b_0$ sıfır değerini değiştirdikçe red bölgesi ve aralık ilişkisi güncellenir</p>
+        </div>
+
+        <div class="viz-grid">
+          <div class="chart-stage" style="min-height: 310px;">
+            <svg id="svg-duality" viewBox="0 0 640 310" role="img" aria-label="Güven aralığı ve hipotez testi ikiliği grafiği"></svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="dual-b0">Hipotez değeri ($b_0$)</label>
+                <span class="ctrl-value" id="dual-b0-val">1.00</span>
+              </div>
+              <input type="range" id="dual-b0" min="-0.50" max="5.00" step="0.05" value="1.00" oninput="updateDuality()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="dual-alpha">Anlamlılık düzeyi ($\alpha$)</label>
+                <span class="ctrl-value" id="dual-alpha-val">0.05</span>
+              </div>
+              <select class="ctrl-select" id="dual-alpha" onchange="updateDuality()">
+                <option value="0.10">α = 0.10 (%90 Güven)</option>
+                <option value="0.05" selected>α = 0.05 (%95 Güven)</option>
+                <option value="0.01">α = 0.01 (%99 Güven)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="dual-df">Serbestlik derecesi ($\nu = n - p$)</label>
+                <span class="ctrl-value" id="dual-df-val">20</span>
+              </div>
+              <input type="range" id="dual-df" min="4" max="60" step="1" value="20" oninput="updateDuality()">
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">(1 − α) Güven Aralığı</div>
+            <div class="figure-value" id="dual-stat-ci">[1.04, 3.76]</div>
+            <div class="stat-delta is-accept" id="dual-stat-ci-note">b₀ = 1.00 aralığın dışında</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Test İstatistiği (T)</div>
+            <div class="figure-value" id="dual-stat-t">2.154</div>
+            <div class="stat-delta" id="dual-stat-crit">Kritik eşik: ±2.086</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Çift Yönlü p-Değeri</div>
+            <div class="figure-value" id="dual-stat-p">0.0436</div>
+            <div class="stat-delta is-reject" id="dual-stat-decision">Karar: H₀ reddedilir (p &lt; α)</div>
+          </div>
+        </div>
+        <p class="source">Not: Student-t dağılımının tam kümülatif yoğunluk fonksiyonu üzerinden anlık hesaplanmaktadır.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 2: GÜVEN ARALIKLARI VE Kİ-KARE İLİŞKİSİ / H0: SIGMA^2 = SIGMA_0^2 -->
+    <section id="bolum-2" class="lecture-section">
+      <p class="section-kicker">Bölüm 02 · Varyans Çıkarımı ve $\chi^2$ İlişkisi</p>
+      <h2 class="section-title">Varyans testleri neden $t$ değil de çarpık $\chi^2$ dağılımı gerektirir?</h2>
+
+      <div class="prose-col">
+        <p>
+          Konum parametreleri ($\beta$) normal dağıldığı için merkez etrafında simetriktir; ancak ölçek parametresi olan hata varyansı $\sigma^2 &gt; 0$ yalnızca pozitif değerler alabilir. Artık kareler toplamı $\text{SSR} = (n-p)s^2$, $p$-boyutlu sütun uzayına dik $(n-p)$ bağımsız standart normal karelerinin toplamı olarak ölçeklenir: $\frac{(n-p)s^2}{\sigma^2} \sim \chi^2_{n-p}$.
+        </p>
+        <p>
+          Bu pivotal niceliği $\sigma^2$ için yalnız bıraktığımızda, olasılık eşitsizliğinin yön değiştirdiğini ve <span class="hl-2">$(1-\alpha)$ güven aralığının</span> asimetrik iki kritik değer arasında kurulduğunu görürüz. Aynı nicelikte $\sigma^2$ yerine $\sigma_0^2$ yazıldığında $H_0: \sigma^2 = \sigma_0^2$ testi için <span class="hl-1">$\chi^2_{\text{hes}}$ istatistiği</span> elde edilir. Dikkat edilmesi gereken ince nokta şudur: çift yönlü eşit olasılıklı kuyruk testinde $\sigma_0^2$'ın güven aralığı dışında kalması, $\chi^2_{\text{hes}}$'nin $\alpha/2$ veya $1-\alpha/2$ kuyruklarına düşmesiyle özdeştir.
+        </p>
+      </div>
+
+      <div class="math-block">
+        <div class="math-block-label">Varyans Güven Aralığı ve $H_0: \sigma^2 = \sigma_0^2$ Test İstatistiği</div>
+        <div class="math-display">
+          $$\text{GA}_{1-\alpha}(\sigma^2) = \left[\frac{(n-p)s^2}{\chi^2_{n-p,\, 1-\alpha/2}},\; \frac{(n-p)s^2}{\chi^2_{n-p,\, \alpha/2}}\right], \qquad \chi^2_{\text{hes}} = \frac{(n-p)s^2}{\sigma_0^2} \overset{H_0}{\sim} \chi^2_{n-p}$$
+        </div>
+      </div>
+
+      <!-- İNTERAKTİF ÖĞE 2: Kİ-KARE VARYANS TESTİ -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">$H_0: \sigma^2 = \sigma_0^2$ Ki-Kare Dağılımı ve Güven Aralığı İlişkisi</h3>
+          <p class="chart-sub">Asimetrik $\chi^2_\nu$ yoğunluk eğrisi ($\nu = n - p$), kuyruk red bölgeleri ve $\sigma^2$ güven aralığı karşılığı</p>
+        </div>
+
+        <div class="viz-grid">
+          <div class="chart-stage" style="min-height: 320px;">
+            <svg id="svg-chi2" viewBox="0 0 640 320" role="img" aria-label="Ki-kare varyans hipotez testi grafiği"></svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="chi-df">Serbestlik derecesi ($\nu = n - p$)</label>
+                <span class="ctrl-value" id="chi-df-val">15</span>
+              </div>
+              <input type="range" id="chi-df" min="3" max="40" step="1" value="15" oninput="updateChi2()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="chi-s2">Örneklem varyansı ($s^2$)</label>
+                <span class="ctrl-value" id="chi-s2-val">1.60</span>
+              </div>
+              <input type="range" id="chi-s2" min="0.40" max="4.00" step="0.05" value="1.60" oninput="updateChi2()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="chi-s0">Hipotez varyansı ($\sigma_0^2$)</label>
+                <span class="ctrl-value" id="chi-s0-val">1.00</span>
+              </div>
+              <input type="range" id="chi-s0" min="0.40" max="3.50" step="0.05" value="1.00" oninput="updateChi2()">
+            </div>
+
+            <div class="control-group">
+              <label class="ctrl-label" for="chi-alt">Alternatif hipotez ($H_1$)</label>
+              <select class="ctrl-select" id="chi-alt" onchange="updateChi2()">
+                <option value="two" selected>H₁: σ² ≠ σ₀² (Çift yönlü)</option>
+                <option value="greater">H₁: σ² &gt; σ₀² (Sağ kuyruk)</option>
+                <option value="less">H₁: σ² &lt; σ₀² (Sol kuyruk)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label class="ctrl-label" for="chi-alpha">Anlamlılık düzeyi ($\alpha$)</label>
+              <select class="ctrl-select" id="chi-alpha" onchange="updateChi2()">
+                <option value="0.10">α = 0.10</option>
+                <option value="0.05" selected>α = 0.05</option>
+                <option value="0.01">α = 0.01</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">$\chi^2_{\text{hes}} = \nu s^2 / \sigma_0^2$</div>
+            <div class="figure-value" id="chi-stat-val">24.00</div>
+            <div class="stat-delta" id="chi-stat-crit">Kritik: [6.26, 27.49]</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">$\sigma^2$ Güven Aralığı</div>
+            <div class="figure-value" id="chi-stat-ci">[0.87, 3.83]</div>
+            <div class="stat-delta is-accept" id="chi-stat-ci-note">σ₀² = 1.00 aralık içinde</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">p-Değeri ve Karar</div>
+            <div class="figure-value" id="chi-stat-p">0.130</div>
+            <div class="stat-delta is-accept" id="chi-stat-decision">Karar: H₀ reddedilemez</div>
+          </div>
+        </div>
+        <p class="source">Not: Çift yönlü p-değeri eşit kuyruklu test için $2\min(P(\chi^2_\nu \le \chi^2_{\text{hes}}), P(\chi^2_\nu \ge \chi^2_{\text{hes}}))$ olarak hesaplanır.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 3: KISITLI VE KISITSIZ PARAMETRE UZAYLARI (omega ve Omega) GEOMETRİSİ -->
+    <section id="bolum-3" class="lecture-section">
+      <p class="section-kicker">Bölüm 03 · Kısıtlı ($\omega$) ve Kısıtsız ($\Omega$) Uzaylar</p>
+      <h2 class="section-title">Hipotez testi geometrik olarak iki dik izdüşüm arasındaki farkı ölçer</h2>
+
+      <div class="prose-col">
+        <p>
+          Doğrusal modellerde genel bir hipotezi anlamanın en berrak yolu gözlem uzayı $\mathbb{R}^n$'e geçmektir. Kısıtsız model altında parametre vektörü $\beta$ tüm $\Omega = \mathbb{R}^p$ uzayında serbestçe dolaşabilir; dolayısıyla beklenen değer vektörü $\mu = X\beta$, $p$-boyutlu sütun uzayı $V_\Omega = \mathcal{C}(X)$ içinde yer alır. En küçük kareler kestirimi $\hat{\mu}_\Omega = X\hat{\beta} = P_\Omega Y$, gözlem vektörü $Y$'nin <span class="hl-1">$V_\Omega$ düzlemi üzerindeki dik izdüşümüdür</span> ve artık vektör $e_\Omega = Y - \hat{\mu}_\Omega$ bu düzleme diktir.
+        </p>
+        <p>
+          Sıfır hipotezi $H_0$ ise $q$ adet bağımsız doğrusal kısıt getirerek parametre uzayını $(p-q)$-boyutlu bir $\omega \subset \Omega$ alt kümesine daraltır. Buna karşılık gelen beklenen değer alt uzayı $V_\omega \subset V_\Omega$ olur ve kısıtlı kestirim <span class="hl-2">$\hat{\mu}_\omega = P_\omega Y$</span> bu daha küçük alt uzaya dik izdüşüm alınarak bulunur. $V_\omega \subset V_\Omega$ kapsamasından doğan diklik sayesinde Pisagor Teoremi doğrudan işler:
+        </p>
+      </div>
+
+      <div class="math-block">
+        <div class="math-block-label">İzdüşümler Arası Pisagor Ayrışımı</div>
+        <div class="math-display">
+          $$\|Y - \hat{\mu}_\omega\|^2 = \|Y - \hat{\mu}_\Omega\|^2 + \|\hat{\mu}_\Omega - \hat{\mu}_\omega\|^2 \quad \Longrightarrow \quad \text{SSR}_\omega = \text{SSR}_\Omega + \|\hat{\mu}_\Omega - \hat{\mu}_\omega\|^2$$
+        </div>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Fark vektörü $\hat{\mu}_\Omega - \hat{\mu}_\omega$, $q$ boyutlu dik tümleyen alt uzay $V_\Omega \cap V_\omega^\perp$ içinde yaşar. Eğer $H_0$ doğruysa bu fark yalnızca rastlantısal gürültünün $q$ boyuttaki yansımasıdır ve $\text{SSR}_\Omega / (n-p)$ ile kıyaslandığında küçük kalır. Eğer $H_0$ yanlışsa $\hat{\mu}_\Omega$ ile $\hat{\mu}_\omega$ arasındaki mesafe sistematik olarak büyür.
+        </p>
+      </div>
+
+      <!-- İNTERAKTİF ÖĞE 3: 3D GEOMETRİK İZDÜŞÜM SAHNESİ -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">$\mathbb{R}^3$ Uzayında $\Omega$ Düzlemi, $\omega$ Alt Uzayı ve Dik İzdüşümler</h3>
+          <p class="chart-sub">Eğik projeksiyon · Bakış açısını döndürün veya kısıt sapmasını ($\delta$) değiştirip Pisagor dik üçgenini gözlemleyin</p>
+        </div>
+
+        <div class="viz-grid">
+          <div class="chart-stage" style="min-height: 360px;">
+            <svg id="svg-geom" viewBox="0 0 640 360" role="img" aria-label="Kısıtsız Omega ve kısıtlı omega uzaylarının geometrik izdüşüm diyagramı"></svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="geom-delta">Kısıttan sapma ($\|\hat{\mu}_\Omega - \hat{\mu}_\omega\|$)</label>
+                <span class="ctrl-value" id="geom-delta-val">1.60</span>
+              </div>
+              <input type="range" id="geom-delta" min="0.10" max="2.60" step="0.05" value="1.60" oninput="updateGeom()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="geom-noise">Artık normu ($\|e_\Omega\| = \sqrt{\text{SSR}_\Omega}$)</label>
+                <span class="ctrl-value" id="geom-noise-val">1.80</span>
+              </div>
+              <input type="range" id="geom-noise" min="0.50" max="2.60" step="0.05" value="1.80" oninput="updateGeom()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="geom-az">Bakış açısı (Azimut)</label>
+                <span class="ctrl-value" id="geom-az-val">32°</span>
+              </div>
+              <input type="range" id="geom-az" min="-45" max="65" step="1" value="32" oninput="updateGeom()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="geom-el">Yükseklik açısı (Elevasyon)</label>
+                <span class="ctrl-value" id="geom-el-val">24°</span>
+              </div>
+              <input type="range" id="geom-el" min="8" max="55" step="1" value="24" oninput="updateGeom()">
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Kısıtsız $\text{SSR}_\Omega = \|e_\Omega\|^2$</div>
+            <div class="figure-value" id="geom-stat-ssro">3.24</div>
+            <div class="stat-delta">$V_\Omega$ düzlemine dik hata karesi</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Kısıt Farkı $\|\hat{\mu}_\Omega - \hat{\mu}_\omega\|^2$</div>
+            <div class="figure-value" id="geom-stat-diff">2.56</div>
+            <div class="stat-delta is-reject">$V_\Omega \cap V_\omega^\perp$ yönündeki enerji</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Kısıtlı $\text{SSR}_\omega = \|e_\omega\|^2$</div>
+            <div class="figure-value" id="geom-stat-ssrw">5.80</div>
+            <div class="stat-delta is-accept">Pisagor: $\text{SSR}_\Omega + \Delta\text{SS}$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Geometrik $F$ Oranı ($n=24, p=3, q=1$)</div>
+            <div class="figure-value" id="geom-stat-f">16.59</div>
+            <div class="stat-delta" id="geom-stat-f-note">$\tan^2\theta \cdot (n-p)/q$</div>
+          </div>
+        </div>
+        <p class="source">Görsel: $Y$ gözlem vektöründen $V_\Omega$ düzlemine inen dik ($e_\Omega$) ile düzlem içinde $\hat{\mu}_\omega$'ya giden fark vektörü ($\hat{\mu}_\Omega - \hat{\mu}_\omega$) birbirine diktir.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 4: OLABİLİRLİK ORANI TESTİ (MLR) -->
+    <section id="bolum-4" class="lecture-section">
+      <p class="section-kicker">Bölüm 04 · En Çok Olabilirlik Oranı (MLR)</p>
+      <h2 class="section-title">Olabilirlik oranı $\Lambda$, doğrudan kareler toplamları oranına indirgenir</h2>
+
+      <div class="prose-col">
+        <p>
+          Geometrik sezgiden formel istatistiksel testlere köprü kuran yöntem <strong>En Çok Olabilirlik Oranı Testi (Maximum Likelihood Ratio — MLR)</strong> dir. Normal doğrusal modelde ortak olabilirlik fonksiyonu $L(\beta, \sigma^2; Y) = (2\pi\sigma^2)^{-n/2} \exp\left(-\frac{\|Y - X\beta\|^2}{2\sigma^2}\right)$ şeklindedir. Hem $\Omega$ uzayında hem de $\omega$ alt uzayında $\beta$ için olabilirliği maksimize etmek, $\|Y - X\beta\|^2$ değerini en küçüklemekle özdeştir; bu durumda varyansın en çok olabilirlik kestirimleri sırasıyla $\hat{\sigma}_\Omega^2 = \text{SSR}_\Omega / n$ ve $\hat{\sigma}_\omega^2 = \text{SSR}_\omega / n$ olur.
+        </p>
+        <p>
+          Bu kestirimleri olabilirlik fonksiyonunda yerine koyduğumuzda üstel terimler her iki uzayda da $e^{-n/2}$ olarak sadeleşir ve <span class="hl-1">olabilirlik oranı $\Lambda$</span> tamamen artık kareler toplamlarının oranına dönüşür:
+        </p>
+      </div>
+
+      <div class="math-block">
+        <div class="math-block-label">MLR İstatistiğinin $F$ İstatistiğine Monoton Dönüşümü</div>
+        <div class="math-display">
+          $$\Lambda = \frac{\sup_{(\beta,\sigma^2)\in\omega} L(\beta,\sigma^2;Y)}{\sup_{(\beta,\sigma^2)\in\Omega} L(\beta,\sigma^2;Y)} = \left(\frac{\text{SSR}_\Omega}{\text{SSR}_\omega}\right)^{n/2} = \left(1 + \frac{\text{SSR}_\omega - \text{SSR}_\Omega}{\text{SSR}_\Omega}\right)^{-n/2} = \left(1 + \frac{q}{n-p}\,F\right)^{-n/2}$$
+        </div>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Kısıtlı uzay $\omega \subset \Omega$ olduğu için $\text{SSR}_\omega \ge \text{SSR}_\Omega$ her zaman sağlanır ve dolayısıyla $0 &lt; \Lambda \le 1$ olur. MLR ilkesi, $\Lambda$ yeterince küçüldüğünde ($\Lambda \le c$) $H_0$'ı reddeder; çünkü bu durum kısıtın veriye uyumunu aşırı derecede bozduğu anlamına gelir. Eşitlikte görüldüğü gibi $\Lambda$, <span class="hl-2">$F$ istatistiğinin</span> birebir azalan bir fonksiyonudur; yani $\Lambda \le c$ red bölgesi tam olarak $F \ge F_{q, n-p;\, 1-\alpha}$ red bölgesine denktir! Ayrıca büyük örneklemlerde Wilks teoremi uyarınca $-2\ln\Lambda = n\ln\left(1 + \frac{q}{n-p}F\right)$ niceliği yaklaşık $\chi^2_q$ dağılımı gösterir.
+        </p>
+      </div>
+
+      <!-- İNTERAKTİF ÖĞE 4: MLR <-> F KÖPRÜSÜ -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Olabilirlik Oranı ($\Lambda$) ve $F$ İstatistiği Dönüşüm Eğrisi</h3>
+          <p class="chart-sub">$\Delta\text{SS} = \text{SSR}_\omega - \text{SSR}_\Omega$ büyüdükçe $\Lambda$ sıfıra yaklaşır, $-2\ln\Lambda$ ve $F$ artar</p>
+        </div>
+
+        <div class="viz-grid">
+          <div class="chart-stage" style="min-height: 300px;">
+            <svg id="svg-mlr" viewBox="0 0 640 300" role="img" aria-label="MLR olabilirlik oranı ve F istatistiği dönüşüm eğrisi"></svg>
+          </div>
+
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="mlr-dss">Ekstra kareler toplamı ($\Delta\text{SS}$)</label>
+                <span class="ctrl-value" id="mlr-dss-val">12.0</span>
+              </div>
+              <input type="range" id="mlr-dss" min="0.0" max="45.0" step="0.5" value="12.0" oninput="updateMLR()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="mlr-ssro">Kısıtsız hata ($\text{SSR}_\Omega$)</label>
+                <span class="ctrl-value" id="mlr-ssro-val">40.0</span>
+              </div>
+              <input type="range" id="mlr-ssro" min="15.0" max="100.0" step="1.0" value="40.0" oninput="updateMLR()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="mlr-n">Örneklem büyüklüğü ($n$, $p=3$)</label>
+                <span class="ctrl-value" id="mlr-n-val">25</span>
+              </div>
+              <input type="range" id="mlr-n" min="10" max="80" step="1" value="25" oninput="updateMLR()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="mlr-q">Kısıt sayısı ($q$)</label>
+                <span class="ctrl-value" id="mlr-q-val">2</span>
+              </div>
+              <input type="range" id="mlr-q" min="1" max="3" step="1" value="2" oninput="updateMLR()">
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Olabilirlik Oranı ($\Lambda$)</div>
+            <div class="figure-value" id="mlr-stat-lam">0.0372</div>
+            <div class="stat-bar"><span id="mlr-bar-lam" style="width: 4%;"></span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Wilks İstatistiği ($-2\ln\Lambda$)</div>
+            <div class="figure-value" id="mlr-stat-w">6.58</div>
+            <div class="stat-delta" id="mlr-stat-w-note">Asimptotik dağılım: $\chi^2_2$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Kesin $F_{q, n-p}$ İstatistiği</div>
+            <div class="figure-value" id="mlr-stat-f">3.30</div>
+            <div class="stat-delta" id="mlr-stat-crit">Kritik $F_{0.95}$: 3.44</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Kesin $F$ p-Değeri</div>
+            <div class="figure-value" id="mlr-stat-p">0.0558</div>
+            <div class="stat-delta is-accept" id="mlr-stat-dec">Karar (α=0.05): Reddedilemez</div>
+          </div>
+        </div>
+        <p class="source">Not: Kesin test $F_{q, n-p}$ dağılımını kullanır; $-2\ln\Lambda \sim \chi^2_q$ yalnızca $n \to \infty$ asimptotik yaklaşımıdır.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 5: H0: L*beta = l0 GENEL DOĞRUSAL HİPOTEZ VE t / F DÖNÜŞÜMÜ -->
+    <section id="bolum-5" class="lecture-section">
+      <p class="section-kicker">Bölüm 05 · Genel Doğrusal Hipotez ($L\beta = \ell_0$) ve $t \leftrightarrow F$ Dönüşümü</p>
+      <h2 class="section-title">$H_0: L\beta = \ell_0$ testi $F$ dağılımına, $q=1$ özel durumunda ise $t$ dağılımına dönüşür</h2>
+
+      <div class="prose-col">
+        <p>
+          Tek bir katsayının sıfıra eşitliği ($H_0: \beta_2 = 0$), iki katsayının farkı ($H_0: \beta_1 - \beta_2 = 0$) ya da tüm eğim katsayılarının birlikte sıfır olması ($H_0: \beta_1 = \beta_2 = 0$) gibi bütün doğrusal hipotezler tek bir matris denkleminde birleşir: $H_0: L\beta = \ell_0$. Burada $L \in \mathbb{R}^{q \times p}$, satırları doğrusal bağımsız ($\text{rank}(L) = q \le p$) bir kısıt matrisi, $\ell_0 \in \mathbb{R}^q$ ise sabit hedefler vektörüdür.
+        </p>
+        <p>
+          Lagrange çarpanları yöntemiyle kısıtlı en küçük kareler problemi çözüldüğünde, kısıtlı kestirici $\hat{\beta}_\omega$ ve kareler toplamı farkı $\text{SSR}_\omega - \text{SSR}_\Omega$ doğrudan kısıtsız $\hat{\beta}$ üzerinden kapalı formda elde edilir:
+        </p>
+      </div>
+
+      <div class="math-block">
+        <div class="math-block-label">Kısıtlı Kestirim ve Genel Doğrusal Hipotez $F$ İstatistiği</div>
+        <div class="math-display">
+          $$\hat{\beta}_\omega = \hat{\beta} - (X^\top X)^{-1} L^\top \left[L(X^\top X)^{-1}L^\top\right]^{-1}(L\hat{\beta} - \ell_0)$$
+          $$F = \frac{(\text{SSR}_\omega - \text{SSR}_\Omega)/q}{\text{SSR}_\Omega/(n-p)} = \frac{(L\hat{\beta} - \ell_0)^\top \left[L(X^\top X)^{-1}L^\top\right]^{-1}(L\hat{\beta} - \ell_0)}{q \cdot s^2} \overset{H_0}{\sim} F_{q,\, n-p}$$
+        </div>
+      </div>
+
+      <div class="prose-col">
+        <h3 class="sub-title">Test İstatistiklerinin $t$ ve $F$ Dağılımlarına Dönüştürülmesi</h3>
+        <p>
+          Paydaki kuadratik formun $\sigma^2$'ye bölümü $H_0$ altında $\chi^2_q$, paydadaki $s^2/\sigma^2$ terimi ise bağımsız $\chi^2_{n-p}/(n-p)$ dağılımına sahip olduğu için bilinmeyen $\sigma^2$ sadeleşir ve oran kesin $F_{q, n-p}$ dağılımını izler. Özellikle tek kısıtlı ($q = 1$, $L = c^\top$) hipotezlerde $L\hat{\beta} - \ell_0$ bir skaler olduğu için karekök alınarak <span class="hl-2">Student-$t$ istatistiğine</span> geçilebilir:
+        </p>
+      </div>
+
+      <div class="math-block">
+        <div class="math-block-label">$q=1$ Özel Durumu: $T^2 = F_{1, n-p}$ Özdeşliği</div>
+        <div class="math-display">
+          $$T = \frac{c^\top \hat{\beta} - \ell_0}{s\sqrt{c^\top(X^\top X)^{-1}c}} \overset{H_0}{\sim} t_{n-p} \quad \Longrightarrow \quad T^2 = F_{1,\, n-p} \quad \text{ve} \quad 2P(t_{n-p} \ge |T|) = P(F_{1,\, n-p} \ge T^2)$$
+        </div>
+      </div>
+
+      <!-- İNTERAKTİF ÖĞE 5A: GENEL DOĞRUSAL HİPOTEZ SENARYO LABORATUVARI -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Genel Doğrusal Hipotez ($H_0: L\beta = \ell_0$) Uygulama Laboratuvarı</h3>
+          <p class="chart-sub">Referans Model ($n=24, p=3$): $\hat{\beta} = [4.20,\; 1.85,\; 1.10]^\top$, $s^2 = 0.64$, $(X^\top X)^{-1} = \text{diag}(0.12, 0.08, 0.10)$ varsayımlı</p>
+        </div>
+
+        <div class="viz-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label">Hipotez senaryosu seçin ($L$ ve $q$)</label>
+              <div class="btn-row" role="group" aria-label="Hipotez senaryoları">
+                <button type="button" class="btn is-active" id="btn-hyp-0" onclick="selectHyp(0)">$H_0: \beta_1 = \ell_0$ ($q=1$)</button>
+                <button type="button" class="btn" id="btn-hyp-1" onclick="selectHyp(1)">$H_0: \beta_1 - \beta_2 = \ell_0$ ($q=1$)</button>
+                <button type="button" class="btn" id="btn-hyp-2" onclick="selectHyp(2)">$H_0: \beta_1 = \beta_2 = \ell_0$ ($q=2$)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="hyp-l0">Hedef değeri kaydır ($\ell_0$)</label>
+                <span class="ctrl-value" id="hyp-l0-val">1.00</span>
+              </div>
+              <input type="range" id="hyp-l0" min="0.00" max="2.50" step="0.05" value="1.00" oninput="updateHyp()">
+            </div>
+
+            <div class="math-block" style="margin: 0; background: var(--background);">
+              <div class="math-block-label">Seçili Matris Formu</div>
+              <div id="hyp-matrix-tex" class="math-display"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="step-list" style="margin-top: 0;">
+              <div class="step-item">
+                <span class="step-num">ADIM 1</span>
+                <div>
+                  <strong>Fark Vektörü ($L\hat{\beta} - \ell_0$):</strong>
+                  <span id="hyp-step-diff" style="font-family: var(--font-label);"></span>
+                </div>
+              </div>
+              <div class="step-item">
+                <span class="step-num">ADIM 2</span>
+                <div>
+                  <strong>Kısıtlı Kestirici ($\hat{\beta}_\omega$):</strong>
+                  <span id="hyp-step-bw" style="font-family: var(--font-label);"></span>
+                </div>
+              </div>
+              <div class="step-item">
+                <span class="step-num">ADIM 3</span>
+                <div>
+                  <strong>Ekstra Kareler Toplamı ($\text{SSR}_\omega - \text{SSR}_\Omega$):</strong>
+                  <span id="hyp-step-dss" style="font-family: var(--font-label);"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-row" style="margin-top: var(--space-md);">
+              <div class="stat">
+                <div class="stat-label" id="hyp-stat-t-label">$t_{21}$ İstatistiği ($q=1$)</div>
+                <div class="figure-value" id="hyp-stat-t">3.75</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label" id="hyp-stat-f-label">$F_{1, 21}$ İstatistiği</div>
+                <div class="figure-value" id="hyp-stat-f">14.09</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">p-Değeri</div>
+                <div class="figure-value" id="hyp-stat-p">0.0012</div>
+                <div class="stat-delta is-reject" id="hyp-stat-dec">H₀ reddedilir (α=0.05)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- İNTERAKTİF ÖĞE 5B: CANLI t <-> F DÖNÜŞÜMÜ -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">$t_\nu$ Dağılımının Karesinin $F_{1,\nu}$ Dağılımına Dönüşümü ($T^2 = F$)</h3>
+          <p class="chart-sub">Simetrik iki kuyruğun toplam alanı ($t_\nu$), tek sağ kuyruk alanına ($F_{1,\nu}$) birebir eşittir</p>
+        </div>
+
+        <div class="controls-panel" style="grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); margin-bottom: var(--space-lg);">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="ctrl-label" for="tf-tval">Gözlenen $t$ istatistiği ($T$)</label>
+              <span class="ctrl-value" id="tf-tval-disp">2.20</span>
+            </div>
+            <input type="range" id="tf-tval" min="-4.00" max="4.00" step="0.05" value="2.20" oninput="updateTF()">
+          </div>
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="ctrl-label" for="tf-df">Serbestlik derecesi ($\nu = n - p$)</label>
+              <span class="ctrl-value" id="tf-df-disp">18</span>
+            </div>
+            <input type="range" id="tf-df" min="3" max="50" step="1" value="18" oninput="updateTF()">
+          </div>
+          <div class="control-group">
+            <label class="ctrl-label" for="tf-alpha">Anlamlılık düzeyi ($\alpha$)</label>
+            <select class="ctrl-select" id="tf-alpha" onchange="updateTF()">
+              <option value="0.10">α = 0.10</option>
+              <option value="0.05" selected>α = 0.05</option>
+              <option value="0.01">α = 0.01</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="viz-grid-equal">
+          <div class="chart-stage" style="min-height: 260px;">
+            <svg id="svg-t-dist" viewBox="0 0 460 260" role="img" aria-label="Student-t dağılımı ve iki kuyruklu p-değeri"></svg>
+          </div>
+          <div class="chart-stage" style="min-height: 260px;">
+            <svg id="svg-f-dist" viewBox="0 0 460 260" role="img" aria-label="F dağılımı ve tek kuyruklu p-değeri"></svg>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">$t_\nu$ İstatistiği ve Kritik Eşik</div>
+            <div class="figure-value" id="tf-stat-t">T = +2.20</div>
+            <div class="stat-delta" id="tf-stat-tcrit">Kritik: ±2.101</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">$F_{1,\nu} = T^2$ ve Kritik Eşik</div>
+            <div class="figure-value" id="tf-stat-f">F = 4.84</div>
+            <div class="stat-delta" id="tf-stat-fcrit">Kritik: 4.414 = (±2.101)²</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Eşdeğer p-Değeri</div>
+            <div class="figure-value" id="tf-stat-p">0.0411</div>
+            <div class="stat-delta is-reject" id="tf-stat-dec">2·P(t &gt; |T|) = P(F &gt; T²)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 6: ÖZET TABLO VE KAVRAMSAL KONTROL -->
+    <section id="bolum-6" class="lecture-section">
+      <p class="section-kicker">Bölüm 06 · Sentez ve Kavram Kontrolü</p>
+      <h2 class="section-title">5. Hafta test ve güven aralığı mimarisinin özet haritası</h2>
+
+      <div class="prose-col">
+        <p>
+          Tüm haftanın çıkarım yöntemleri aşağıdaki tabloda görüldüğü gibi tek bir iskelet etrafında birleşir: dağılımın türü, test edilen parametrenin boyutuna ($q=1$ veya $q&gt;1$) ve doğasına (konum parametresi $\beta$ veya ölçek parametresi $\sigma^2$) göre belirlenir.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="figure-table">
+          <thead>
+            <tr>
+              <th>Sıfır Hipotezi ($H_0$)</th>
+              <th>Kısıtlı Uzay ($\omega$)</th>
+              <th>Test İstatistiği</th>
+              <th>$H_0$ Altında Dağılım</th>
+              <th>Güven Aralığı İkiliği</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono-cell">$\sigma^2 = \sigma_0^2$</td>
+              <td>$\sigma^2$ sabit ($\sigma_0^2$), $\beta \in \mathbb{R}^p$</td>
+              <td class="mono-cell">$\chi^2_{\text{hes}} = \frac{(n-p)s^2}{\sigma_0^2}$</td>
+              <td class="mono-cell">$\chi^2_{n-p}$</td>
+              <td class="mono-cell">$\left[\frac{\text{SSR}}{\chi^2_{1-\alpha/2}},\, \frac{\text{SSR}}{\chi^2_{\alpha/2}}\right]$</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">$c^\top\beta = \ell_0$ ($q=1$)</td>
+              <td>$\dim(\omega) = p - 1$</td>
+              <td class="mono-cell">$T = \frac{c^\top\hat{\beta} - \ell_0}{s\sqrt{c^\top(X^\top X)^{-1}c}}$</td>
+              <td class="mono-cell">$t_{n-p}$</td>
+              <td class="mono-cell">$c^\top\hat{\beta} \mp t_{1-\alpha/2}\,s\sqrt{c^\top(X^\top X)^{-1}c}$</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">$L\beta = \ell_0$ ($q \ge 1$)</td>
+              <td>$\dim(\omega) = p - q$</td>
+              <td class="mono-cell">$F = \frac{(\text{SSR}_\omega - \text{SSR}_\Omega)/q}{\text{SSR}_\Omega/(n-p)}$</td>
+              <td class="mono-cell">$F_{q,\, n-p}$</td>
+              <td>$q$ boyutlu güven elipsoidi</td>
+            </tr>
+            <tr>
+              <td class="mono-cell">MLR ($\omega \subset \Omega$)</td>
+              <td>Genel alt uzay $\omega$</td>
+              <td class="mono-cell">$\Lambda = \left(\frac{\text{SSR}_\Omega}{\text{SSR}_\omega}\right)^{n/2}$</td>
+              <td class="mono-cell">$(1 + \frac{q}{n-p}F)^{-n/2}$</td>
+              <td>$-2\ln\Lambda \approx \chi^2_q$ (asimptotik)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-title">Kavramsal Pekiştirme Soruları</h3>
+      <div class="quiz-grid" id="quiz-container">
+        <div class="quiz-card">
+          <p class="quiz-q">1. Kısıtsız uzay $\Omega$ ile kısıtlı alt uzay $\omega \subset \Omega$ arasındaki $\text{SSR}_\omega - \text{SSR}_\Omega$ farkı geometrik olarak neyi ifade eder?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(0, 0, this)">A) Gözlem vektörü $Y$ ile kısıtsız düzlem $V_\Omega$ arasındaki dik uzaklığın karesini.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(0, 1, this)">B) İzdüşüm vektörleri $\hat{\mu}_\Omega$ ve $\hat{\mu}_\omega$ arasındaki Öklid uzaklığının karesi ($\|\hat{\mu}_\Omega - \hat{\mu}_\omega\|^2$).</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(0, 2, this)">C) $\hat{\beta}$ kestiricisinin varyansının $\sigma_0^2$'a oranını.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-0"></div>
+        </div>
+
+        <div class="quiz-card">
+          <p class="quiz-q">2. $H_0: \beta_1 - 2\beta_2 = 0$ hipotezi test edilirken $T = -2.50$ ($t_{20}$) bulunmuştur. Aynı hipotez için $F$ testi uygulanırsa $F_{\text{hes}}$ değeri ne olur?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(1, 0, this)">A) $F = -2.50$, çünkü $q=1$ için dağılım aynıdır.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(1, 1, this)">B) $F = 6.25$ ve $F_{1, 20}$ dağılımına uyar ($T^2 = F$).</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(1, 2, this)">C) $F$ testi bu hipoteze uygulanamaz, çünkü iki parametre içeriyor.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-1"></div>
+        </div>
+
+        <div class="quiz-card">
+          <p class="quiz-q">3. Olabilirlik oranı testi istatistiği $\Lambda = (\text{SSR}_\Omega / \text{SSR}_\omega)^{n/2}$ için $\Lambda \to 0$ olması ne anlama gelir?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(2, 0, this)">A) Kısıtlı model $\omega$ veriyi neredeyse kısıtsız model $\Omega$ kadar iyi açıklamaktadır; $H_0$ reddedilemez.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(2, 1, this)">B) Kısıtlama artık kareler toplamını ciddi biçimde büyütmüştür ($\text{SSR}_\omega \gg \text{SSR}_\Omega$); $H_0$ aleyhine güçlü kanıt vardır.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(2, 2, this)">C) Örneklem varyansı $s^2$ negatif çıkmıştır.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-2"></div>
+        </div>
+
+        <div class="quiz-card">
+          <p class="quiz-q">4. $H_0: \sigma^2 = \sigma_0^2$ testi neden $t_{n-p}$ yerine $\chi^2_{n-p}$ dağılımı kullanılarak yapılır?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="checkQuiz(3, 0, this)">A) Çünkü $\sigma^2$ pozitif tanımlıdır ve $(n-p)s^2 / \sigma_0^2$ niceliği $(n-p)$ standart normal karenin toplamı olarak $\chi^2_{n-p}$ dağılır.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(3, 1, this)">B) Çünkü $s^2$ kestiricisi $\hat{\beta}$ ile yüksek korelasyonludur.</button>
+            <button type="button" class="quiz-opt" onclick="checkQuiz(3, 2, this)">C) Çünkü $q$ kısıt sayısı her zaman sıfırdır.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lecture-footer">
+      <span>Doğrusal Modeller · 5. Hafta Ders Materyali (Güven Aralıkları, MLR, $L\beta = \ell_0$ ve $\sigma^2$ Testleri)</span>
+      <span>Tüm dağılım eğrileri ve p-değerleri tarayıcı içinde analitik özel fonksiyonlarla hesaplanır.</span>
+    </footer>
+  
+    <nav class="ms-week-pager" aria-label="Haftalar arası geçiş">
+      <a href="hafta-04.html" class="ms-pager-btn">⬅️ Hafta 4</a>
+      <a href="index.html" class="ms-pager-btn">📚 Ders Ana Sayfası</a>
+      <a href="hafta-06.html" class="ms-pager-btn is-primary">Hafta 6 ➡️</a>
+    </nav>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. EXACT STATISTICAL DISTRIBUTIONS (Lanczos Gamma, Incomplete Gamma & Beta)
+       ========================================================================= */
+    function lgamma(z) {
+      const g = 7;
+      const p = [
+        0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+        771.32342877765313, -176.61502916214059, 12.507343278686905,
+        -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+      ];
+      if (z < 0.5) {
+        return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+      }
+      z -= 1;
+      let x = p[0];
+      for (let i = 1; i < g + 2; i++) {
+        x += p[i] / (z + i);
+      }
+      const t = z + g + 0.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    // Lower regularized incomplete gamma P(a, x)
+    function gammaincP(a, x) {
+      if (x <= 0) return 0;
+      if (x < a + 1) {
+        let ap = a;
+        let sum = 1 / a;
+        let del = sum;
+        for (let n = 1; n <= 200; n++) {
+          ap += 1;
+          del *= x / ap;
+          sum += del;
+          if (Math.abs(del) < Math.abs(sum) * 1e-12) break;
+        }
+        return sum * Math.exp(-x + a * Math.log(x) - lgamma(a));
+      } else {
+        let b = x + 1 - a;
+        let c = 1 / 1e-30;
+        let d = 1 / b;
+        let h = d;
+        for (let i = 1; i <= 200; i++) {
+          const an = -i * (i - a);
+          b += 2;
+          d = an * d + b;
+          if (Math.abs(d) < 1e-30) d = 1e-30;
+          c = b + an / c;
+          if (Math.abs(c) < 1e-30) c = 1e-30;
+          d = 1 / d;
+          const del = d * c;
+          h *= del;
+          if (Math.abs(del - 1) < 1e-12) break;
+        }
+        return 1 - Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
+      }
+    }
+
+    // Regularized incomplete beta I_x(a, b)
+    function betacf(a, b, x) {
+      const MAXIT = 200;
+      const EPS = 1e-13;
+      const FPMIN = 1e-30;
+      const qab = a + b;
+      const qap = a + 1;
+      const qam = a - 1;
+      let c = 1;
+      let d = 1 - qab * x / qap;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      d = 1 / d;
+      let h = d;
+      for (let m = 1; m <= MAXIT; m++) {
+        const m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c;
+        if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c;
+        if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        const del = d * c;
+        h *= del;
+        if (Math.abs(del - 1) < EPS) break;
+      }
+      return h;
+    }
+
+    function betainc(x, a, b) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      if (x < (a + 1) / (a + b + 2)) {
+        return bt * betacf(a, b, x) / a;
+      }
+      return 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+
+    // Chi-square PDF, CDF, Inverse CDF
+    function chi2Pdf(x, df) {
+      if (x <= 0) return 0;
+      const k = df / 2;
+      return Math.exp((k - 1) * Math.log(x) - x / 2 - k * Math.log(2) - lgamma(k));
+    }
+    function chi2Cdf(x, df) {
+      if (x <= 0) return 0;
+      return gammaincP(df / 2, x / 2);
+    }
+    function chi2Inv(p, df) {
+      if (p <= 0) return 0;
+      if (p >= 1) return 1e6;
+      let lo = 0;
+      let hi = Math.max(df * 4, 30);
+      while (chi2Cdf(hi, df) < p) hi *= 2;
+      for (let i = 0; i < 60; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (chi2Cdf(mid, df) < p) lo = mid; else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    // Student-t PDF, CDF, Inverse CDF
+    function tPdf(t, df) {
+      const c = Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2)) / Math.sqrt(df * Math.PI);
+      return c * Math.pow(1 + (t * t) / df, -(df + 1) / 2);
+    }
+    function tCdf(t, df) {
+      const x = df / (df + t * t);
+      const ib = 0.5 * betainc(x, df / 2, 0.5);
+      return t >= 0 ? 1 - ib : ib;
+    }
+    function tInv(p, df) {
+      if (p === 0.5) return 0;
+      if (p < 0.5) return -tInv(1 - p, df);
+      let lo = 0;
+      let hi = 20;
+      while (tCdf(hi, df) < p) hi *= 2;
+      for (let i = 0; i < 60; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (tCdf(mid, df) < p) lo = mid; else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    // F-distribution PDF, CDF, Inverse CDF
+    function fPdf(x, d1, d2) {
+      if (x <= 0) return 0;
+      const a = d1 / 2;
+      const b = d2 / 2;
+      const logNum = a * Math.log(d1) + b * Math.log(d2) + (a - 1) * Math.log(x);
+      const logDen = lgamma(a) + lgamma(b) - lgamma(a + b) + (a + b) * Math.log(d1 * x + d2);
+      return Math.exp(logNum - logDen);
+    }
+    function fCdf(x, d1, d2) {
+      if (x <= 0) return 0;
+      const u = (d1 * x) / (d1 * x + d2);
+      return betainc(u, d1 / 2, d2 / 2);
+    }
+    function fInv(p, d1, d2) {
+      if (p <= 0) return 0;
+      if (p >= 1) return 1e6;
+      let lo = 0;
+      let hi = 20;
+      while (fCdf(hi, d1, d2) < p) hi *= 2;
+      for (let i = 0; i < 60; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (fCdf(mid, d1, d2) < p) lo = mid; else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    }
+
+    /* =========================================================================
+       2. SVG HELPER
+       ========================================================================= */
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          el.setAttribute(k, String(attrs[k]));
+        }
+      }
+      return el;
+    }
+    function clearSvg(id) {
+      const svg = document.getElementById(id);
+      if (!svg) return null;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      return svg;
+    }
+
+    /* =========================================================================
+       3. MODULE 1: DUALITY (CONFIDENCE INTERVAL <-> HYPOTHESIS TEST)
+       ========================================================================= */
+    function updateDuality() {
+      const b0El = document.getElementById(`dual-b0`);
+      const alphaEl = document.getElementById(`dual-alpha`);
+      const dfEl = document.getElementById(`dual-df`);
+      if (!b0El || !alphaEl || !dfEl) return;
+
+      const b0 = parseFloat(b0El.value);
+      const alpha = parseFloat(alphaEl.value);
+      const df = parseInt(dfEl.value, 10);
+
+      const b0Val = document.getElementById(`dual-b0-val`);
+      const alphaVal = document.getElementById(`dual-alpha-val`);
+      const dfVal = document.getElementById(`dual-df-val`);
+      if (b0Val) b0Val.textContent = b0.toFixed(2);
+      if (alphaVal) alphaVal.textContent = alpha.toFixed(2);
+      if (dfVal) dfVal.textContent = String(df);
+
+      const bHat = 2.40;
+      const se = 0.65;
+      const tCrit = tInv(1 - alpha / 2, df);
+      const ciLow = bHat - tCrit * se;
+      const ciHigh = bHat + tCrit * se;
+      const tStat = (bHat - b0) / se;
+      const pVal = 2 * (1 - tCdf(Math.abs(tStat), df));
+      const inCI = (b0 >= ciLow && b0 <= ciHigh);
+
+      const stCi = document.getElementById(`dual-stat-ci`);
+      const stCiNote = document.getElementById(`dual-stat-ci-note`);
+      const stT = document.getElementById(`dual-stat-t`);
+      const stCrit = document.getElementById(`dual-stat-crit`);
+      const stP = document.getElementById(`dual-stat-p`);
+      const stDec = document.getElementById(`dual-stat-decision`);
+
+      if (stCi) stCi.textContent = `[${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`;
+      if (stCiNote) {
+        stCiNote.textContent = inCI
+          ? `b₀ = ${b0.toFixed(2)} aralığın içinde`
+          : `b₀ = ${b0.toFixed(2)} aralığın dışında`;
+        stCiNote.className = `stat-delta ${inCI ? `is-accept` : `is-reject`}`;
+      }
+      if (stT) stT.textContent = `${tStat >= 0 ? `+` : ``}${tStat.toFixed(3)}`;
+      if (stCrit) stCrit.textContent = `Kritik eşik: ±${tCrit.toFixed(3)}`;
+      if (stP) stP.textContent = pVal < 0.0001 ? `< 0.0001` : pVal.toFixed(4);
+      if (stDec) {
+        stDec.textContent = inCI
+          ? `Karar: H₀ reddedilemez (p ≥ α)`
+          : `Karar: H₀ reddedilir (p < α)`;
+        stDec.className = `stat-delta ${inCI ? `is-accept` : `is-reject`}`;
+      }
+
+      // Draw SVG: Top panel = t-distribution centered on b0, Bottom panel = CI bar around bHat
+      const svg = clearSvg(`svg-duality`);
+      if (!svg) return;
+
+      const xMin = -1.2;
+      const xMax = 6.0;
+      const padL = 44;
+      const padR = 24;
+      const plotW = 640 - padL - padR;
+      const toX = (val) => padL + ((val - xMin) / (xMax - xMin)) * plotW;
+
+      const baseY = 190;
+      const topY = 28;
+      const peakH = baseY - topY;
+      const maxPdf = tPdf(0, df) / se;
+      const toY = (pdfVal) => baseY - (pdfVal / maxPdf) * peakH * 0.92;
+
+      // Gridlines
+      for (let tick = -1; tick <= 6; tick += 1) {
+        const gx = toX(tick);
+        svg.appendChild(svgEl(`line`, { x1: gx, y1: topY, x2: gx, y2: 266, class: `gridline` }));
+        const t = svgEl(`text`, { x: gx, y: 282, 'text-anchor': `middle`, class: `axis-tick` });
+        t.textContent = tick.toFixed(0);
+        svg.appendChild(t);
+      }
+
+      // Rejection regions under H0 (centered at b0)
+      const critLowVal = b0 - tCrit * se;
+      const critHighVal = b0 + tCrit * se;
+
+      function buildAreaPath(startV, endV) {
+        const steps = 60;
+        let d = `M ${toX(startV).toFixed(2)} ${baseY}`;
+        for (let i = 0; i <= steps; i++) {
+          const v = startV + (endV - startV) * (i / steps);
+          const py = toY(tPdf((v - b0) / se, df) / se);
+          d += ` L ${toX(v).toFixed(2)} ${py.toFixed(2)}`;
+        }
+        d += ` L ${toX(endV).toFixed(2)} ${baseY} Z`;
+        return d;
+      }
+
+      if (critLowVal > xMin) {
+        svg.appendChild(svgEl(`path`, {
+          d: buildAreaPath(xMin, Math.min(critLowVal, xMax)),
+          class: `area-reject`
+        }));
+      }
+      if (critHighVal < xMax) {
+        svg.appendChild(svgEl(`path`, {
+          d: buildAreaPath(Math.max(critHighVal, xMin), xMax),
+          class: `area-reject`
+        }));
+      }
+
+      // Full H0 curve
+      let curveD = ``;
+      const N = 160;
+      for (let i = 0; i <= N; i++) {
+        const v = xMin + (xMax - xMin) * (i / N);
+        const py = toY(tPdf((v - b0) / se, df) / se);
+        curveD += `${i === 0 ? `M` : `L`} ${toX(v).toFixed(2)} ${py.toFixed(2)} `;
+      }
+      svg.appendChild(svgEl(`path`, { d: curveD, class: `series-story` }));
+      svg.appendChild(svgEl(`line`, { x1: padL, y1: baseY, x2: 640 - padR, y2: baseY, class: `baseline` }));
+
+      // b0 vertical dashed center under H0
+      const bx0 = toX(b0);
+      svg.appendChild(svgEl(`line`, {
+        x1: bx0, y1: topY, x2: bx0, y2: 264,
+        stroke: `var(--tertiary)`, 'stroke-width': `1.5`, 'stroke-dasharray': `4 3`
+      }));
+      const lblH0 = svgEl(`text`, { x: bx0, y: 18, 'text-anchor': `middle`, class: `label-story` });
+      lblH0.textContent = `H₀: b₀ = ${b0.toFixed(2)}`;
+      svg.appendChild(lblH0);
+
+      // Observed bHat marker
+      const bxHat = toX(bHat);
+      svg.appendChild(svgEl(`line`, {
+        x1: bxHat, y1: 48, x2: bxHat, y2: 245,
+        stroke: `var(--secondary)`, 'stroke-width': `2`
+      }));
+      svg.appendChild(svgEl(`circle`, { cx: bxHat, cy: baseY, r: 4.5, fill: `var(--data-2)` }));
+
+      // Bottom band: Confidence Interval centered on bHat
+      const ciY = 236;
+      const xCiL = Math.max(padL, toX(ciLow));
+      const xCiR = Math.min(640 - padR, toX(ciHigh));
+
+      svg.appendChild(svgEl(`line`, {
+        x1: xCiL, y1: ciY, x2: xCiR, y2: ciY,
+        class: `series-compare`, 'stroke-width': `4`
+      }));
+      svg.appendChild(svgEl(`line`, { x1: xCiL, y1: ciY - 8, x2: xCiL, y2: ciY + 8, class: `series-compare` }));
+      svg.appendChild(svgEl(`line`, { x1: xCiR, y1: ciY - 8, x2: xCiR, y2: ciY + 8, class: `series-compare` }));
+      svg.appendChild(svgEl(`circle`, { cx: bxHat, cy: ciY, r: 5, fill: `var(--data-2)` }));
+
+      const lblCi = svgEl(`text`, { x: bxHat, y: ciY - 12, 'text-anchor': `middle`, class: `label-compare` });
+      lblCi.textContent = `%${Math.round((1 - alpha) * 100)} Güven Aralığı (β̂ = 2.40)`;
+      svg.appendChild(lblCi);
+
+      // Intersection point on CI line for b0
+      svg.appendChild(svgEl(`circle`, {
+        cx: bx0, cy: ciY, r: 5,
+        fill: inCI ? `var(--data-2)` : `var(--data-1)`,
+        stroke: `var(--background)`, 'stroke-width': `1.5`
+      }));
+
+      const axisTitle = svgEl(`text`, { x: 640 - padR, y: 298, 'text-anchor': `end`, class: `label-muted` });
+      axisTitle.textContent = `Parametre ekseni (βⱼ değerleri)`;
+      svg.appendChild(axisTitle);
+    }
+
+    /* =========================================================================
+       4. MODULE 2: CHI-SQUARE VARIANCE TEST
+       ========================================================================= */
+    function updateChi2() {
+      const dfEl = document.getElementById(`chi-df`);
+      const s2El = document.getElementById(`chi-s2`);
+      const s0El = document.getElementById(`chi-s0`);
+      const altEl = document.getElementById(`chi-alt`);
+      const alphaEl = document.getElementById(`chi-alpha`);
+      if (!dfEl || !s2El || !s0El || !altEl || !alphaEl) return;
+
+      const df = parseInt(dfEl.value, 10);
+      const s2 = parseFloat(s2El.value);
+      const s0 = parseFloat(s0El.value);
+      const alt = altEl.value;
+      const alpha = parseFloat(alphaEl.value);
+
+      const dfVal = document.getElementById(`chi-df-val`);
+      const s2Val = document.getElementById(`chi-s2-val`);
+      const s0Val = document.getElementById(`chi-s0-val`);
+      if (dfVal) dfVal.textContent = String(df);
+      if (s2Val) s2Val.textContent = s2.toFixed(2);
+      if (s0Val) s0Val.textContent = s0.toFixed(2);
+
+      const chiStat = (df * s2) / s0;
+      const critLow = chi2Inv(alpha / 2, df);
+      const critHigh = chi2Inv(1 - alpha / 2, df);
+      const critSingleLow = chi2Inv(alpha, df);
+      const critSingleHigh = chi2Inv(1 - alpha, df);
+
+      const ciLow = (df * s2) / critHigh;
+      const ciHigh = (df * s2) / critLow;
+      const inCI = (s0 >= ciLow && s0 <= ciHigh);
+
+      let pVal = 1;
+      let rejected = false;
+      let critText = ``;
+      if (alt === `two`) {
+        const cdfVal = chi2Cdf(chiStat, df);
+        pVal = Math.min(1, 2 * Math.min(cdfVal, 1 - cdfVal));
+        rejected = (chiStat <= critLow || chiStat >= critHigh);
+        critText = `Kritik: [${critLow.toFixed(2)}, ${critHigh.toFixed(2)}]`;
+      } else if (alt === `greater`) {
+        pVal = 1 - chi2Cdf(chiStat, df);
+        rejected = (chiStat >= critSingleHigh);
+        critText = `Sağ kritik: ${critSingleHigh.toFixed(2)}`;
+      } else {
+        pVal = chi2Cdf(chiStat, df);
+        rejected = (chiStat <= critSingleLow);
+        critText = `Sol kritik: ${critSingleLow.toFixed(2)}`;
+      }
+
+      const stVal = document.getElementById(`chi-stat-val`);
+      const stCrit = document.getElementById(`chi-stat-crit`);
+      const stCi = document.getElementById(`chi-stat-ci`);
+      const stCiNote = document.getElementById(`chi-stat-ci-note`);
+      const stP = document.getElementById(`chi-stat-p`);
+      const stDec = document.getElementById(`chi-stat-decision`);
+
+      if (stVal) stVal.textContent = chiStat.toFixed(2);
+      if (stCrit) stCrit.textContent = critText;
+      if (stCi) stCi.textContent = `[${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`;
+      if (stCiNote) {
+        stCiNote.textContent = inCI
+          ? `σ₀² = ${s0.toFixed(2)} %${Math.round((1 - alpha) * 100)} GA içinde`
+          : `σ₀² = ${s0.toFixed(2)} %${Math.round((1 - alpha) * 100)} GA dışında`;
+        stCiNote.className = `stat-delta ${inCI ? `is-accept` : `is-reject`}`;
+      }
+      if (stP) stP.textContent = pVal < 0.0001 ? `< 0.0001` : pVal.toFixed(4);
+      if (stDec) {
+        stDec.textContent = rejected ? `Karar: H₀ reddedilir` : `Karar: H₀ reddedilemez`;
+        stDec.className = `stat-delta ${rejected ? `is-reject` : `is-accept`}`;
+      }
+
+      // Draw Chi-square SVG
+      const svg = clearSvg(`svg-chi2`);
+      if (!svg) return;
+
+      const xMax = Math.max(df + 4 * Math.sqrt(2 * df), chiStat * 1.15, critHigh * 1.15);
+      const padL = 44;
+      const padR = 24;
+      const topY = 28;
+      const baseY = 266;
+      const plotW = 640 - padL - padR;
+      const plotH = baseY - topY;
+      const toX = (x) => padL + (x / xMax) * plotW;
+
+      const mode = Math.max(0.5, df - 2);
+      const peakPdf = chi2Pdf(mode, df);
+      const toY = (y) => baseY - (y / peakPdf) * plotH * 0.88;
+
+      // Grid ticks
+      const step = xMax > 50 ? 10 : (xMax > 24 ? 5 : 2);
+      for (let gxVal = 0; gxVal <= xMax; gxVal += step) {
+        const gx = toX(gxVal);
+        svg.appendChild(svgEl(`line`, { x1: gx, y1: topY, x2: gx, y2: baseY, class: `gridline` }));
+        const t = svgEl(`text`, { x: gx, y: baseY + 18, 'text-anchor': `middle`, class: `axis-tick` });
+        t.textContent = String(gxVal);
+        svg.appendChild(t);
+      }
+
+      function areaPath(a, b) {
+        const steps = 60;
+        let d = `M ${toX(a).toFixed(2)} ${baseY}`;
+        for (let i = 0; i <= steps; i++) {
+          const x = a + (b - a) * (i / steps);
+          d += ` L ${toX(x).toFixed(2)} ${toY(chi2Pdf(x, df)).toFixed(2)}`;
+        }
+        d += ` L ${toX(b).toFixed(2)} ${baseY} Z`;
+        return d;
+      }
+
+      if (alt === `two`) {
+        svg.appendChild(svgEl(`path`, { d: areaPath(0.01, critLow), class: `area-reject` }));
+        svg.appendChild(svgEl(`path`, { d: areaPath(critHigh, xMax), class: `area-reject` }));
+      } else if (alt === `greater`) {
+        svg.appendChild(svgEl(`path`, { d: areaPath(critSingleHigh, xMax), class: `area-reject` }));
+      } else {
+        svg.appendChild(svgEl(`path`, { d: areaPath(0.01, critSingleLow), class: `area-reject` }));
+      }
+
+      // Main curve
+      let d = ``;
+      const N = 180;
+      for (let i = 0; i <= N; i++) {
+        const x = 0.02 + (xMax - 0.02) * (i / N);
+        const y = toY(chi2Pdf(x, df));
+        d += `${i === 0 ? `M` : `L`} ${toX(x).toFixed(2)} ${y.toFixed(2)} `;
+      }
+      svg.appendChild(svgEl(`path`, { d: d, class: `series-compare` }));
+      svg.appendChild(svgEl(`line`, { x1: padL, y1: baseY, x2: 640 - padR, y2: baseY, class: `baseline` }));
+
+      // Observed chiStat vertical line
+      const obsX = Math.min(640 - padR, toX(chiStat));
+      const obsY = toY(chi2Pdf(chiStat, df));
+      svg.appendChild(svgEl(`line`, {
+        x1: obsX, y1: topY + 12, x2: obsX, y2: baseY,
+        stroke: `var(--data-1)`, 'stroke-width': `2.5`
+      }));
+      svg.appendChild(svgEl(`circle`, { cx: obsX, cy: obsY, r: 4.5, fill: `var(--data-1)` }));
+
+      const obsLbl = svgEl(`text`, {
+        x: obsX > 520 ? obsX - 8 : obsX + 8,
+        y: topY + 22,
+        'text-anchor': obsX > 520 ? `end` : `start`,
+        class: `label-story`
+      });
+      obsLbl.textContent = `χ²(hes) = ${chiStat.toFixed(2)}`;
+      svg.appendChild(obsLbl);
+
+      const curveLbl = svgEl(`text`, { x: toX(df), y: topY + 4, 'text-anchor': `middle`, class: `label-compare` });
+      curveLbl.textContent = `χ²(${df}) yoğunluk eğrisi`;
+      svg.appendChild(curveLbl);
+
+      const xLbl = svgEl(`text`, { x: 640 - padR, y: 306, 'text-anchor': `end`, class: `label-muted` });
+      xLbl.textContent = `χ² = (n − p)s² / σ₀²`;
+      svg.appendChild(xLbl);
+    }
+
+    /* =========================================================================
+       5. MODULE 3: GEOMETRIC PROJECTION OF OMEGA AND OMEGA-SUBSPACE
+       ========================================================================= */
+    function updateGeom() {
+      const deltaEl = document.getElementById(`geom-delta`);
+      const noiseEl = document.getElementById(`geom-noise`);
+      const azEl = document.getElementById(`geom-az`);
+      const elEl = document.getElementById(`geom-el`);
+      if (!deltaEl || !noiseEl || !azEl || !elEl) return;
+
+      const delta = parseFloat(deltaEl.value);
+      const noise = parseFloat(noiseEl.value);
+      const azDeg = parseFloat(azEl.value);
+      const elDeg = parseFloat(elEl.value);
+
+      const dVal = document.getElementById(`geom-delta-val`);
+      const nVal = document.getElementById(`geom-noise-val`);
+      const aVal = document.getElementById(`geom-az-val`);
+      const eVal = document.getElementById(`geom-el-val`);
+      if (dVal) dVal.textContent = delta.toFixed(2);
+      if (nVal) nVal.textContent = noise.toFixed(2);
+      if (aVal) aVal.textContent = `${azDeg}°`;
+      if (eVal) eVal.textContent = `${elDeg}°`;
+
+      const ssrOmega = noise * noise;
+      const diffSS = delta * delta;
+      const ssrSmall = ssrOmega + diffSS;
+      const fVal = (diffSS / 1) / (ssrOmega / 21);
+
+      const stO = document.getElementById(`geom-stat-ssro`);
+      const stD = document.getElementById(`geom-stat-diff`);
+      const stW = document.getElementById(`geom-stat-ssrw`);
+      const stF = document.getElementById(`geom-stat-f`);
+      if (stO) stO.textContent = ssrOmega.toFixed(2);
+      if (stD) stD.textContent = diffSS.toFixed(2);
+      if (stW) stW.textContent = ssrSmall.toFixed(2);
+      if (stF) stF.textContent = fVal.toFixed(2);
+
+      const svg = clearSvg(`svg-geom`);
+      if (!svg) return;
+
+      const az = (azDeg * Math.PI) / 180;
+      const el = (elDeg * Math.PI) / 180;
+      const cosA = Math.cos(az), sinA = Math.sin(az);
+      const cosE = Math.cos(el), sinE = Math.sin(el);
+
+      // 3D -> 2D orthographic projection:
+      // Plane V_Omega is z = 0 (x, y); Line V_omega is y = 0, z = 0 (along x-axis)
+      function proj(x, y, z) {
+        const rx = x * cosA - y * sinA;
+        const ry = x * sinA + y * cosA;
+        const sx = 285 + rx * 76;
+        const sy = 250 - (z * cosE - ry * sinE) * 76;
+        return [sx, sy];
+      }
+
+      // Draw V_Omega plane (parallelogram)
+      const p1 = proj(-2.4, -1.6, 0);
+      const p2 = proj(2.8, -1.6, 0);
+      const p3 = proj(2.8, 2.7, 0);
+      const p4 = proj(-2.4, 2.7, 0);
+      svg.appendChild(svgEl(`polygon`, {
+        points: `${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]} ${p4[0]},${p4[1]}`,
+        fill: `var(--surface-container-low)`,
+        stroke: `var(--outline-variant)`,
+        'stroke-width': `1`
+      }));
+
+      // Grid lines on V_Omega
+      for (let gx = -2; gx <= 2; gx++) {
+        const a = proj(gx, -1.6, 0);
+        const b = proj(gx, 2.7, 0);
+        svg.appendChild(svgEl(`line`, { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: `gridline` }));
+      }
+
+      // Draw V_omega subspace line (y=0, z=0)
+      const wStart = proj(-2.3, 0, 0);
+      const wEnd = proj(2.7, 0, 0);
+      svg.appendChild(svgEl(`line`, {
+        x1: wStart[0], y1: wStart[1], x2: wEnd[0], y2: wEnd[1],
+        stroke: `var(--data-2)`, 'stroke-width': `2.5`
+      }));
+
+      // Key points: Origin O, mu_omega, mu_Omega, Y
+      const O = [0, 0, 0];
+      const muW = [1.4, 0, 0];
+      const muO = [1.4, delta, 0];
+      const Y = [1.4, delta, noise];
+
+      const pO = proj(O[0], O[1], O[2]);
+      const pMuW = proj(muW[0], muW[1], muW[2]);
+      const pMuO = proj(muO[0], muO[1], muO[2]);
+      const pY = proj(Y[0], Y[1], Y[2]);
+
+      // Right angle markers:
+      // 1) at mu_Omega between e_Omega (up) and (mu_Omega - mu_omega) (along -y)
+      const ra = 0.22;
+      const r1 = proj(1.4, delta - ra, 0);
+      const r2 = proj(1.4, delta - ra, ra);
+      const r3 = proj(1.4, delta, ra);
+      svg.appendChild(svgEl(`polyline`, {
+        points: `${r1[0]},${r1[1]} ${r2[0]},${r2[1]} ${r3[0]},${r3[1]}`,
+        fill: `none`, stroke: `var(--on-surface)`, 'stroke-width': `1.2`
+      }));
+
+      // 2) at mu_omega between V_omega (along -x) and (mu_Omega - mu_omega) (along +y)
+      const w1 = proj(1.4 - ra, 0, 0);
+      const w2 = proj(1.4 - ra, ra, 0);
+      const w3 = proj(1.4, ra, 0);
+      svg.appendChild(svgEl(`polyline`, {
+        points: `${w1[0]},${w1[1]} ${w2[0]},${w2[1]} ${w3[0]},${w3[1]}`,
+        fill: `none`, stroke: `var(--data-2)`, 'stroke-width': `1.2`
+      }));
+
+      // Vector Y from Origin
+      svg.appendChild(svgEl(`line`, {
+        x1: pO[0], y1: pO[1], x2: pY[0], y2: pY[1],
+        stroke: `var(--on-surface)`, 'stroke-width': `2`
+      }));
+
+      // Vector mu_Omega from Origin
+      svg.appendChild(svgEl(`line`, {
+        x1: pO[0], y1: pO[1], x2: pMuO[0], y2: pMuO[1],
+        stroke: `var(--data-1)`, 'stroke-width': `2`, 'stroke-dasharray': `5 3`
+      }));
+
+      // Difference vector: mu_Omega - mu_omega
+      svg.appendChild(svgEl(`line`, {
+        x1: pMuW[0], y1: pMuW[1], x2: pMuO[0], y2: pMuO[1],
+        class: `series-story`
+      }));
+
+      // Residual e_Omega: Y - mu_Omega
+      svg.appendChild(svgEl(`line`, {
+        x1: pMuO[0], y1: pMuO[1], x2: pY[0], y2: pY[1],
+        stroke: `var(--on-surface)`, 'stroke-width': `2`, 'stroke-dasharray': `4 3`
+      }));
+
+      // Hypotenuse e_omega: Y - mu_omega
+      svg.appendChild(svgEl(`line`, {
+        x1: pMuW[0], y1: pMuW[1], x2: pY[0], y2: pY[1],
+        class: `series-compare`, 'stroke-dasharray': `6 3`
+      }));
+
+      // Dots
+      svg.appendChild(svgEl(`circle`, { cx: pO[0], cy: pO[1], r: 3.5, fill: `var(--on-surface)` }));
+      svg.appendChild(svgEl(`circle`, { cx: pY[0], cy: pY[1], r: 5, fill: `var(--on-surface)` }));
+      svg.appendChild(svgEl(`circle`, { cx: pMuO[0], cy: pMuO[1], r: 5, fill: `var(--data-1)` }));
+      svg.appendChild(svgEl(`circle`, { cx: pMuW[0], cy: pMuW[1], r: 5, fill: `var(--data-2)` }));
+
+      // Direct Labels
+      function addTxt(x, y, txt, cls, anchor) {
+        const t = svgEl(`text`, { x: x, y: y, class: cls, 'text-anchor': anchor || `start` });
+        t.textContent = txt;
+        svg.appendChild(t);
+      }
+
+      addTxt(pO[0] - 8, pO[1] + 15, `0`, `label-ink`, `end`);
+      addTxt(pY[0] + 10, pY[1] - 4, `Y (Gözlem)`, `label-ink`, `start`);
+      addTxt(pMuO[0] + 10, pMuO[1] + 14, `μ̂(Ω) = P(Ω)Y`, `label-story`, `start`);
+      addTxt(pMuW[0] - 8, pMuW[1] + 18, `μ̂(ω) = P(ω)Y`, `label-compare`, `end`);
+
+      // Midpoint labels for triangle edges
+      addTxt((pY[0] + pMuO[0]) / 2 + 10, (pY[1] + pMuO[1]) / 2, `e(Ω) · SSR(Ω)`, `label-ink`, `start`);
+      addTxt((pY[0] + pMuW[0]) / 2 - 10, (pY[1] + pMuW[1]) / 2 - 4, `e(ω) · SSR(ω)`, `label-compare`, `end`);
+      addTxt((pMuO[0] + pMuW[0]) / 2 + 8, (pMuO[1] + pMuW[1]) / 2 + 12, `μ̂(Ω) − μ̂(ω)`, `label-story`, `start`);
+
+      // Space labels
+      addTxt(p3[0] - 12, p3[1] + 16, `Kısıtsız Düzlem V(Ω) = C(X)`, `label-muted`, `end`);
+      addTxt(wStart[0], wStart[1] - 8, `Kısıtlı Alt Uzay V(ω) ⊂ V(Ω)`, `label-compare`, `start`);
+    }
+
+    /* =========================================================================
+       6. MODULE 4: MLR <-> F BRIDGE CURVE
+       ========================================================================= */
+    function updateMLR() {
+      const dssEl = document.getElementById(`mlr-dss`);
+      const ssroEl = document.getElementById(`mlr-ssro`);
+      const nEl = document.getElementById(`mlr-n`);
+      const qEl = document.getElementById(`mlr-q`);
+      if (!dssEl || !ssroEl || !nEl || !qEl) return;
+
+      const dss = parseFloat(dssEl.value);
+      const ssro = parseFloat(ssroEl.value);
+      const n = parseInt(nEl.value, 10);
+      const q = parseInt(qEl.value, 10);
+      const p = 3;
+      const df2 = n - p;
+
+      const dssVal = document.getElementById(`mlr-dss-val`);
+      const ssroVal = document.getElementById(`mlr-ssro-val`);
+      const nVal = document.getElementById(`mlr-n-val`);
+      const qVal = document.getElementById(`mlr-q-val`);
+      if (dssVal) dssVal.textContent = dss.toFixed(1);
+      if (ssroVal) ssroVal.textContent = ssro.toFixed(1);
+      if (nVal) nVal.textContent = String(n);
+      if (qVal) qVal.textContent = String(q);
+
+      const ssrw = ssro + dss;
+      const lambda = Math.pow(ssro / ssrw, n / 2);
+      const wilks = -2 * Math.log(Math.max(lambda, 1e-15));
+      const fVal = (dss / q) / (ssro / df2);
+      const fCrit = fInv(0.95, q, df2);
+      const pVal = 1 - fCdf(fVal, q, df2);
+      const rejected = pVal < 0.05;
+
+      const stLam = document.getElementById(`mlr-stat-lam`);
+      const barLam = document.getElementById(`mlr-bar-lam`);
+      const stW = document.getElementById(`mlr-stat-w`);
+      const stWNote = document.getElementById(`mlr-stat-w-note`);
+      const stF = document.getElementById(`mlr-stat-f`);
+      const stCrit = document.getElementById(`mlr-stat-crit`);
+      const stP = document.getElementById(`mlr-stat-p`);
+      const stDec = document.getElementById(`mlr-stat-dec`);
+
+      if (stLam) stLam.textContent = lambda < 0.0001 ? `< 0.0001` : lambda.toFixed(4);
+      if (barLam) barLam.style.width = `${Math.max(1, Math.min(100, lambda * 100)).toFixed(1)}%`;
+      if (stW) stW.textContent = wilks.toFixed(2);
+      if (stWNote) stWNote.textContent = `Asimptotik dağılım: χ²(${q})`;
+      if (stF) stF.textContent = fVal.toFixed(2);
+      if (stCrit) stCrit.textContent = `Kritik F₀.₉₅: ${fCrit.toFixed(2)}`;
+      if (stP) stP.textContent = pVal < 0.0001 ? `< 0.0001` : pVal.toFixed(4);
+      if (stDec) {
+        stDec.textContent = rejected ? `Karar (α=0.05): H₀ reddedilir` : `Karar (α=0.05): Reddedilemez`;
+        stDec.className = `stat-delta ${rejected ? `is-reject` : `is-accept`}`;
+      }
+
+      // Draw SVG: Lambda vs F curve
+      const svg = clearSvg(`svg-mlr`);
+      if (!svg) return;
+
+      const fMax = Math.max(12, fVal * 1.25, fCrit * 1.4);
+      const padL = 52;
+      const padR = 28;
+      const topY = 26;
+      const baseY = 258;
+      const plotW = 640 - padL - padR;
+      const plotH = baseY - topY;
+      const toX = (f) => padL + (f / fMax) * plotW;
+      const toY = (l) => baseY - l * plotH;
+
+      // Y gridlines (0, 0.25, 0.5, 0.75, 1.0)
+      for (let i = 0; i <= 4; i++) {
+        const yv = i * 0.25;
+        const py = toY(yv);
+        svg.appendChild(svgEl(`line`, { x1: padL, y1: py, x2: 640 - padR, y2: py, class: i === 0 ? `baseline` : `gridline` }));
+        const t = svgEl(`text`, { x: padL - 8, y: py + 4, 'text-anchor': `end`, class: `axis-tick` });
+        t.textContent = yv.toFixed(2);
+        svg.appendChild(t);
+      }
+
+      // X gridlines
+      const fStep = fMax > 20 ? 5 : 2;
+      for (let fv = 0; fv <= fMax; fv += fStep) {
+        const px = toX(fv);
+        svg.appendChild(svgEl(`line`, { x1: px, y1: topY, x2: px, y2: baseY, class: `gridline` }));
+        const t = svgEl(`text`, { x: px, y: baseY + 18, 'text-anchor': `middle`, class: `axis-tick` });
+        t.textContent = String(fv);
+        svg.appendChild(t);
+      }
+
+      // Rejection region F >= fCrit shaded
+      const xCrit = toX(fCrit);
+      svg.appendChild(svgEl(`rect`, {
+        x: xCrit, y: topY, width: (640 - padR) - xCrit, height: plotH,
+        class: `area-reject`
+      }));
+      svg.appendChild(svgEl(`line`, {
+        x1: xCrit, y1: topY, x2: xCrit, y2: baseY,
+        stroke: `var(--tertiary)`, 'stroke-width': `1.5`, 'stroke-dasharray': `4 3`
+      }));
+      const critLbl = svgEl(`text`, { x: xCrit + 6, y: topY + 14, class: `label-story` });
+      critLbl.textContent = `Red Bölgesi (F ≥ ${fCrit.toFixed(2)})`;
+      svg.appendChild(critLbl);
+
+      // Lambda curve
+      let d = ``;
+      const N = 140;
+      for (let i = 0; i <= N; i++) {
+        const f = (fMax * i) / N;
+        const l = Math.pow(1 + (q / df2) * f, -n / 2);
+        d += `${i === 0 ? `M` : `L`} ${toX(f).toFixed(2)} ${toY(l).toFixed(2)} `;
+      }
+      svg.appendChild(svgEl(`path`, { d: d, class: `series-story` }));
+
+      // Current point dot
+      const cx = toX(fVal);
+      const cy = toY(lambda);
+      svg.appendChild(svgEl(`line`, {
+        x1: cx, y1: cy, x2: cx, y2: baseY,
+        stroke: `var(--data-2)`, 'stroke-width': `1.5`, 'stroke-dasharray': `3 3`
+      }));
+      svg.appendChild(svgEl(`line`, {
+        x1: padL, y1: cy, x2: cx, y2: cy,
+        stroke: `var(--data-2)`, 'stroke-width': `1.5`, 'stroke-dasharray': `3 3`
+      }));
+      svg.appendChild(svgEl(`circle`, { cx: cx, cy: cy, r: 5.5, fill: `var(--data-2)`, stroke: `var(--background)`, 'stroke-width': `1.5` }));
+
+      const ptLbl = svgEl(`text`, {
+        x: cx > 480 ? cx - 10 : cx + 10,
+        y: cy < 60 ? cy + 16 : cy - 10,
+        'text-anchor': cx > 480 ? `end` : `start`,
+        class: `label-compare`
+      });
+      ptLbl.textContent = `(F=${fVal.toFixed(2)}, Λ=${lambda.toFixed(3)})`;
+      svg.appendChild(ptLbl);
+
+      const xAxisLbl = svgEl(`text`, { x: 640 - padR, y: 294, 'text-anchor': `end`, class: `label-muted` });
+      xAxisLbl.textContent = `F istatistiği`;
+      svg.appendChild(xAxisLbl);
+
+      const yAxisLbl = svgEl(`text`, { x: padL, y: 15, 'text-anchor': `start`, class: `label-muted` });
+      yAxisLbl.textContent = `Olabilirlik Oranı Λ`;
+      svg.appendChild(yAxisLbl);
+    }
+
+    /* =========================================================================
+       7. MODULE 5A: GENERAL LINEAR HYPOTHESIS H0: L*beta = l0
+       ========================================================================= */
+    let currentHypIdx = 0;
+
+    function selectHyp(idx) {
+      currentHypIdx = idx;
+      for (let i = 0; i < 3; i++) {
+        const b = document.getElementById(`btn-hyp-${i}`);
+        if (b) {
+          if (i === idx) b.classList.add(`is-active`);
+          else b.classList.remove(`is-active`);
+        }
+      }
+      updateHyp();
+    }
+
+    function updateHyp() {
+      const l0El = document.getElementById(`hyp-l0`);
+      if (!l0El) return;
+      const l0Scalar = parseFloat(l0El.value);
+      const l0Disp = document.getElementById(`hyp-l0-val`);
+      if (l0Disp) l0Disp.textContent = l0Scalar.toFixed(2);
+
+      // Reference model: n = 24, p = 3, betaHat = [4.20, 1.85, 1.10], s2 = 0.64
+      // (X^T X)^(-1) = diag(0.12, 0.08, 0.10)
+      const n = 24, p = 3, df2 = n - p;
+      const bHat = [4.20, 1.85, 1.10];
+      const s2 = 0.64;
+      const vDiag = [0.12, 0.08, 0.10];
+
+      let L = [];
+      let l0Vec = [];
+      let texStr = ``;
+      let q = 1;
+
+      if (currentHypIdx === 0) {
+        q = 1;
+        L = [[0, 1, 0]];
+        l0Vec = [l0Scalar];
+        texStr = `L = \\begin{bmatrix} 0 & 1 & 0 \\end{bmatrix}, \\quad \\ell_0 = ${l0Scalar.toFixed(2)}`;
+      } else if (currentHypIdx === 1) {
+        q = 1;
+        L = [[0, 1, -1]];
+        l0Vec = [l0Scalar];
+        texStr = `L = \\begin{bmatrix} 0 & 1 & -1 \\end{bmatrix}, \\quad \\ell_0 = ${l0Scalar.toFixed(2)}`;
+      } else {
+        q = 2;
+        L = [[0, 1, 0], [0, 0, 1]];
+        l0Vec = [l0Scalar, l0Scalar];
+        texStr = `L = \\begin{bmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{bmatrix}, \\quad \\ell_0 = \\begin{bmatrix} ${l0Scalar.toFixed(2)} \\\\ ${l0Scalar.toFixed(2)} \\end{bmatrix}`;
+      }
+
+      // Compute d = L * bHat - l0Vec
+      const d = L.map((row, i) => row[0] * bHat[0] + row[1] * bHat[1] + row[2] * bHat[2] - l0Vec[i]);
+
+      // Compute M = L * (X^T X)^(-1) * L^T  (q x q)
+      let dss = 0;
+      let bw = [...bHat];
+
+      if (q === 1) {
+        const row = L[0];
+        const m00 = row[0] * row[0] * vDiag[0] + row[1] * row[1] * vDiag[1] + row[2] * row[2] * vDiag[2];
+        dss = (d[0] * d[0]) / m00;
+        for (let j = 0; j < 3; j++) {
+          bw[j] = bHat[j] - (vDiag[j] * row[j] / m00) * d[0];
+        }
+      } else {
+        // Here L is [[0,1,0],[0,0,1]] so M is diag(vDiag[1], vDiag[2])
+        const m00 = vDiag[1];
+        const m11 = vDiag[2];
+        dss = (d[0] * d[0]) / m00 + (d[1] * d[1]) / m11;
+        bw[1] = bHat[1] - d[0];
+        bw[2] = bHat[2] - d[1];
+      }
+
+      const fVal = (dss / q) / s2;
+      const pVal = 1 - fCdf(fVal, q, df2);
+      const rejected = pVal < 0.05;
+
+      const matEl = document.getElementById(`hyp-matrix-tex`);
+      if (matEl) {
+        if (typeof katex !== `undefined`) {
+          katex.render(texStr, matEl, { displayMode: true, throwOnError: false });
+        } else {
+          matEl.textContent = texStr;
+        }
+      }
+
+      const stepDiff = document.getElementById(`hyp-step-diff`);
+      const stepBw = document.getElementById(`hyp-step-bw`);
+      const stepDss = document.getElementById(`hyp-step-dss`);
+      const stT = document.getElementById(`hyp-stat-t`);
+      const stTLbl = document.getElementById(`hyp-stat-t-label`);
+      const stF = document.getElementById(`hyp-stat-f`);
+      const stFLbl = document.getElementById(`hyp-stat-f-label`);
+      const stP = document.getElementById(`hyp-stat-p`);
+      const stDec = document.getElementById(`hyp-stat-dec`);
+
+      if (stepDiff) {
+        stepDiff.textContent = q === 1
+          ? `[${d[0].toFixed(2)}]`
+          : `[${d[0].toFixed(2)}, ${d[1].toFixed(2)}]ᵀ`;
+      }
+      if (stepBw) {
+        stepBw.textContent = `[${bw[0].toFixed(2)}, ${bw[1].toFixed(2)}, ${bw[2].toFixed(2)}]ᵀ`;
+      }
+      if (stepDss) {
+        stepDss.textContent = dss.toFixed(3);
+      }
+
+      if (q === 1) {
+        const row = L[0];
+        const m00 = row[0] * row[0] * vDiag[0] + row[1] * row[1] * vDiag[1] + row[2] * row[2] * vDiag[2];
+        const tVal = d[0] / Math.sqrt(s2 * m00);
+        if (stTLbl) stTLbl.textContent = `t₂₁ İstatistiği (q = 1)`;
+        if (stT) stT.textContent = `${tVal >= 0 ? `+` : ``}${tVal.toFixed(3)}`;
+      } else {
+        if (stTLbl) stTLbl.textContent = `t İstatistiği (q = 2 için yok)`;
+        if (stT) stT.textContent = `—`;
+      }
+
+      if (stFLbl) stFLbl.textContent = `F(${q}, 21) İstatistiği`;
+      if (stF) stF.textContent = fVal.toFixed(3);
+      if (stP) stP.textContent = pVal < 0.0001 ? `< 0.0001` : pVal.toFixed(4);
+      if (stDec) {
+        stDec.textContent = rejected ? `H₀ reddedilir (α = 0.05)` : `H₀ reddedilemez (α = 0.05)`;
+        stDec.className = `stat-delta ${rejected ? `is-reject` : `is-accept`}`;
+      }
+    }
+
+    /* =========================================================================
+       8. MODULE 5B: LIVE t <-> F TRANSFORMATION
+       ========================================================================= */
+    function updateTF() {
+      const tEl = document.getElementById(`tf-tval`);
+      const dfEl = document.getElementById(`tf-df`);
+      const alphaEl = document.getElementById(`tf-alpha`);
+      if (!tEl || !dfEl || !alphaEl) return;
+
+      const tVal = parseFloat(tEl.value);
+      const df = parseInt(dfEl.value, 10);
+      const alpha = parseFloat(alphaEl.value);
+
+      const tDisp = document.getElementById(`tf-tval-disp`);
+      const dfDisp = document.getElementById(`tf-df-disp`);
+      if (tDisp) tDisp.textContent = `${tVal >= 0 ? `+` : ``}${tVal.toFixed(2)}`;
+      if (dfDisp) dfDisp.textContent = String(df);
+
+      const fVal = tVal * tVal;
+      const tCrit = tInv(1 - alpha / 2, df);
+      const fCrit = tCrit * tCrit;
+      const pVal = 2 * (1 - tCdf(Math.abs(tVal), df));
+      const rejected = pVal < alpha;
+
+      const stT = document.getElementById(`tf-stat-t`);
+      const stTC = document.getElementById(`tf-stat-tcrit`);
+      const stF = document.getElementById(`tf-stat-f`);
+      const stFC = document.getElementById(`tf-stat-fcrit`);
+      const stP = document.getElementById(`tf-stat-p`);
+      const stD = document.getElementById(`tf-stat-dec`);
+
+      if (stT) stT.textContent = `T = ${tVal >= 0 ? `+` : ``}${tVal.toFixed(2)}`;
+      if (stTC) stTC.textContent = `Kritik: ±${tCrit.toFixed(3)}`;
+      if (stF) stF.textContent = `F = ${fVal.toFixed(2)}`;
+      if (stFC) stFC.textContent = `Kritik: ${fCrit.toFixed(3)} = (±${tCrit.toFixed(3)})²`;
+      if (stP) stP.textContent = pVal < 0.0001 ? `< 0.0001` : pVal.toFixed(4);
+      if (stD) {
+        stD.textContent = rejected ? `Karar: H₀ reddedilir (p < α)` : `Karar: H₀ reddedilemez (p ≥ α)`;
+        stD.className = `stat-delta ${rejected ? `is-reject` : `is-accept`}`;
+      }
+
+      // Draw Left SVG: t_df
+      const svgT = clearSvg(`svg-t-dist`);
+      if (svgT) {
+        const padL = 32, padR = 20, topY = 24, baseY = 218;
+        const plotW = 460 - padL - padR;
+        const plotH = baseY - topY;
+        const xMin = -4.5, xMax = 4.5;
+        const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+        const maxPdf = tPdf(0, df);
+        const toY = (y) => baseY - (y / maxPdf) * plotH * 0.9;
+
+        for (let gx = -4; gx <= 4; gx += 1) {
+          const px = toX(gx);
+          svgT.appendChild(svgEl(`line`, { x1: px, y1: topY, x2: px, y2: baseY, class: `gridline` }));
+          const t = svgEl(`text`, { x: px, y: baseY + 16, 'text-anchor': `middle`, class: `axis-tick` });
+          t.textContent = String(gx);
+          svgT.appendChild(t);
+        }
+
+        function tArea(a, b) {
+          let d = `M ${toX(a).toFixed(2)} ${baseY}`;
+          const st = 40;
+          for (let i = 0; i <= st; i++) {
+            const x = a + (b - a) * (i / st);
+            d += ` L ${toX(x).toFixed(2)} ${toY(tPdf(x, df)).toFixed(2)}`;
+          }
+          d += ` L ${toX(b).toFixed(2)} ${baseY} Z`;
+          return d;
+        }
+        const absT = Math.abs(tVal);
+        if (absT > 0.05) {
+          svgT.appendChild(svgEl(`path`, { d: tArea(xMin, -absT), class: `area-reject` }));
+          svgT.appendChild(svgEl(`path`, { d: tArea(absT, xMax), class: `area-reject` }));
+        }
+
+        let td = ``;
+        for (let i = 0; i <= 140; i++) {
+          const x = xMin + (xMax - xMin) * (i / 140);
+          td += `${i === 0 ? `M` : `L`} ${toX(x).toFixed(2)} ${toY(tPdf(x, df)).toFixed(2)} `;
+        }
+        svgT.appendChild(svgEl(`path`, { d: td, class: `series-compare` }));
+        svgT.appendChild(svgEl(`line`, { x1: padL, y1: baseY, x2: 460 - padR, y2: baseY, class: `baseline` }));
+
+        // Critical dashed lines
+        [-tCrit, tCrit].forEach((c) => {
+          const cx = toX(c);
+          svgT.appendChild(svgEl(`line`, {
+            x1: cx, y1: topY + 14, x2: cx, y2: baseY,
+            stroke: `var(--on-surface-variant)`, 'stroke-width': `1.2`, 'stroke-dasharray': `3 3`
+          }));
+        });
+
+        // Observed T marker
+        const tx = toX(tVal);
+        const ty = toY(tPdf(tVal, df));
+        svgT.appendChild(svgEl(`line`, { x1: tx, y1: topY + 10, x2: tx, y2: baseY, stroke: `var(--data-1)`, 'stroke-width': `2.5` }));
+        svgT.appendChild(svgEl(`circle`, { cx: tx, cy: ty, r: 4, fill: `var(--data-1)` }));
+
+        const lbl = svgEl(`text`, { x: padL, y: 15, class: `label-compare` });
+        lbl.textContent = `Student-t (${df} sd): İki kuyruk alanı = p`;
+        svgT.appendChild(lbl);
+      }
+
+      // Draw Right SVG: F_{1, df}
+      const svgF = clearSvg(`svg-f-dist`);
+      if (svgF) {
+        const padL = 36, padR = 20, topY = 24, baseY = 218;
+        const plotW = 460 - padL - padR;
+        const plotH = baseY - topY;
+        const xMax = Math.max(10, fVal * 1.18, fCrit * 1.4);
+        const toX = (x) => padL + (x / xMax) * plotW;
+        const refPdf = fPdf(0.25, 1, df);
+        const toY = (y) => Math.max(topY, baseY - (y / refPdf) * plotH * 0.85);
+
+        const step = xMax > 14 ? 4 : 2;
+        for (let gx = 0; gx <= xMax; gx += step) {
+          const px = toX(gx);
+          svgF.appendChild(svgEl(`line`, { x1: px, y1: topY, x2: px, y2: baseY, class: `gridline` }));
+          const t = svgEl(`text`, { x: px, y: baseY + 16, 'text-anchor': `middle`, class: `axis-tick` });
+          t.textContent = String(gx);
+          svgF.appendChild(t);
+        }
+
+        // Shaded p-value area F >= fVal
+        const fStart = Math.max(0.06, fVal);
+        if (fStart < xMax) {
+          let ad = `M ${toX(fStart).toFixed(2)} ${baseY}`;
+          const st = 70;
+          for (let i = 0; i <= st; i++) {
+            const x = fStart + (xMax - fStart) * (i / st);
+            ad += ` L ${toX(x).toFixed(2)} ${toY(fPdf(x, 1, df)).toFixed(2)}`;
+          }
+          ad += ` L ${toX(xMax).toFixed(2)} ${baseY} Z`;
+          svgF.appendChild(svgEl(`path`, { d: ad, class: `area-reject` }));
+        }
+
+        let fd = ``;
+        for (let i = 0; i <= 160; i++) {
+          const x = 0.06 + (xMax - 0.06) * (i / 160);
+          fd += `${i === 0 ? `M` : `L`} ${toX(x).toFixed(2)} ${toY(fPdf(x, 1, df)).toFixed(2)} `;
+        }
+        svgF.appendChild(svgEl(`path`, { d: fd, class: `series-story` }));
+        svgF.appendChild(svgEl(`line`, { x1: padL, y1: baseY, x2: 460 - padR, y2: baseY, class: `baseline` }));
+
+        // F critical line
+        const fcx = toX(fCrit);
+        svgF.appendChild(svgEl(`line`, {
+          x1: fcx, y1: topY + 14, x2: fcx, y2: baseY,
+          stroke: `var(--on-surface-variant)`, 'stroke-width': `1.2`, 'stroke-dasharray': `3 3`
+        }));
+
+        // Observed F marker
+        const fx = toX(fVal);
+        const fy = toY(fPdf(Math.max(0.06, fVal), 1, df));
+        svgF.appendChild(svgEl(`line`, { x1: fx, y1: topY + 10, x2: fx, y2: baseY, stroke: `var(--data-1)`, 'stroke-width': `2.5` }));
+        svgF.appendChild(svgEl(`circle`, { cx: fx, cy: fy, r: 4, fill: `var(--data-1)` }));
+
+        const lbl = svgEl(`text`, { x: padL, y: 15, class: `label-story` });
+        lbl.textContent = `F(1, ${df}): Sağ kuyruk alanı = p`;
+        svgF.appendChild(lbl);
+      }
+    }
+
+    /* =========================================================================
+       9. CONCEPTUAL QUIZ
+       ========================================================================= */
+    const QUIZ_DATA = [
+      {
+        correct: 1,
+        ok: `Doğru. V_ω ⊂ V_Ω olduğu için Y − μ̂_ω = (Y − μ̂_Ω) + (μ̂_Ω − μ̂_ω) toplamındaki iki vektör birbirine diktir ve Pisagor Teoremi SSR_ω − SSR_Ω = ||μ̂_Ω − μ̂_ω||² özdeşliğini verir.`,
+        bad: `Yanlış. Y ile V_Ω arasındaki dik uzaklığın karesi SSR_Ω değeridir; kısıt farkı ise iki izdüşüm noktası (μ̂_Ω ve μ̂_ω) arasındaki karesel mesafedir.`
+      },
+      {
+        correct: 1,
+        ok: `Doğru. Tek doğrusal kombinasyon (q = 1) için F₁,ᵥ istatistiği her zaman tᵥ istatistiğinin karesine eşittir: F = (−2.50)² = 6.25.`,
+        bad: `Yanlış. İki parametre arasında tek bir doğrusal denklem olduğu için kısıt sayısı q = 1'dir ve T² = (−2.50)² = 6.25 olarak F₁,₂₀ dağılımına dönüşür.`
+      },
+      {
+        correct: 1,
+        ok: `Doğru. Kısıt veriyi bozduğunda SSR_ω büyür, SSR_Ω / SSR_ω oranı küçülür ve (SSR_Ω / SSR_ω)^(n/2) sıfıra yaklaşır; bu da H₀ aleyhine güçlü kanıttır.`,
+        bad: `Yanlış. Λ ≤ 1 her zaman sağlanır ve Λ = 1 olması iki modelin eşit uyum verdiğini gösterir. Λ küçüldükçe (0'a yaklaştıkça) kısıtın uyumu bozduğu anlaşılır.`
+      },
+      {
+        correct: 0,
+        ok: `Doğru. Varyans yalnızca pozitif değerler alır ve artık kareler toplamının ölçeklenmiş hali (n−p)s²/σ₀², H₀ altında n−p serbestlik dereceli χ² dağılımına uyar.`,
+        bad: `Yanlış. s² kestiricisi normal doğrusal modelde β̂'dan bağımsızdır ve karesel form olduğu için simetrik t yerine sağa çarpık χ² dağılımını izler.`
+      }
+    ];
+
+    function checkQuiz(qIdx, optIdx, btnEl) {
+      const card = btnEl.closest(`.quiz-card`);
+      const fb = document.getElementById(`quiz-fb-${qIdx}`);
+      if (!card || !fb) return;
+
+      const btns = card.querySelectorAll(`.quiz-opt`);
+      btns.forEach((b) => {
+        b.classList.remove(`is-correct`, `is-wrong`);
+      });
+
+      const isRight = (optIdx === QUIZ_DATA[qIdx].correct);
+      btnEl.classList.add(isRight ? `is-correct` : `is-wrong`);
+      fb.textContent = isRight ? QUIZ_DATA[qIdx].ok : QUIZ_DATA[qIdx].bad;
+      fb.classList.add(`is-visible`);
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION
+       ========================================================================= */
+    document.addEventListener(`DOMContentLoaded`, function () {
+      updateDuality();
+      updateChi2();
+      updateGeom();
+      updateMLR();
+      updateHyp();
+      updateTF();
+
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+</body>
+</html>

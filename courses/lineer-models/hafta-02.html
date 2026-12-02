@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Doğrusal Modeller — Hafta 02: Vektör Uzayları, İzdüşüm, OLS ve BLUE</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --border-control: 1px solid var(--outline);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --error-tint: color-mix(in srgb, var(--error) 8%, var(--background));
+      --positive-tint: color-mix(in srgb, var(--data-3) 10%, var(--background));
+
+      /* Shared semantic & focus tokens */
+      --positive: #156f56;
+      --warning: #9a5b00;
+      --focus: #121212;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.35rem, 1.4rem + 3.4vw, 3.85rem);
+      --headline-size: clamp(1.65rem, 1.15rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md) 0;
+      max-width: 24ch;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md) 0;
+      max-width: 32ch;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: var(--space-lg) 0 var(--space-sm) 0;
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+    }
+
+    .prose p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .prose ul, .prose ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+    }
+
+    .prose li {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Color-keyed text highlights matching adjacent chart series */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+
+    /* Hero & Table of Contents strip */
+    .hero {
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--ink-rule-heavy);
+    }
+
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .toc-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      text-decoration: none;
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container-high);
+    }
+    .toc-num {
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    /* Section pacing */
+    .chapter {
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .chapter-head {
+      max-width: 68ch;
+    }
+
+    /* Formula display block */
+    .formula-block {
+      border-left: 2px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-md) 0;
+      background: var(--surface-container-low);
+      max-width: 65ch;
+      overflow-x: auto;
+    }
+    .formula-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    .tex-block {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      padding: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .tex {
+      font-family: var(--font-label);
+      font-size: 0.92em;
+    }
+
+    /* Interactive Figure Panel */
+    .figure-panel {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .chart-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .lab-grid-dual {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .controls-box {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      border-top: var(--ink-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    label.control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .control-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--border-control);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Preset buttons & primary actions */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-surface-variant);
+      border-color: var(--on-surface-variant);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--border-control);
+    }
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+    }
+
+    .btn-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* SVG Plot area */
+    .plot-frame {
+      background: var(--background);
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plot-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* SVG series classes per Figure style */
+    .gridline { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .baseline { stroke: var(--on-surface); stroke-width: 1; }
+    .axis-tick { font-family: var(--font-label); font-size: 11px; fill: var(--on-surface-variant); }
+    .series-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .series-compare { stroke: var(--data-2); stroke-width: var(--compare-stroke); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .series-story { stroke: var(--data-1); stroke-width: var(--story-stroke); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .series-ink { stroke: var(--on-surface); stroke-width: 2.5px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .series-ink-end { fill: var(--on-surface); }
+    .label-story { fill: var(--tertiary); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-compare { fill: var(--secondary); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+    .label-ink { fill: var(--on-surface); font-family: var(--font-label); font-size: 12px; font-weight: 500; }
+
+    /* Ink-ruled stat row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .figure-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .stat-delta.blue { color: var(--secondary); }
+    .stat-delta.good { color: var(--positive); }
+    .stat-delta.bad { color: var(--error); }
+
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-xs);
+      width: 100%;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar.blue > span { background: var(--data-2); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--ink-rule);
+      border-bottom: var(--ink-rule);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--ink-rule);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Matrix Grid Editor */
+    .matrix-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+    .matrix-readout {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Callout note */
+    .aside-note {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md);
+      max-width: 65ch;
+      font-size: 0.98rem;
+    }
+    .aside-note-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Status banner */
+    .status-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--on-surface);
+      background: var(--surface-container-low);
+    }
+    .status-line.ok {
+      border-left-color: var(--positive);
+      background: var(--positive-tint);
+      color: var(--positive);
+    }
+    .status-line.warn {
+      border-left-color: var(--error);
+      background: var(--error-tint);
+      color: var(--error);
+    }
+
+    /* Quiz section */
+    .quiz-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      max-width: 72ch;
+    }
+    .quiz-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+    }
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.08rem;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      text-align: left;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .quiz-opt.correct {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 500;
+    }
+    .quiz-opt.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+      padding-left: var(--space-sm);
+      border-left: 2px solid var(--outline-variant);
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--ink-rule-heavy);
+      padding: var(--space-lg) 0 var(--space-2xl) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Container & Mobile Responsiveness */
+    .card-wrapper { container-type: inline-size; }
+    @media (max-width: 820px) {
+      .lab-grid, .lab-grid-dual {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .matrix-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    /* Master Statistics Portal Navigation */
+    .ms-portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-portal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: #121212;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .ms-portal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f5fa8;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .ms-portal-sep {
+      color: #b0b0b0;
+      font-size: 0.85rem;
+    }
+    .ms-portal-link {
+      text-decoration: none;
+      color: #4b5563;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .ms-portal-link:hover {
+      background: #f2f2f2;
+      color: #121212;
+    }
+    .ms-portal-link.is-course {
+      color: #1f5fa8;
+      background: #eef4fc;
+    }
+    .ms-portal-weeks {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .ms-week-pill {
+      text-decoration: none;
+      font-family: var(--font-label, monospace);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #374151;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      transition: all 140ms ease;
+    }
+    .ms-week-pill:hover {
+      border-color: #121212;
+      color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-week-pill.is-active {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-week-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid #d4d4d4;
+      color: #121212;
+      background: #ffffff;
+      transition: all 140ms ease;
+    }
+    .ms-pager-btn:hover {
+      border-color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-pager-btn.is-primary {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-pager-btn.is-primary:hover {
+      background: #2b2b2b;
+    }
+    @media (max-width: 720px) {
+      .ms-portal-inner {
+        padding: 0.55rem 1rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="ms-portal-bar" aria-label="Portal ve hafta gezintisi">
+    <div class="ms-portal-inner">
+      <div class="ms-portal-left">
+        <a href="../../index.html" class="ms-portal-brand"><span class="ms-portal-badge">MS</span><span>Master Statistics</span></a>
+        <span class="ms-portal-sep">/</span>
+        <a href="index.html" class="ms-portal-link is-course">Lineer Modeller</a>
+        <a href="../istatistik-teorisi/index.html" class="ms-portal-link">İstatistik Teorisi</a>
+      </div>
+      <div class="ms-portal-weeks"><a href="hafta-01.html" class="ms-week-pill">H1</a><a href="hafta-02.html" class="ms-week-pill is-active" aria-current="page">H2</a><a href="hafta-03.html" class="ms-week-pill">H3</a><a href="hafta-04.html" class="ms-week-pill">H4</a><a href="hafta-05.html" class="ms-week-pill">H5</a><a href="hafta-06.html" class="ms-week-pill">H6</a><a href="hafta-07.html" class="ms-week-pill">H7</a><a href="hafta-08.html" class="ms-week-pill">H8</a></div>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+
+    <!-- HERO / MASTHEAD -->
+    <header class="hero">
+      <p class="kicker">Çok Değişkenli İstatistiksel Analiz &amp; Doğrusal Modeller · 2. Hafta</p>
+      <h1>Vektör Uzaylarından BLUE Teoremine Doğrusal Modeller</h1>
+      <p class="deck">
+        En Küçük Kareler tahmini yalnızca türev alıp sıfıra eşitlemekten ibaret değildir:
+        gözlem vektörünün, açıklayıcı değişkenlerin gerdiği sütun uzayına dik izdüşümüdür.
+      </p>
+      <nav class="toc-strip" aria-label="Bölüm gezintisi">
+        <a class="toc-link" href="#bolum-1"><span class="toc-num">01</span> Vektör &amp; Alt Uzaylar</a>
+        <a class="toc-link" href="#bolum-2"><span class="toc-num">02</span> Bağımsızlık, Taban, Boyut</a>
+        <a class="toc-link" href="#bolum-3"><span class="toc-num">03</span> İç Çarpım &amp; Ortogonallik</a>
+        <a class="toc-link" href="#bolum-4"><span class="toc-num">04</span> Parçalanmış Vektörler &amp; OLS</a>
+        <a class="toc-link" href="#bolum-5"><span class="toc-num">05</span> Gauss-Markov (BLUE)</a>
+        <a class="toc-link" href="#bolum-6"><span class="toc-num">06</span> Kavram Kontrolü</a>
+      </nav>
+    </header>
+
+    <!-- BÖLÜM 1: VEKTÖR UZAYLARI VE ALT UZAYLAR -->
+    <section id="bolum-1" class="chapter">
+      <div class="chapter-head">
+        <p class="kicker">01 · Vektör Uzayları ve Alt Uzaylar</p>
+        <h2>Bir regresyon modelinin üretebileceği tüm tahminler tek bir alt uzayda yaşar</h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          Doğrusal modellerde <span class="tex" data-tex="n">n</span> gözlemden oluşan yanıt vektörü
+          <span class="tex" data-tex="y \in \mathbb{R}^n">y ∈ ℝⁿ</span> uzayında bir noktadır.
+          <span class="tex" data-tex="\mathbb{R}^n">ℝⁿ</span> kümesi, vektör toplama ve skaler ile çarpma
+          işlemleri altında sekiz temel aksiyomu sağladığı için bir <strong>vektör uzayı</strong> oluşturur.
+          Bu uzay içinde kalarak yeni vektörler üretmenin yolu <em>doğrusal kombinasyondan</em> geçer:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="\hat{y} = X\beta = \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p">ŷ = Xβ = β₁x₁ + β₂x₂ + … + βₚxₚ</div>
+          <div class="formula-caption">Tasarım matrisi X'in sütunlarının doğrusal kombinasyonu: tüm olası model tahminleri.</div>
+        </div>
+
+        <p>
+          Boş olmayan bir <span class="tex" data-tex="S \subseteq \mathbb{R}^n">S ⊆ ℝⁿ</span> alt kümesinin
+          bir <strong>alt uzay (subspace)</strong> sayılabilmesi için iki kapalılık koşulunu sağlaması gerekir:
+          her <span class="tex" data-tex="u, v \in S">u, v ∈ S</span> ve her skaler
+          <span class="tex" data-tex="\alpha, \beta \in \mathbb{R}">α, β ∈ ℝ</span> için
+          <span class="tex" data-tex="\alpha u + \beta v \in S">αu + βv ∈ S</span> olmalıdır (bu aynı zamanda
+          <span class="tex" data-tex="0 \in S">0 ∈ S</span> olmasını zorunlu kılar).
+        </p>
+
+        <p>
+          İstatistikteki en kritik alt uzay, <span class="tex" data-tex="X">X</span> tasarım matrisinin sütunlarının
+          gerdiği <span class="hl-1">Sütun Uzayı (Column Space)</span>
+          <span class="tex" data-tex="\mathcal{C}(X) = \{ X\beta : \beta \in \mathbb{R}^p \}">C(X) = {Xβ : β ∈ ℝᵖ}</span> kümesidir.
+          Parametre vektörü <span class="tex" data-tex="\beta">β</span> ne seçilirse seçilsin, modelin öngörüsü
+          asla <span class="tex" data-tex="\mathcal{C}(X)">C(X)</span> dışına çıkamaz. Buna karşılık
+          <span class="hl-2">Sıfır Uzayı (Null Space)</span>
+          <span class="tex" data-tex="\mathcal{N}(X) = \{ \beta \in \mathbb{R}^p : X\beta = 0 \}">N(X) = {β ∈ ℝᵖ : Xβ = 0}</span> ise
+          sıfır çıktısı üreten katsayı kombinasyonlarını toplar.
+        </p>
+      </div>
+
+      <!-- ETKİLEŞİMLİ BİLEŞEN 1 -->
+      <div class="figure-panel card-wrapper">
+        <div class="chart-header">
+          <h3 class="chart-title">Etkileşimli Laboratuvar 1: Sütun Vektörlerinin Gerdiği Alt Uzay</h3>
+          <p class="chart-sub">Katsayıları (β₁, β₂) sürükleyerek β₁x₁ + β₂x₂ bileşkesinin uzayı nasıl taradığını inceleyin.</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="controls-box">
+            <div class="control-group">
+              <label class="control-label" for="span-preset-select">Tasarım Matrisi Senaryosu</label>
+              <select id="span-preset-select" onchange="setSpanPreset(this.value)">
+                <option value="indep">Bağımsız Sütunlar: x₁=(2, 0.5), x₂=(0.5, 1.8)</option>
+                <option value="dep">Doğrusal Bağımlı: x₁=(2, 1), x₂=(-1, -0.5)</option>
+                <option value="ortho">Ortogonal Tasarım: x₁=(2, 0), x₂=(0, 2)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-row-header">
+                <label class="control-label" for="slider-b1">Katsayı β₁ (x₁ çarpanı)</label>
+                <span class="control-val" id="val-b1">1.0</span>
+              </div>
+              <input type="range" id="slider-b1" min="-2.0" max="2.0" step="0.1" value="1.0" oninput="updateSpanLab()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-row-header">
+                <label class="control-label" for="slider-b2">Katsayı β₂ (x₂ çarpanı)</label>
+                <span class="control-val" id="val-b2">1.0</span>
+              </div>
+              <input type="range" id="slider-b2" min="-2.0" max="2.0" step="0.1" value="1.0" oninput="updateSpanLab()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" onclick="resetSpanBetas()">Katsayıları Sıfırla (1, 1)</button>
+            </div>
+
+            <div id="span-status" class="status-line ok">
+              x₁ ve x₂ doğrusal bağımsız; gerilen alt uzay tüm ℝ² düzlemidir.
+            </div>
+          </div>
+
+          <div class="plot-frame">
+            <svg id="svg-span" class="plot-svg" viewBox="0 0 600 380" role="img" aria-label="İki boyutlu vektör germe ve alt uzay diyagramı"></svg>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Bileşke Vektör ŷ = β₁x₁ + β₂x₂</span>
+            <span class="figure-value" id="stat-span-y">(2.50, 2.30)ᵀ</span>
+            <span class="stat-delta" id="stat-span-norm">Norm ‖ŷ‖ = 3.40</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Gerilen Boyut dim(C(X))</span>
+            <span class="figure-value" id="stat-span-dim">2</span>
+            <span class="stat-delta blue" id="stat-span-shape">Tam Düzlem (ℝ²)</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Determinant det(X)</span>
+            <span class="figure-value" id="stat-span-det">3.35</span>
+            <span class="stat-delta" id="stat-span-invert">X tersinir</span>
+          </div>
+        </div>
+        <p class="source">Görsel kodlama: Turuncu = β₁x₁ bileşeni, Mavi = β₂x₂ bileşeni, Siyah = toplam tahmin vektörü ŷ.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 2: DOĞRUSAL BAĞIMSIZLIK, TABAN VE BOYUT -->
+    <section id="bolum-2" class="chapter">
+      <div class="chapter-head">
+        <p class="kicker">02 · Doğrusal Bağımsızlık, Taban ve Boyut</p>
+        <h2>Bir değişken diğerlerinin doğrusal kopyasıysa, XᵀX matrisi tersinirliğini kaybeder</h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          <span class="tex" data-tex="\{x_1, \dots, x_p\}">{x₁, …, xₚ}</span> sütun vektörleri kümesinin
+          <strong>doğrusal bağımsız</strong> olması, sıfır vektörünü üretmenin tek yolunun tüm katsayıları
+          sıfır seçmek olması anlamına gelir:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="c_1 x_1 + c_2 x_2 + \dots + c_p x_p = 0 \implies c_1 = c_2 = \dots = c_p = 0">c₁x₁ + c₂x₂ + … + cₚxₚ = 0 ⇒ c₁ = c₂ = … = cₚ = 0</div>
+          <div class="formula-caption">Eğer sıfırdan farklı bir c vektörü bu eşitliği sağlıyorsa, c ∈ N(X) demektir ve sütunlar bağımlıdır.</div>
+        </div>
+
+        <p>
+          Bir <span class="tex" data-tex="S">S</span> alt uzayını hem <em>geren</em> hem de <em>doğrusal bağımsız</em> olan
+          vektör kümesine o uzayın <strong>tabanı (basis)</strong> denir. Aynı uzayın tüm tabanları her zaman aynı
+          sayıda vektör içerir; bu değişmez sayıya alt uzayın <strong>boyutu</strong>
+          (<span class="tex" data-tex="\dim(S)">dim(S)</span>) denir. Doğrusal modellerde bu kavramların doğrudan
+          istatistiksel karşılıkları vardır:
+        </p>
+
+        <ul>
+          <li><strong>Tam Sütun Mertebesi (Full Column Rank):</strong> <span class="tex" data-tex="\text{rank}(X) = \dim(\mathcal{C}(X)) = p">rank(X) = dim(C(X)) = p</span> ise
+            <span class="tex" data-tex="\mathcal{N}(X) = \{0\}">N(X) = {0}</span> olur ve <span class="tex" data-tex="X^\top X">XᵀX</span> matrisi kesin pozitif tanımlı (tersinir) olur.</li>
+          <li><strong>Tam Çoklu Doğrusal Bağlantı (Exact Multicollinearity):</strong> <span class="tex" data-tex="\text{rank}(X) < p">rank(X) &lt; p</span> olduğunda
+            <span class="tex" data-tex="\hat{\beta}">β̂</span> için tek bir çözüm yoktur; aynı <span class="tex" data-tex="\hat{y}">ŷ</span> noktasını üreten sonsuz sayıda katsayı vardır.</li>
+          <li><strong>Mertebe-Sıfırlık Teoremi (Rank-Nullity):</strong> <span class="tex" data-tex="\dim(\mathcal{C}(X)) + \dim(\mathcal{N}(X)) = p">dim(C(X)) + dim(N(X)) = p</span>.</li>
+        </ul>
+      </div>
+
+      <!-- ETKİLEŞİMLİ BİLEŞEN 2 -->
+      <div class="figure-panel card-wrapper">
+        <div class="chart-header">
+          <h3 class="chart-title">Etkileşimli Laboratuvar 2: 3×2 Tasarım Matrisinde Mertebe ve (XᵀX)⁻¹ Denetleyicisi</h3>
+          <p class="chart-sub">n = 3 gözlem, p = 2 değişken için sütun elemanlarını değiştirerek Gram matrisinin (XᵀX) tersinirliğini sınayın.</p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Hazır matris örnekleri">
+          <button type="button" class="btn-chip active" id="rank-btn-full" onclick="setRankPreset('full')">Tam Mertebe (Ortogonal)</button>
+          <button type="button" class="btn-chip" id="rank-btn-near" onclick="setRankPreset('near')">Yüksek Çoklu Bağlantı</button>
+          <button type="button" class="btn-chip" id="rank-btn-dep" onclick="setRankPreset('dep')">Tam Bağımlılık (x₂ = 2x₁)</button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="controls-box">
+            <div class="matrix-inputs">
+              <div class="control-group">
+                <label class="control-label" for="m-x11">x₁₁ (1. gözlem)</label>
+                <input type="number" id="m-x11" value="1" step="0.5" oninput="updateRankLab()">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="m-x12">x₁₂ (1. gözlem)</label>
+                <input type="number" id="m-x12" value="1" step="0.5" oninput="updateRankLab()">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="m-x21">x₂₁ (2. gözlem)</label>
+                <input type="number" id="m-x21" value="1" step="0.5" oninput="updateRankLab()">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="m-x22">x₂₂ (2. gözlem)</label>
+                <input type="number" id="m-x22" value="0" step="0.5" oninput="updateRankLab()">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="m-x31">x₃₁ (3. gözlem)</label>
+                <input type="number" id="m-x31" value="1" step="0.5" oninput="updateRankLab()">
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="m-x32">x₃₂ (3. gözlem)</label>
+                <input type="number" id="m-x32" value="-1" step="0.5" oninput="updateRankLab()">
+              </div>
+            </div>
+
+            <div id="rank-status" class="status-line ok">
+              Tam sütun mertebesi (rank = 2): (XᵀX)⁻¹ mevcut ve benzersiz OLS tahmini mümkün.
+            </div>
+          </div>
+
+          <div class="matrix-readout">
+            <div class="stat">
+              <span class="stat-label">Gram Matrisi XᵀX</span>
+              <span class="figure-value" id="readout-xtx">[3.00, 0.00 ; 0.00, 2.00]</span>
+              <span class="stat-delta blue" id="readout-det">det(XᵀX) = 6.000</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Ters Matris (XᵀX)⁻¹</span>
+              <span class="figure-value" id="readout-inv">[0.333, 0.000 ; 0.000, 0.500]</span>
+              <span class="stat-delta" id="readout-cond">Koşul sayısı κ = 1.50</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Sütunlar Arası Açı θ</span>
+              <span class="figure-value" id="readout-angle">90.0°</span>
+              <span class="stat-delta" id="readout-cos">cos(θ) = 0.000</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Alt Uzay Boyutları (n=3, p=2)</span>
+              <span class="figure-value" id="readout-dims">dim C(X)=2 · dim N(X)=0</span>
+              <span class="stat-delta blue" id="readout-perp">dim C(X)⊥ = n - r = 1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 3: İÇ ÇARPIM VE ORTOGONAL ALT UZAYLAR -->
+    <section id="bolum-3" class="chapter">
+      <div class="chapter-head">
+        <p class="kicker">03 · İç Çarpım, Norm ve Ortogonal Alt Uzaylar</p>
+        <h2>Öklid iç çarpımı, istatistikteki kareler toplamı ve korelasyon kavramlarının doğrudan kaynağıdır</h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          <span class="tex" data-tex="\mathbb{R}^n">ℝⁿ</span> uzayına uzunluk ve açı ölçümü ekleyen yapı
+          <strong>standart Öklid iç çarpımıdır</strong>. İki vektörün iç çarpımı, normu ve aralarındaki açı şu üçlü
+          özdeşlikle tanımlanır:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="\langle u, v \rangle = u^\top v = \sum_{i=1}^n u_i v_i, \qquad \|u\| = \sqrt{u^\top u}, \qquad \cos\theta = \frac{u^\top v}{\|u\|\,\|v\|}">⟨u, v⟩ = uᵀv = ∑uᵢvᵢ,  ‖u‖ = √(uᵀu),  cos θ = (uᵀv)/(‖u‖‖v‖)</div>
+          <div class="formula-caption">Cauchy-Schwarz eşitsizliği |uᵀv| ≤ ‖u‖‖v‖ sayesinde |cos θ| ≤ 1 her zaman sağlanır.</div>
+        </div>
+
+        <p>
+          Bu geometri doğrudan örneklem istatistiklerine tercüme edilir: eğer <span class="tex" data-tex="u">u</span> ve
+          <span class="tex" data-tex="v">v</span> vektörleri ortalamalarından arındırılmışsa
+          (<span class="tex" data-tex="\mathbf{1}^\top u = \mathbf{1}^\top v = 0">1ᵀu = 1ᵀv = 0</span>), aralarındaki
+          açının kosinüsü tam olarak <strong>Pearson korelasyon katsayısına</strong>
+          (<span class="tex" data-tex="r_{uv} = \cos\theta">rᵤᵥ = cos θ</span>) eşittir. İki vektörün dik olması
+          (<span class="tex" data-tex="u^\top v = 0 \iff u \perp v">uᵀv = 0 ⇔ u ⊥ v</span>), ortalanmış değişkenlerin
+          örneklem korelasyonunun sıfır olması demektir.
+        </p>
+
+        <h3>Ortogonal Tümleyen ve Temel Diklik Teoremi</h3>
+        <p>
+          Bir <span class="tex" data-tex="S \subseteq \mathbb{R}^n">S ⊆ ℝⁿ</span> alt uzayındaki her vektöre dik olan tüm
+          vektörlerin kümesine <span class="tex" data-tex="S">S</span>'nin <strong>ortogonal tümleyeni (orthogonal complement)</strong>
+          denir: <span class="tex" data-tex="S^\perp = \{ w \in \mathbb{R}^n : w^\top v = 0,\; \forall v \in S \}">S⊥ = {w ∈ ℝⁿ : wᵀv = 0, ∀v ∈ S}</span>.
+          Lineer cebirin temel teoremi şu hayati bağıntıyı kurar:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="\mathcal{C}(X)^\perp = \mathcal{N}(X^\top) \quad \text{ve} \quad \dim(\mathcal{C}(X)) + \dim(\mathcal{C}(X)^\perp) = n">C(X)⊥ = N(Xᵀ)  ve  dim(C(X)) + dim(C(X)⊥) = n</div>
+          <div class="formula-caption">Artık vektörü e'nin sütun uzayına dik olması, Xᵀe = 0 (normal denklemler) ile birebir özdeştir.</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lineer Cebir Kavramı</th>
+              <th>Geometrik Anlamı (ℝⁿ)</th>
+              <th>İstatistik / Doğrusal Model Karşılığı</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tex" data-tex="\|y - \bar{y}\mathbf{1}\|^2">‖y - ȳ1‖²</span></td>
+              <td>Ortalanmış gözlem vektörünün uzunluk karesi</td>
+              <td>Toplam Kareler Toplamı (TSS)</td>
+            </tr>
+            <tr>
+              <td><span class="tex" data-tex="u^\top v = 0">uᵀv = 0</span></td>
+              <td>İki vektör birbirine 90° dik (<span class="tex" data-tex="u \perp v">u ⊥ v</span>)</td>
+              <td>Ortalanmış değişkenler arasında sıfır korelasyon</td>
+            </tr>
+            <tr>
+              <td><span class="tex" data-tex="\cos^2\theta">cos² θ</span> (<span class="tex" data-tex="y_c">y_c</span> ile <span class="tex" data-tex="\hat{y}_c">ŷ_c</span> arası)</td>
+              <td>İzdüşüm uzunluk oranının karesi</td>
+              <td>Belirlilik Katsayısı <span class="tex" data-tex="R^2 = \text{SSR}/\text{TSS}">R² = SSR / TSS</span></td>
+            </tr>
+            <tr>
+              <td><span class="tex" data-tex="\dim(\mathcal{C}(X)^\perp) = n - p">dim(C(X)⊥) = n − p</span></td>
+              <td>Sütun uzayına dik tümleyenin boyutu</td>
+              <td>Hata Serbestlik Derecesi (<span class="tex" data-tex="df_E = n - p">df_E = n − p</span>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 4: PARÇALANMIŞ VEKTÖRLER VE EN KÜÇÜK KARELER (OLS) -->
+    <section id="bolum-4" class="chapter">
+      <div class="chapter-head">
+        <p class="kicker">04 · Parçalanmış Vektörler, Ortogonal İzdüşüm ve OLS</p>
+        <h2>Parçalanmış vektörler değişken bloklarını ayırır; OLS ise hatayı sütun uzayına dik kılar</h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          Çok değişkenli istatistiksel analizde hem gözlem vektörleri hem de tasarım matrisleri genellikle anlamlı
+          alt bloklara bölünür. Bu yapıya <strong>parçalanmış vektörler ve matrisler (partitioned vectors &amp; matrices)</strong>
+          denir:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="y = \begin{bmatrix} y_{(1)} \\ y_{(2)} \end{bmatrix}, \qquad X = \begin{bmatrix} X_1 & X_2 \end{bmatrix}, \qquad X\beta = X_1\beta_1 + X_2\beta_2">y = [y₁; y₂],   X = [X₁  X₂],   Xβ = X₁β₁ + X₂β₂</div>
+          <div class="formula-caption">Satır bazlı parçalanma gözlem gruplarını, sütun bazlı parçalanma açıklayıcı değişken bloklarını ayırır.</div>
+        </div>
+
+        <p>
+          Parçalanmış yapı sayesinde sütun uzayı <span class="tex" data-tex="\mathcal{C}(X) = \mathcal{C}(X_1) + \mathcal{C}(X_2)">C(X) = C(X₁) + C(X₂)</span>
+          biçiminde düşünülür. Eğer bloklar birbirine dikse (<span class="tex" data-tex="X_1^\top X_2 = 0">X₁ᵀX₂ = 0</span>),
+          <span class="tex" data-tex="X^\top X">XᵀX</span> blok-köşegen olur ve <span class="tex" data-tex="\hat{\beta}_1">β̂₁</span> ile
+          <span class="tex" data-tex="\hat{\beta}_2">β̂₂</span> tamamen bağımsız hesaplanır. Dik değilse,
+          <strong>Frisch–Waugh–Lovell teoremi</strong> uyarınca <span class="tex" data-tex="X_2">X₂</span>'nin
+          katsayısı <span class="tex" data-tex="\hat{\beta}_2">β̂₂</span>, <span class="tex" data-tex="X_1">X₁</span>'in
+          etkisi ortogonal tümleyene yansıtılarak (<span class="tex" data-tex="M_1 = I - H_1">M₁ = I − H₁</span> ile) arındırıldıktan
+          sonra bulunur: <span class="tex" data-tex="\hat{\beta}_2 = (X_2^\top M_1 X_2)^{-1} X_2^\top M_1 y">β̂₂ = (X₂ᵀM₁X₂)⁻¹X₂ᵀM₁y</span>.
+        </p>
+
+        <h3>Ortogonal İzdüşüm ve En Küçük Kareler (OLS) Çözümü</h3>
+        <p>
+          <span class="tex" data-tex="y">y</span> gözlem vektörünün <span class="tex" data-tex="\mathcal{C}(X)">C(X)</span>
+          alt uzayına olan uzaklığını (<span class="tex" data-tex="\|y - X\beta\|^2">‖y − Xβ‖²</span>) minimize eden
+          nokta, <span class="tex" data-tex="y">y</span>'nin <span class="tex" data-tex="\mathcal{C}(X)">C(X)</span>
+          üzerindeki <span class="hl-1">ortogonal izdüşümü ŷ</span> vektörüdür. Bu durumda <span class="hl-2">artık vektörü e = y − ŷ</span>
+          tüm <span class="tex" data-tex="X">X</span> sütunlarına dik olmalıdır:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="X^\top(y - X\hat{\beta}) = 0 \implies (X^\top X)\hat{\beta} = X^\top y \implies \hat{\beta}_{\text{OLS}} = (X^\top X)^{-1}X^\top y">Xᵀ(y − Xβ̂) = 0 ⇒ (XᵀX)β̂ = Xᵀy ⇒ β̂ = (XᵀX)⁻¹Xᵀy</div>
+          <div class="formula-caption">Normal Denklemler ve tam sütun mertebesi altında benzersiz OLS çözümü.</div>
+        </div>
+
+        <p>
+          Tahmin vektörünü doğrudan <span class="tex" data-tex="y">y</span> cinsinden yazarsak
+          <span class="tex" data-tex="\hat{y} = H y">ŷ = Hy</span> ve <span class="tex" data-tex="e = (I - H)y">e = (I − H)y</span>
+          elde edilir. Buradaki <strong>İzdüşüm (Şapka / Hat) Matrisi</strong>
+          <span class="tex" data-tex="H = X(X^\top X)^{-1}X^\top">H = X(XᵀX)⁻¹Xᵀ</span> iki temel cebirsel özelliğe sahiptir:
+          simetriktir (<span class="tex" data-tex="H^\top = H">Hᵀ = H</span>) ve idempotenttir (<span class="tex" data-tex="H^2 = H">H² = H</span>;
+          bir alt uzaya iki kez izdüşüm almak noktayı değiştirmez). Ayrıca izi (trace) doğrudan model serbestlik derecesini
+          verir: <span class="tex" data-tex="\text{tr}(H) = \text{tr}(X^\top X (X^\top X)^{-1}) = \text{tr}(I_p) = p">tr(H) = p</span>.
+          Dikliği sayesinde Pisagor teoremi geçerlidir:
+          <span class="tex" data-tex="\|y\|^2 = \|\hat{y}\|^2 + \|e\|^2">‖y‖² = ‖ŷ‖² + ‖e‖²</span>
+          (ve sabit terimli modelde <span class="tex" data-tex="\text{TSS} = \text{SSR} + \text{SSE}">TSS = SSR + SSE</span>).
+        </p>
+      </div>
+
+      <!-- ETKİLEŞİMLİ BİLEŞEN 3: ÇİFT GÖRÜNÜMLÜ OLS İZDÜŞÜM SİMÜLATÖRÜ -->
+      <div class="figure-panel card-wrapper">
+        <div class="chart-header">
+          <h3 class="chart-title">Etkileşimli Laboratuvar 3: Gözlem Düzlemi ile Vektör Uzayı İzdüşümünün Bağlantısı</h3>
+          <p class="chart-sub">Eğim katsayısı β₁'i değiştirerek artık vektörü e'nin neden yalnızca OLS noktasında 90° dik ve minimum uzunlukta olduğunu gözlemleyin.</p>
+        </div>
+
+        <div class="controls-box">
+          <div class="btn-row" role="group" aria-label="Veri seti seçimi">
+            <button type="button" class="btn-chip active" id="ols-ds-clean" onclick="setOlsDataset('clean')">Güçlü Doğrusal İlişki</button>
+            <button type="button" class="btn-chip" id="ols-ds-noisy" onclick="setOlsDataset('noisy')">Yüksek Gürültülü Veri</button>
+            <button type="button" class="btn-chip" id="ols-ds-flat" onclick="setOlsDataset('flat')">Zayıf Eğim Senaryosu</button>
+          </div>
+
+          <div class="lab-grid-dual">
+            <div class="control-group">
+              <div class="control-row-header">
+                <label class="control-label" for="slider-ols-b1">Test Edilen Eğim β₁ (Sütun Uzayı Konumu)</label>
+                <span class="control-val" id="val-ols-b1">1.50</span>
+              </div>
+              <input type="range" id="slider-ols-b1" min="-1.0" max="3.0" step="0.02" value="1.50" oninput="updateOlsLab()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="lockOlsProjection()">Dik İzdüşüme (OLS) Kilitle</button>
+              <button type="button" class="btn btn-secondary" onclick="nudgeOlsOff()">Eğimi +0.60 Kaydır</button>
+            </div>
+          </div>
+
+          <div id="ols-status" class="status-line ok">
+            Dik izdüşüm yakalandı: ŷ_c ile e arasındaki açı 90.0° ve SSE minimum değerinde.
+          </div>
+        </div>
+
+        <div class="lab-grid-dual">
+          <div class="plot-frame">
+            <p class="chart-sub">1. Gözlem Uzayı (n = 5 nokta ve test doğrusu)</p>
+            <svg id="svg-ols-scatter" class="plot-svg" viewBox="0 0 460 320" role="img" aria-label="Gözlem noktaları ve regresyon doğrusu grafiği"></svg>
+          </div>
+
+          <div class="plot-frame">
+            <p class="chart-sub">2. Vektör Uzayı Geometrisi (ortalanmış y_c, ŷ_c ∈ C(X) ve e)</p>
+            <svg id="svg-ols-vector" class="plot-svg" viewBox="0 0 460 320" role="img" aria-label="Ortogonal izdüşüm vektör geometrisi diyagramı"></svg>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Test Edilen SSE = ‖e‖²</span>
+            <span class="figure-value" id="stat-ols-sse">0.00</span>
+            <span class="stat-delta blue" id="stat-ols-min-sse">Minimum OLS SSE = 0.00</span>
+            <div class="stat-bar blue"><span id="bar-ols-sse" style="width: 20%;"></span></div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Açı ∠(ŷ_c, e)</span>
+            <span class="figure-value" id="stat-ols-angle">90.0°</span>
+            <span class="stat-delta" id="stat-ols-dot">İç çarpım ŷ_cᵀe = 0.000</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Pisagor Çapraz Terimi (2ŷ_cᵀe)</span>
+            <span class="figure-value" id="stat-ols-cross">0.000</span>
+            <span class="stat-delta" id="stat-ols-r2">Model R² = 0.000</span>
+            <div class="stat-bar"><span id="bar-ols-r2" style="width: 80%;"></span></div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Hat Matrisi İzi tr(H)</span>
+            <span class="figure-value" id="stat-ols-tr">2.00 (p = 2)</span>
+            <span class="stat-delta" id="stat-ols-df">Artık derecesi tr(I−H) = 3</span>
+          </div>
+        </div>
+        <p class="source">Görsel kodlama: Siyah = ortalanmış veri vektörü y_c, Turuncu = alt uzay tahmini ŷ_c, Mavi = artık vektörü e = y_c − ŷ_c.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 5: GAUSS-MARKOV TEOREMİ VE BLUE -->
+    <section id="bolum-5" class="chapter">
+      <div class="chapter-head">
+        <p class="kicker">05 · Gauss–Markov Teoremi ve BLUE Özelliği</p>
+        <h2>Yansız ve doğrusal olan tüm rakipler arasında en küçük varyansa sahip tahmin edici OLS'dir</h2>
+      </div>
+
+      <div class="prose">
+        <p>
+          Klasik doğrusal regresyon modeli <span class="tex" data-tex="y = X\beta + \varepsilon">y = Xβ + ε</span>
+          altında şu üç temel varsayım sağlanıyorsa: (1) <span class="tex" data-tex="\text{rank}(X) = p">rank(X) = p</span>,
+          (2) <span class="tex" data-tex="\mathbb{E}[\varepsilon] = 0">E[ε] = 0</span> ve
+          (3) <span class="tex" data-tex="\text{Cov}(\varepsilon) = \sigma^2 I_n">Cov(ε) = σ²Iₙ</span>
+          (eşit varyanslılık / homoscedasticity ve ilişkisiz hatalar), <strong>Gauss–Markov Teoremi</strong>
+          <span class="tex" data-tex="\hat{\beta}_{\text{OLS}}">β̂_OLS</span> tahmin edicisinin
+          <strong>BLUE (Best Linear Unbiased Estimator — En İyi Doğrusal Yansız Tahmin Edici)</strong> olduğunu kanıtlar.
+          Normallik varsayımı gerekmez!
+        </p>
+
+        <ul>
+          <li><strong>Linear (Doğrusal):</strong> Tahmin edici <span class="tex" data-tex="\tilde{\beta} = C y">β̃ = Cy</span>
+            biçiminde gözlem vektörü <span class="tex" data-tex="y">y</span>'nin doğrusal bir dönüşümüdür. OLS için
+            <span class="tex" data-tex="C_{\text{OLS}} = (X^\top X)^{-1}X^\top">C_OLS = (XᵀX)⁻¹Xᵀ</span>.</li>
+          <li><strong>Unbiased (Yansız):</strong> Her <span class="tex" data-tex="\beta">β</span> için
+            <span class="tex" data-tex="\mathbb{E}[\tilde{\beta}] = C X \beta = \beta \iff C X = I_p">E[β̃] = CXβ = β ⇔ CX = Iₚ</span>
+            koşulu sağlanır.</li>
+          <li><strong>Best (En İyi / Minimum Varyans):</strong> Diğer herhangi bir doğrusal yansız
+            <span class="tex" data-tex="\tilde{\beta}">β̃</span> tahmin edicisi için
+            <span class="tex" data-tex="\text{Cov}(\tilde{\beta}) - \text{Cov}(\hat{\beta}_{\text{OLS}})">Cov(β̃) − Cov(β̂_OLS)</span>
+            matrisi <em>pozitif yarı tanımlıdır</em> (yani her doğrusal kombinasyon <span class="tex" data-tex="a^\top \hat{\beta}">aᵀβ̂</span>
+            en küçük varyansa sahiptir).</li>
+        </ul>
+
+        <h3>İspatın Anahtarı: D Matrisi ve Varyans Ayrışımı</h3>
+        <p>
+          Herhangi bir başka doğrusal yansız tahmin ediciyi
+          <span class="tex" data-tex="\tilde{\beta} = (C_{\text{OLS}} + D)y">β̃ = (C_OLS + D)y</span> olarak yazalım.
+          Yansızlık koşulu <span class="tex" data-tex="(C_{\text{OLS}} + D)X = I_p \implies I_p + D X = I_p \implies D X = 0">CX = Iₚ ⇒ DX = 0</span>
+          olmasını zorunlu kılar. Şimdi kovaryans matrisini hesaplarsak çapraz terim
+          <span class="tex" data-tex="C_{\text{OLS}} D^\top = (X^\top X)^{-1}(DX)^\top = 0">C_OLS Dᵀ = 0</span> sıfırlanır:
+        </p>
+
+        <div class="formula-block">
+          <div class="tex-block" data-tex="\text{Cov}(\tilde{\beta}) = \sigma^2 (C_{\text{OLS}} + D)(C_{\text{OLS}} + D)^\top = \sigma^2 (X^\top X)^{-1} + \sigma^2 D D^\top">Cov(β̃) = σ²(XᵀX)⁻¹ + σ²DDᵀ = Cov(β̂_OLS) + σ²DDᵀ</div>
+          <div class="formula-caption">DDᵀ her zaman pozitif yarı tanımlı olduğundan, D ≠ 0 olduğu her durumda varyans kesinlikle artar.</div>
+        </div>
+      </div>
+
+      <!-- ETKİLEŞİMLİ BİLEŞEN 4: BLUE VARYANS YARIŞMASI -->
+      <div class="figure-panel card-wrapper">
+        <div class="chart-header">
+          <h3 class="chart-title">Etkileşimli Laboratuvar 4: BLUE Varyans Yarışması ve Monte Carlo Deneyi</h3>
+          <p class="chart-sub">Gerçek eğim β₁ = 2.00, n = 6 ve σ = 1.00 altında β̂₁ (OLS) ile yansız alternatif β̃₁ = (c_OLS + λd₀)ᵀy tahmin edicisini kıyaslayın.</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="controls-box">
+            <div class="control-group">
+              <div class="control-row-header">
+                <label class="control-label" for="slider-blue-lambda">D Pertürbasyon Şiddeti λ (DX = 0 korunur)</label>
+                <span class="control-val" id="val-blue-lambda">0.60</span>
+              </div>
+              <input type="range" id="slider-blue-lambda" min="-1.50" max="1.50" step="0.05" value="0.60" oninput="updateBlueLab()">
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="blue-mode-select">Rakip Tahmin Edici Rejimi</label>
+              <select id="blue-mode-select" onchange="updateBlueLab()">
+                <option value="unbiased">Doğrusal &amp; Yansız Rakip: DX = 0 (λd₀ eklendi)</option>
+                <option value="biased">Yanlı Küçültme Rakibi: β̃₁ = 0.85 β̂₁ (DX ≠ 0)</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="runBlueMonteCarlo()">100 Örneklem Çek (Simüle Et)</button>
+              <button type="button" class="btn btn-secondary" onclick="setBlueZero()">λ = 0 (BLUE'ya Eşitle)</button>
+            </div>
+
+            <div class="aside-note">
+              <p class="aside-note-title">Neden Yalnızca "Yansız" Rakipler?</p>
+              <span>Küçültülmüş (yanlı) bir tahmin edici daha düşük varyansa sahip olabilir, ancak beklenen değeri β₁ = 2.00 merkezinden sapar ve yüksek sapma (Bias²) üretebilir.</span>
+            </div>
+          </div>
+
+          <div class="plot-frame">
+            <svg id="svg-blue" class="plot-svg" viewBox="0 0 600 340" role="img" aria-label="OLS ve alternatif tahmin edici yoğunluk eğrileri karşılaştırması"></svg>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Teorik Var(β̂₁) — OLS</span>
+            <span class="figure-value" id="stat-blue-var-ols">0.0571</span>
+            <span class="stat-delta" id="stat-blue-bias-ols">Sapma (Bias) = 0.000</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Teorik Var(β̃₁) — Rakip</span>
+            <span class="figure-value" id="stat-blue-var-alt">0.1003</span>
+            <span class="stat-delta blue" id="stat-blue-ratio">Varyans Oranı = 1.76×</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">100 Örneklem Deneysel MSE</span>
+            <span class="figure-value" id="stat-blue-mc-ols">OLS: —</span>
+            <span class="stat-delta blue" id="stat-blue-mc-alt">Rakip: —</span>
+          </div>
+        </div>
+        <p class="source">Görsel kodlama: Turuncu eğri = OLS tahmin edicisi β̂₁ (en dar çan), Mavi eğri = alternatif tahmin edici β̃₁. Noktalar 100 Monte Carlo gerçekleşimini gösterir.</p>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 6: KAVRAM KONTROLÜ VE ÖZET -->
+    <section id="bolum-6" class="chapter">
+      <div class="chapter-head">
+        <p class="kicker">06 · Kendini Sına &amp; Hafta 2 Başvuru Özeti</p>
+        <h2>Geometri ile cebir arasındaki beş kritik köprü sorusu</h2>
+      </div>
+
+      <div class="quiz-list" id="quiz-container">
+        <article class="quiz-item" data-answer="1">
+          <p class="quiz-q">1. Bir doğrusal modelde n = 25 gözlem ve p = 4 bağımsız açıklayıcı değişken varsa, artık vektörünün (e) yaşadığı C(X)⊥ alt uzayının boyutu kaçtır?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(0, 0, this)">A) 4</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(0, 1, this)">B) 21</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(0, 2, this)">C) 25</button>
+          </div>
+          <div class="quiz-feedback" id="q-fb-0" hidden></div>
+        </article>
+
+        <article class="quiz-item" data-answer="2">
+          <p class="quiz-q">2. İzdüşüm (Hat) matrisi H = X(XᵀX)⁻¹Xᵀ için aşağıdaki ifadelerden hangisi her zaman doğrudur?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 0, this)">A) H tersinirdir ve determinantı 1'dir.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 1, this)">B) H² = Iₙ ve tr(H) = n dir.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(1, 2, this)">C) H simetriktir (Hᵀ = H), idempotenttir (H² = H) ve tr(H) = rank(X) tir.</button>
+          </div>
+          <div class="quiz-feedback" id="q-fb-1" hidden></div>
+        </article>
+
+        <article class="quiz-item" data-answer="0">
+          <p class="quiz-q">3. Doğrusal modellerde Xᵀe = 0 normal denklemlerinin geometrik anlamı nedir?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 0, this)">A) Artık vektörü e, sütun uzayı C(X)'e diktir (e ∈ C(X)⊥ = N(Xᵀ)).</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 1, this)">B) Gözlem vektörü y, sıfır uzayının bir elemanıdır.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(2, 2, this)">C) Tahmin vektörü ŷ her zaman sıfır vektörüne eşittir.</button>
+          </div>
+          <div class="quiz-feedback" id="q-fb-2" hidden></div>
+        </article>
+
+        <article class="quiz-item" data-answer="1">
+          <p class="quiz-q">4. Gauss–Markov (BLUE) teoreminin ispatında alternatif doğrusal tahmin edici β̃ = (C_OLS + D)y yansız kalmak istiyorsa D matrisi hangi koşulu sağlamalıdır?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 0, this)">A) D = Iₚ olmalıdır.</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 1, this)">B) DX = 0 olmalıdır (D'nin satırları X'in sütunlarına dik olmalıdır).</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(3, 2, this)">C) Hatalar normal dağılıma uymalıdır.</button>
+          </div>
+          <div class="quiz-feedback" id="q-fb-3" hidden></div>
+        </article>
+
+        <article class="quiz-item" data-answer="2">
+          <p class="quiz-q">5. Ortalanmış yanıt vektörü y_c ile ortalanmış tahmin vektörü ŷ_c arasındaki açı θ = 30° ise, modelin R² değeri yaklaşık kaçtır?</p>
+          <div class="quiz-options">
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 0, this)">A) 0.50 (sin 30°)</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 1, this)">B) 0.866 (cos 30°)</button>
+            <button type="button" class="quiz-opt" onclick="answerQuiz(4, 2, this)">C) 0.75 (cos² 30°)</button>
+          </div>
+          <div class="quiz-feedback" id="q-fb-4" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p class="source">Çok Değişkenli İstatistiksel Analiz / Doğrusal Modeller — 2. Hafta Etkileşimli Ders Notu</p>
+      <p class="source">Kaynak çerçeve: Lineer cebir temelli doğrusal model kuramı (Rencher &amp; Schaalje; Christensen; Seber &amp; Lee standart müfredatı temel alınmıştır).</p>
+    </footer>
+
+  
+    <nav class="ms-week-pager" aria-label="Haftalar arası geçiş">
+      <a href="hafta-01.html" class="ms-pager-btn">⬅️ Hafta 1</a>
+      <a href="index.html" class="ms-pager-btn">📚 Ders Ana Sayfası</a>
+      <a href="hafta-03.html" class="ms-pager-btn is-primary">Hafta 3 ➡️</a>
+    </nav>
+  </main>
+
+  <script>
+    /* ============================================================
+       0. KATEX RENDERING (SAFE FALLBACK PRESERVED)
+       ============================================================ */
+    function renderAllMath() {
+      if (typeof katex === 'undefined') return;
+      const inlineNodes = document.querySelectorAll('.tex');
+      inlineNodes.forEach(function (el) {
+        const tex = el.getAttribute('data-tex');
+        if (!tex || el.dataset.rendered === 'true') return;
+        try {
+          katex.render(tex, el, { displayMode: false, throwOnError: false });
+          el.dataset.rendered = 'true';
+        } catch (e) {
+          /* fallback stays */
+        }
+      });
+      const blockNodes = document.querySelectorAll('.tex-block');
+      blockNodes.forEach(function (el) {
+        const tex = el.getAttribute('data-tex');
+        if (!tex || el.dataset.rendered === 'true') return;
+        try {
+          katex.render(tex, el, { displayMode: true, throwOnError: false });
+          el.dataset.rendered = 'true';
+        } catch (e) {
+          /* fallback stays */
+        }
+      });
+    }
+
+    /* ============================================================
+       1. LAB 1: VECTOR SPAN & SUBSPACE EXPLORER
+       ============================================================ */
+    const spanPresets = {
+      indep: { x1: [2.0, 0.5], x2: [0.5, 1.8] },
+      dep: { x1: [2.0, 1.0], x2: [-1.0, -0.5] },
+      ortho: { x1: [2.0, 0.0], x2: [0.0, 2.0] }
+    };
+    let currentSpanKey = 'indep';
+
+    function setSpanPreset(key) {
+      if (!spanPresets[key]) return;
+      currentSpanKey = key;
+      updateSpanLab();
+    }
+
+    function resetSpanBetas() {
+      const s1 = document.getElementById('slider-b1');
+      const s2 = document.getElementById('slider-b2');
+      if (s1) s1.value = '1.0';
+      if (s2) s2.value = '1.0';
+      updateSpanLab();
+    }
+
+    function updateSpanLab() {
+      const s1 = document.getElementById('slider-b1');
+      const s2 = document.getElementById('slider-b2');
+      const v1 = document.getElementById('val-b1');
+      const v2 = document.getElementById('val-b2');
+      const svg = document.getElementById('svg-span');
+      if (!s1 || !s2 || !svg) return;
+
+      const b1 = parseFloat(s1.value);
+      const b2 = parseFloat(s2.value);
+      if (v1) v1.textContent = b1.toFixed(1);
+      if (v2) v2.textContent = b2.toFixed(1);
+
+      const preset = spanPresets[currentSpanKey];
+      const x1 = preset.x1;
+      const x2 = preset.x2;
+
+      const c1 = [b1 * x1[0], b1 * x1[1]];
+      const c2 = [b2 * x2[0], b2 * x2[1]];
+      const yhat = [c1[0] + c2[0], c1[1] + c2[1]];
+      const det = x1[0] * x2[1] - x1[1] * x2[0];
+      const isDep = Math.abs(det) < 1e-6;
+      const normY = Math.hypot(yhat[0], yhat[1]);
+
+      const statY = document.getElementById('stat-span-y');
+      const statNorm = document.getElementById('stat-span-norm');
+      const statDim = document.getElementById('stat-span-dim');
+      const statShape = document.getElementById('stat-span-shape');
+      const statDet = document.getElementById('stat-span-det');
+      const statInv = document.getElementById('stat-span-invert');
+      const statusBox = document.getElementById('span-status');
+
+      if (statY) statY.textContent = `(${yhat[0].toFixed(2)}, ${yhat[1].toFixed(2)})ᵀ`;
+      if (statNorm) statNorm.textContent = `Norm ‖ŷ‖ = ${normY.toFixed(2)}`;
+      if (statDim) statDim.textContent = isDep ? `1` : `2`;
+      if (statShape) statShape.textContent = isDep ? `Tek Doğru (1B Alt Uzay)` : `Tam Düzlem (ℝ²)`;
+      if (statDet) statDet.textContent = det.toFixed(2);
+      if (statInv) statInv.textContent = isDep ? `X tekil (tersinir değil)` : `X tersinir (det ≠ 0)`;
+
+      if (statusBox) {
+        if (isDep) {
+          statusBox.className = `status-line warn`;
+          statusBox.textContent = `Doğrusal bağımlılık: x₂ = -0.5x₁ olduğu için ne seçerseniz seçin ŷ tek bir doğru dışına çıkamaz.`;
+        } else {
+          statusBox.className = `status-line ok`;
+          statusBox.textContent = `x₁ ve x₂ doğrusal bağımsız; (β₁, β₂) ile ℝ² düzlemindeki her noktaya ulaşılabilir.`;
+        }
+      }
+
+      // Draw SVG coordinate system: center (300, 190), scale 46 px/unit
+      const cx = 300;
+      const cy = 190;
+      const sc = 46;
+      function tx(x) { return (cx + x * sc).toFixed(1); }
+      function ty(y) { return (cy - y * sc).toFixed(1); }
+
+      let html = `<defs>
+        <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--data-1)"/></marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--data-2)"/></marker>
+        <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--on-surface)"/></marker>
+      </defs>`;
+
+      // Gridlines
+      for (let gx = -5; gx <= 5; gx++) {
+        html += `<line class="gridline" x1="${tx(gx)}" y1="20" x2="${tx(gx)}" y2="360"/>`;
+        if (gx !== 0) {
+          html += `<text class="axis-tick" x="${tx(gx)}" y="${cy + 15}" text-anchor="middle">${gx}</text>`;
+        }
+      }
+      for (let gy = -3; gy <= 3; gy++) {
+        html += `<line class="gridline" x1="30" y1="${ty(gy)}" x2="570" y2="${ty(gy)}"/>`;
+        if (gy !== 0) {
+          html += `<text class="axis-tick" x="${cx - 10}" y="${Number(ty(gy)) + 4}" text-anchor="end">${gy}</text>`;
+        }
+      }
+
+      // Axes
+      html += `<line class="baseline" x1="30" y1="${cy}" x2="570" y2="${cy}"/>`;
+      html += `<line class="baseline" x1="${cx}" y1="20" x2="${cx}" y2="360"/>`;
+
+      // If dependent, highlight 1D span line
+      if (isDep) {
+        const slope = x1[1] / x1[0];
+        html += `<line x1="${tx(-5)}" y1="${ty(-5 * slope)}" x2="${tx(5)}" y2="${ty(5 * slope)}" stroke="var(--data-2)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+        html += `<text class="label-compare" x="${tx(4.1)}" y="${Number(ty(4.1 * slope)) - 10}" text-anchor="end">C(X) = 1B Doğru</text>`;
+      }
+
+      // Base vectors x1, x2 ghosted
+      html += `<line class="series-context" x1="${cx}" y1="${cy}" x2="${tx(x1[0])}" y2="${ty(x1[1])}" stroke-dasharray="3 3"/>`;
+      html += `<line class="series-context" x1="${cx}" y1="${cy}" x2="${tx(x2[0])}" y2="${ty(x2[1])}" stroke-dasharray="3 3"/>`;
+      html += `<text class="axis-tick" x="${Number(tx(x1[0])) + 6}" y="${Number(ty(x1[1])) + 4}">x₁</text>`;
+      html += `<text class="axis-tick" x="${Number(tx(x2[0])) + 6}" y="${Number(ty(x2[1])) - 4}">x₂</text>`;
+
+      // Parallelogram dashed completion
+      if (Math.abs(b1) > 0.05 && Math.abs(b2) > 0.05) {
+        html += `<line class="series-context" x1="${tx(c1[0])}" y1="${ty(c1[1])}" x2="${tx(yhat[0])}" y2="${ty(yhat[1])}" stroke-dasharray="4 3"/>`;
+        html += `<line class="series-context" x1="${tx(c2[0])}" y1="${ty(c2[1])}" x2="${tx(yhat[0])}" y2="${ty(yhat[1])}" stroke-dasharray="4 3"/>`;
+      }
+
+      // c1 = b1 * x1 (orange)
+      if (Math.hypot(c1[0], c1[1]) > 0.05) {
+        html += `<line class="series-story" x1="${cx}" y1="${cy}" x2="${tx(c1[0])}" y2="${ty(c1[1])}" marker-end="url(#arr-orange)"/>`;
+        html += `<text class="label-story" x="${tx(c1[0] * 0.55)}" y="${Number(ty(c1[1] * 0.55)) + 16}">β₁x₁</text>`;
+      }
+
+      // c2 = b2 * x2 (blue)
+      if (Math.hypot(c2[0], c2[1]) > 0.05) {
+        html += `<line class="series-compare" x1="${cx}" y1="${cy}" x2="${tx(c2[0])}" y2="${ty(c2[1])}" marker-end="url(#arr-blue)"/>`;
+        html += `<text class="label-compare" x="${Number(tx(c2[0] * 0.6)) - 22}" y="${ty(c2[1] * 0.6)}">β₂x₂</text>`;
+      }
+
+      // Resultant yhat (ink)
+      if (normY > 0.05) {
+        html += `<line class="series-ink" x1="${cx}" y1="${cy}" x2="${tx(yhat[0])}" y2="${ty(yhat[1])}" marker-end="url(#arr-ink)"/>`;
+        html += `<circle class="series-ink-end" cx="${tx(yhat[0])}" cy="${ty(yhat[1])}" r="4.5"/>`;
+        html += `<text class="label-ink" x="${Number(tx(yhat[0])) + 8}" y="${Number(ty(yhat[1])) - 8}">ŷ (${yhat[0].toFixed(1)}, ${yhat[1].toFixed(1)})</text>`;
+      } else {
+        html += `<circle class="series-ink-end" cx="${cx}" cy="${cy}" r="5"/>`;
+        html += `<text class="label-ink" x="${cx + 8}" y="${cy - 8}">ŷ = 0</text>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    /* ============================================================
+       2. LAB 2: 3x2 RANK & (X'X)^-1 LAB
+       ============================================================ */
+    const rankPresets = {
+      full: [1, 1, 1, 0, 1, -1],
+      near: [1, 1.0, 2, 2.05, 3, 2.98],
+      dep: [1, 2, 2, 4, -1, -2]
+    };
+
+    function setRankPreset(key) {
+      const vals = rankPresets[key];
+      if (!vals) return;
+      const ids = ['m-x11', 'm-x12', 'm-x21', 'm-x22', 'm-x31', 'm-x32'];
+      ids.forEach(function (id, idx) {
+        const el = document.getElementById(id);
+        if (el) el.value = vals[idx];
+      });
+      ['rank-btn-full', 'rank-btn-near', 'rank-btn-dep'].forEach(function (btnId) {
+        const b = document.getElementById(btnId);
+        if (b) b.classList.toggle('active', btnId === `rank-btn-${key}`);
+      });
+      updateRankLab();
+    }
+
+    function updateRankLab() {
+      function numVal(id) {
+        const el = document.getElementById(id);
+        const v = el ? parseFloat(el.value) : 0;
+        return Number.isFinite(v) ? v : 0;
+      }
+      const x1 = [numVal('m-x11'), numVal('m-x21'), numVal('m-x31')];
+      const x2 = [numVal('m-x12'), numVal('m-x22'), numVal('m-x32')];
+
+      const g11 = x1[0]*x1[0] + x1[1]*x1[1] + x1[2]*x1[2];
+      const g22 = x2[0]*x2[0] + x2[1]*x2[1] + x2[2]*x2[2];
+      const g12 = x1[0]*x2[0] + x1[1]*x2[1] + x1[2]*x2[2];
+
+      const det = g11 * g22 - g12 * g12;
+      const trace = g11 + g22;
+      const disc = Math.max(0, trace * trace - 4 * det);
+      const l1 = 0.5 * (trace + Math.sqrt(disc));
+      const l2 = 0.5 * (trace - Math.sqrt(disc));
+
+      let rank = 2;
+      if (g11 < 1e-8 && g22 < 1e-8) rank = 0;
+      else if (Math.abs(det) < 1e-6) rank = 1;
+
+      const norm1 = Math.sqrt(g11);
+      const norm2 = Math.sqrt(g22);
+      let cosT = 0;
+      let angleDeg = 90;
+      if (norm1 > 1e-8 && norm2 > 1e-8) {
+        cosT = Math.max(-1, Math.min(1, g12 / (norm1 * norm2)));
+        angleDeg = Math.acos(cosT) * 180 / Math.PI;
+      }
+
+      const rXtx = document.getElementById('readout-xtx');
+      const rDet = document.getElementById('readout-det');
+      const rInv = document.getElementById('readout-inv');
+      const rCond = document.getElementById('readout-cond');
+      const rAngle = document.getElementById('readout-angle');
+      const rCos = document.getElementById('readout-cos');
+      const rDims = document.getElementById('readout-dims');
+      const rPerp = document.getElementById('readout-perp');
+      const rStatus = document.getElementById('rank-status');
+
+      if (rXtx) rXtx.textContent = `[${g11.toFixed(2)}, ${g12.toFixed(2)} ; ${g12.toFixed(2)}, ${g22.toFixed(2)}]`;
+      if (rDet) rDet.textContent = `det(XᵀX) = ${det.toFixed(4)}`;
+
+      if (rank < 2 || Math.abs(det) < 1e-7) {
+        if (rInv) rInv.textContent = `Tekil Matris (Yok)`;
+        if (rCond) {
+          rCond.textContent = `Koşul sayısı κ = ∞`;
+          rCond.className = `stat-delta bad`;
+        }
+        if (rStatus) {
+          rStatus.className = `status-line warn`;
+          rStatus.textContent = `Eksik sütun mertebesi (rank = ${rank} < 2): Doğrusal bağımlılık var, (XᵀX)⁻¹ hesaplanamaz.`;
+        }
+      } else {
+        const i11 = g22 / det;
+        const i22 = g11 / det;
+        const i12 = -g12 / det;
+        const cond = l2 > 1e-9 ? l1 / l2 : Infinity;
+        if (rInv) rInv.textContent = `[${i11.toFixed(3)}, ${i12.toFixed(3)} ; ${i12.toFixed(3)}, ${i22.toFixed(3)}]`;
+        if (rCond) {
+          rCond.textContent = cond > 100 ? `Yüksek κ = ${cond.toFixed(1)} (Çoklu bağlantı!)` : `Koşul sayısı κ = ${cond.toFixed(2)}`;
+          rCond.className = cond > 100 ? `stat-delta bad` : `stat-delta good`;
+        }
+        if (rStatus) {
+          if (cond > 100) {
+            rStatus.className = `status-line warn`;
+            rStatus.textContent = `Neredeyse bağımlı sütunlar: det(XᵀX) çok küçük olduğu için (XᵀX)⁻¹ katsayıları aşırı büyür (yüksek varyans).`;
+          } else {
+            rStatus.className = `status-line ok`;
+            rStatus.textContent = `Tam sütun mertebesi (rank = 2): (XᵀX)⁻¹ kararlı ve benzersiz OLS tahmini mümkün.`;
+          }
+        }
+      }
+
+      if (rAngle) rAngle.textContent = `${angleDeg.toFixed(1)}°`;
+      if (rCos) rCos.textContent = `cos(θ) = ${cosT.toFixed(3)}`;
+      if (rDims) rDims.textContent = `dim C(X)=${rank} · dim N(X)=${2 - rank}`;
+      if (rPerp) rPerp.textContent = `dim C(X)⊥ = n - r = ${3 - rank}`;
+    }
+
+    /* ============================================================
+       3. LAB 3: DUAL-VIEW OLS PROJECTION & PYTHAGORAS LAB
+       ============================================================ */
+    const olsDatasets = {
+      clean: {
+        x: [-2, -1, 0, 1, 2],
+        y: [1.2, 2.5, 4.1, 5.4, 6.8]
+      },
+      noisy: {
+        x: [-2, -1, 0, 1, 2],
+        y: [2.4, 1.8, 4.8, 3.6, 6.9]
+      },
+      flat: {
+        x: [-2, -1, 0, 1, 2],
+        y: [3.6, 4.2, 3.5, 4.4, 4.3]
+      }
+    };
+    let currentOlsDs = 'clean';
+
+    function mean(arr) {
+      return arr.reduce(function (a, b) { return a + b; }, 0) / arr.length;
+    }
+
+    function getOlsExactSlope(ds) {
+      const mx = mean(ds.x);
+      const my = mean(ds.y);
+      let num = 0;
+      let den = 0;
+      for (let i = 0; i < ds.x.length; i++) {
+        num += (ds.x[i] - mx) * (ds.y[i] - my);
+        den += (ds.x[i] - mx) * (ds.x[i] - mx);
+      }
+      return num / den;
+    }
+
+    function setOlsDataset(key) {
+      if (!olsDatasets[key]) return;
+      currentOlsDs = key;
+      ['ols-ds-clean', 'ols-ds-noisy', 'ols-ds-flat'].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.classList.toggle('active', id === `ols-ds-${key}`);
+      });
+      lockOlsProjection();
+    }
+
+    function lockOlsProjection() {
+      const ds = olsDatasets[currentOlsDs];
+      const b1 = getOlsExactSlope(ds);
+      const sl = document.getElementById('slider-ols-b1');
+      if (sl) sl.value = b1.toFixed(2);
+      updateOlsLab();
+    }
+
+    function nudgeOlsOff() {
+      const ds = olsDatasets[currentOlsDs];
+      const b1Ols = getOlsExactSlope(ds);
+      const sl = document.getElementById('slider-ols-b1');
+      if (sl) sl.value = Math.min(3.0, b1Ols + 0.60).toFixed(2);
+      updateOlsLab();
+    }
+
+    function updateOlsLab() {
+      const ds = olsDatasets[currentOlsDs];
+      const sl = document.getElementById('slider-ols-b1');
+      const valEl = document.getElementById('val-ols-b1');
+      if (!sl) return;
+
+      const b1Test = parseFloat(sl.value);
+      if (valEl) valEl.textContent = b1Test.toFixed(2);
+
+      const mx = mean(ds.x);
+      const my = mean(ds.y);
+      const b1Ols = getOlsExactSlope(ds);
+
+      // Centered vectors: xc, yc, yhat_c, e
+      let tss = 0;
+      let ssr = 0;
+      let sse = 0;
+      let minSse = 0;
+      let dotYhatE = 0;
+      for (let i = 0; i < ds.x.length; i++) {
+        const xc = ds.x[i] - mx;
+        const yc = ds.y[i] - my;
+        const yhc = b1Test * xc;
+        const ei = yc - yhc;
+        const eiOls = yc - b1Ols * xc;
+        tss += yc * yc;
+        ssr += yhc * yhc;
+        sse += ei * ei;
+        minSse += eiOls * eiOls;
+        dotYhatE += yhc * ei;
+      }
+
+      const normY = Math.sqrt(tss);
+      const normYh = Math.sqrt(ssr);
+      const normE = Math.sqrt(sse);
+
+      let angleDeg = 90;
+      if (normYh > 1e-6 && normE > 1e-6) {
+        const c = Math.max(-1, Math.min(1, dotYhatE / (normYh * normE)));
+        angleDeg = Math.acos(c) * 180 / Math.PI;
+      }
+
+      const isRight = Math.abs(angleDeg - 90) < 1.2 || Math.abs(b1Test - b1Ols) < 0.025;
+      const r2 = Math.max(0, 1 - minSse / tss);
+
+      // Update readouts
+      const sSse = document.getElementById('stat-ols-sse');
+      const sMin = document.getElementById('stat-ols-min-sse');
+      const bSse = document.getElementById('bar-ols-sse');
+      const sAng = document.getElementById('stat-ols-angle');
+      const sDot = document.getElementById('stat-ols-dot');
+      const sCross = document.getElementById('stat-ols-cross');
+      const sR2 = document.getElementById('stat-ols-r2');
+      const bR2 = document.getElementById('bar-ols-r2');
+      const stBox = document.getElementById('ols-status');
+
+      if (sSse) sSse.textContent = sse.toFixed(2);
+      if (sMin) sMin.textContent = `Minimum OLS SSE = ${minSse.toFixed(2)}`;
+      if (bSse) bSse.style.width = `${Math.min(100, (sse / Math.max(tss * 1.4, 1)) * 100).toFixed(1)}%`;
+      if (sAng) sAng.textContent = `${angleDeg.toFixed(1)}°`;
+      if (sDot) sDot.textContent = `İç çarpım ŷ_cᵀe = ${dotYhatE.toFixed(3)}`;
+      if (sCross) sCross.textContent = (2 * dotYhatE).toFixed(3);
+      if (sR2) sR2.textContent = `OLS R² = ${r2.toFixed(3)}`;
+      if (bR2) bR2.style.width = `${(r2 * 100).toFixed(1)}%`;
+
+      if (stBox) {
+        if (isRight) {
+          stBox.className = `status-line ok`;
+          stBox.textContent = `Dik izdüşüm yakalandı (β₁ ≈ ${b1Ols.toFixed(2)}): ŷ_c ⊥ e (90°), çapraz terim 0 ve SSE minimumda.`;
+        } else {
+          stBox.className = `status-line warn`;
+          stBox.textContent = `Dik izdüşüm bozuldu (açı ${angleDeg.toFixed(1)}°): e vektörü C(X)'e dik değil, SSE minimumun üzerine çıktı (+${(sse - minSse).toFixed(2)}).`;
+        }
+      }
+
+      drawOlsScatter(ds, my, b1Test);
+      drawOlsVectorSpace(normY, normYh, normE, b1Test, b1Ols, isRight);
+    }
+
+    function drawOlsScatter(ds, my, b1) {
+      const svg = document.getElementById('svg-ols-scatter');
+      if (!svg) return;
+      // Map x in [-2.8, 2.8] to [50, 430], y in [0, 8.5] to [280, 25]
+      function sx(x) { return (50 + ((x + 2.8) / 5.6) * 380).toFixed(1); }
+      function sy(y) { return (280 - (y / 8.5) * 255).toFixed(1); }
+
+      let html = ``;
+      for (let yv = 0; yv <= 8; yv += 2) {
+        html += `<line class="gridline" x1="50" y1="${sy(yv)}" x2="430" y2="${sy(yv)}"/>`;
+        html += `<text class="axis-tick" x="42" y="${Number(sy(yv)) + 4}" text-anchor="end">${yv}</text>`;
+      }
+      for (let xv = -2; xv <= 2; xv++) {
+        html += `<line class="gridline" x1="${sx(xv)}" y1="25" x2="${sx(xv)}" y2="280"/>`;
+        html += `<text class="axis-tick" x="${sx(xv)}" y="298" text-anchor="middle">${xv}</text>`;
+      }
+      html += `<line class="baseline" x1="50" y1="280" x2="430" y2="280"/>`;
+
+      // Regression line y = my + b1 * x
+      const yL = my + b1 * (-2.6);
+      const yR = my + b1 * (2.6);
+      html += `<line class="series-story" x1="${sx(-2.6)}" y1="${sy(yL)}" x2="${sx(2.6)}" y2="${sy(yR)}"/>`;
+
+      // Residuals & data points
+      for (let i = 0; i < ds.x.length; i++) {
+        const px = sx(ds.x[i]);
+        const py = sy(ds.y[i]);
+        const pyh = sy(my + b1 * ds.x[i]);
+        html += `<line class="series-compare" x1="${px}" y1="${py}" x2="${px}" y2="${pyh}"/>`;
+        html += `<circle class="series-ink-end" cx="${px}" cy="${py}" r="4.5"/>`;
+      }
+      html += `<text class="label-story" x="425" y="${Math.max(35, Math.min(270, Number(sy(yR)) - 8))}" text-anchor="end">ŷ = ${my.toFixed(1)} + ${b1.toFixed(2)}x</text>`;
+      svg.innerHTML = html;
+    }
+
+    function drawOlsVectorSpace(normY, normYh, normE, b1Test, b1Ols, isRight) {
+      const svg = document.getElementById('svg-ols-vector');
+      if (!svg) return;
+      // 2D plane slice spanned by y_c and x_c in R^n:
+      // Let subspace C(X_c) lie along the horizontal axis (unit vector e1 = [1, 0]).
+      // Then y_c has x-coord = proj = sign(b1Ols) * ||yhat_OLS||, y-coord = ||e_OLS||.
+      const signOls = b1Ols >= 0 ? 1 : -1;
+      const ds = olsDatasets[currentOlsDs];
+      const mx = mean(ds.x);
+      const my = mean(ds.y);
+      let sxx = 0;
+      let sxy = 0;
+      let syy = 0;
+      for (let i = 0; i < ds.x.length; i++) {
+        const xc = ds.x[i] - mx;
+        const yc = ds.y[i] - my;
+        sxx += xc * xc;
+        sxy += xc * yc;
+        syy += yc * yc;
+      }
+      const normX = Math.sqrt(sxx);
+      const yProjOls = sxy / normX; // signed coordinate of OLS projection along unit x_c
+      const eMin = Math.sqrt(Math.max(0, syy - yProjOls * yProjOls));
+      const yTestCoord = b1Test * normX; // signed coordinate of test yhat_c along unit x_c
+
+      // Scale into SVG: origin at (140, 245) if positive, or centered (210, 245)
+      const ox = 150;
+      const oy = 245;
+      const maxLen = Math.max(normY, Math.abs(yTestCoord), 4);
+      const sc = 175 / maxLen;
+
+      function vx(u) { return (ox + u * sc).toFixed(1); }
+      function vy(v) { return (oy - v * sc).toFixed(1); }
+
+      let html = `<defs>
+        <marker id="v-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--on-surface)"/></marker>
+        <marker id="v-org" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--data-1)"/></marker>
+        <marker id="v-blu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--data-2)"/></marker>
+      </defs>`;
+
+      // Subspace line C(X_c)
+      html += `<line class="gridline" x1="25" y1="${oy}" x2="435" y2="${oy}"/>`;
+      html += `<line class="baseline" x1="25" y1="${oy}" x2="435" y2="${oy}" opacity="0.4"/>`;
+      html += `<text class="axis-tick" x="430" y="${oy + 18}" text-anchor="end">Sütun Alt Uzayı C(X)</text>`;
+
+      // Ghost OLS optimal projection foot & orthogonal drop
+      const olsX = Number(vx(yProjOls));
+      const tipX = Number(vx(yProjOls));
+      const tipY = Number(vy(eMin));
+      html += `<line class="series-context" x1="${olsX}" y1="${oy}" x2="${tipX}" y2="${tipY}" stroke-dasharray="3 3"/>`;
+
+      // Right angle marker if locked
+      if (isRight) {
+        const sq = 12;
+        const dir = yProjOls >= 0 ? -1 : 1;
+        html += `<polyline points="${olsX + dir * sq},${oy} ${olsX + dir * sq},${oy - sq} ${olsX},${oy - sq}" fill="none" stroke="var(--positive)" stroke-width="1.5"/>`;
+      }
+
+      // Vector y_c (ink)
+      html += `<line class="series-ink" x1="${ox}" y1="${oy}" x2="${tipX}" y2="${tipY}" marker-end="url(#v-ink)"/>`;
+      html += `<text class="label-ink" x="${tipX + 6}" y="${tipY - 8}">y_c (‖y_c‖=${normY.toFixed(2)})</text>`;
+
+      // Vector yhat_c (orange)
+      const testX = Number(vx(yTestCoord));
+      if (Math.abs(yTestCoord) > 0.05) {
+        html += `<line class="series-story" x1="${ox}" y1="${oy}" x2="${testX}" y2="${oy}" marker-end="url(#v-org)"/>`;
+        html += `<text class="label-story" x="${(ox + testX) / 2}" y="${oy + 32}" text-anchor="middle">ŷ_c (‖ŷ_c‖=${Math.abs(yTestCoord).toFixed(2)})</text>`;
+      }
+
+      // Error vector e = y_c - yhat_c (blue) from testX, oy to tipX, tipY
+      html += `<line class="series-compare" x1="${testX}" y1="${oy}" x2="${tipX}" y2="${tipY}" marker-end="url(#v-blu)"/>`;
+      const midEx = (testX + tipX) / 2;
+      const midEy = (oy + tipY) / 2;
+      html += `<text class="label-compare" x="${midEx + 10}" y="${midEy}">e (‖e‖=${normE.toFixed(2)})</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    /* ============================================================
+       4. LAB 4: GAUSS-MARKOV (BLUE) VARIANCE CONTEST
+       ============================================================ */
+    const blueX = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5];
+    const blueSxx = 17.5;
+    const blueD0 = [0.1, -0.2, 0.1, 0.1, -0.2, 0.1]; // sum = 0, sum(d0*x) = 0, ||d0||^2 = 0.12
+    const blueTrueBeta1 = 2.0;
+    const blueSigma = 1.0;
+    let mcOlsSamples = [];
+    let mcAltSamples = [];
+
+    function setBlueZero() {
+      const sl = document.getElementById('slider-blue-lambda');
+      const sel = document.getElementById('blue-mode-select');
+      if (sel) sel.value = 'unbiased';
+      if (sl) sl.value = '0.00';
+      updateBlueLab();
+    }
+
+    function gaussianRand() {
+      let u = 0;
+      let v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function runBlueMonteCarlo() {
+      const sl = document.getElementById('slider-blue-lambda');
+      const sel = document.getElementById('blue-mode-select');
+      const lambda = sl ? parseFloat(sl.value) : 0;
+      const mode = sel ? sel.value : 'unbiased';
+
+      mcOlsSamples = [];
+      mcAltSamples = [];
+      let mseOls = 0;
+      let mseAlt = 0;
+      const N = 100;
+
+      for (let k = 0; k < N; k++) {
+        let b1Ols = 0;
+        let dTerm = 0;
+        for (let i = 0; i < 6; i++) {
+          const yi = 1.0 + blueTrueBeta1 * blueX[i] + blueSigma * gaussianRand();
+          const cOls = blueX[i] / blueSxx;
+          b1Ols += cOls * yi;
+          dTerm += (lambda * blueD0[i]) * yi;
+        }
+        const b1Alt = mode === 'biased' ? 0.85 * b1Ols : b1Ols + dTerm;
+        mcOlsSamples.push(b1Ols);
+        mcAltSamples.push(b1Alt);
+        mseOls += (b1Ols - blueTrueBeta1) * (b1Ols - blueTrueBeta1);
+        mseAlt += (b1Alt - blueTrueBeta1) * (b1Alt - blueTrueBeta1);
+      }
+
+      const mcOlsEl = document.getElementById('stat-blue-mc-ols');
+      const mcAltEl = document.getElementById('stat-blue-mc-alt');
+      if (mcOlsEl) mcOlsEl.textContent = `OLS: ${(mseOls / N).toFixed(4)}`;
+      if (mcAltEl) mcAltEl.textContent = `Rakip: ${(mseAlt / N).toFixed(4)}`;
+
+      updateBlueLab();
+    }
+
+    function updateBlueLab() {
+      const sl = document.getElementById('slider-blue-lambda');
+      const valEl = document.getElementById('val-blue-lambda');
+      const sel = document.getElementById('blue-mode-select');
+      const svg = document.getElementById('svg-blue');
+      if (!sl || !svg) return;
+
+      const lambda = parseFloat(sl.value);
+      const mode = sel ? sel.value : 'unbiased';
+      if (valEl) valEl.textContent = lambda.toFixed(2);
+      sl.disabled = (mode === 'biased');
+
+      const varOls = (blueSigma * blueSigma) / blueSxx; // 0.05714
+      let meanAlt = blueTrueBeta1;
+      let varAlt = varOls;
+
+      if (mode === 'biased') {
+        meanAlt = 0.85 * blueTrueBeta1; // 1.70
+        varAlt = (0.85 * 0.85) * varOls;
+      } else {
+        varAlt = varOls + (lambda * lambda) * 0.12 * (blueSigma * blueSigma);
+      }
+
+      const vOlsEl = document.getElementById('stat-blue-var-ols');
+      const vAltEl = document.getElementById('stat-blue-var-alt');
+      const rEl = document.getElementById('stat-blue-ratio');
+
+      if (vOlsEl) vOlsEl.textContent = varOls.toFixed(4);
+      if (vAltEl) vAltEl.textContent = varAlt.toFixed(4);
+      if (rEl) {
+        if (mode === 'biased') {
+          rEl.textContent = `Yanlılık = ${(meanAlt - blueTrueBeta1).toFixed(2)} (BLUE değil!)`;
+          rEl.className = `stat-delta bad`;
+        } else {
+          const ratio = varAlt / varOls;
+          rEl.textContent = `Varyans Oranı = ${ratio.toFixed(2)}×`;
+          rEl.className = ratio <= 1.001 ? `stat-delta good` : `stat-delta blue`;
+        }
+      }
+
+      // Plot normal densities over beta in [0.6, 3.4]
+      const minB = 0.6;
+      const maxB = 3.4;
+      function px(b) { return (50 + ((b - minB) / (maxB - minB)) * 510).toFixed(1); }
+      function normPdf(x, mu, v) {
+        const sd = Math.sqrt(v);
+        return Math.exp(-0.5 * Math.pow((x - mu) / sd, 2)) / (sd * Math.sqrt(2 * Math.PI));
+      }
+      const maxPdf = normPdf(blueTrueBeta1, blueTrueBeta1, varOls) * 1.2;
+      function py(d) { return (265 - (d / maxPdf) * 220).toFixed(1); }
+
+      let html = ``;
+      for (let b = 0.8; b <= 3.21; b += 0.4) {
+        html += `<line class="gridline" x1="${px(b)}" y1="30" x2="${px(b)}" y2="265"/>`;
+        html += `<text class="axis-tick" x="${px(b)}" y="284" text-anchor="middle">${b.toFixed(1)}</text>`;
+      }
+      html += `<line class="baseline" x1="50" y1="265" x2="560" y2="265"/>`;
+      // True beta1 vertical line
+      html += `<line x1="${px(blueTrueBeta1)}" y1="30" x2="${px(blueTrueBeta1)}" y2="265" stroke="var(--on-surface)" stroke-width="1" stroke-dasharray="4 3"/>`;
+      html += `<text class="axis-tick" x="${px(blueTrueBeta1)}" y="22" text-anchor="middle">Gerçek β₁ = 2.00</text>`;
+
+      // Paths
+      let pathOls = ``;
+      let pathAlt = ``;
+      const steps = 120;
+      for (let s = 0; s <= steps; s++) {
+        const b = minB + (s / steps) * (maxB - minB);
+        const d1 = normPdf(b, blueTrueBeta1, varOls);
+        const d2 = normPdf(b, meanAlt, varAlt);
+        pathOls += `${s === 0 ? 'M' : 'L'} ${px(b)} ${py(d1)} `;
+        pathAlt += `${s === 0 ? 'M' : 'L'} ${px(b)} ${py(d2)} `;
+      }
+
+      html += `<path class="series-compare" d="${pathAlt}"/>`;
+      html += `<path class="series-story" d="${pathOls}"/>`;
+
+      // Direct end/peak labels
+      html += `<text class="label-story" x="${Number(px(blueTrueBeta1)) + 8}" y="${Number(py(normPdf(blueTrueBeta1, blueTrueBeta1, varOls))) + 10}">OLS β̂₁</text>`;
+      html += `<text class="label-compare" x="${Number(px(meanAlt)) - 10}" y="${Number(py(normPdf(meanAlt, meanAlt, varAlt))) - 6}" text-anchor="end">Rakip β̃₁</text>`;
+
+      // Monte carlo dots if present
+      if (mcOlsSamples.length > 0) {
+        for (let i = 0; i < mcOlsSamples.length; i++) {
+          const b1 = mcOlsSamples[i];
+          const b2 = mcAltSamples[i];
+          if (b1 >= minB && b1 <= maxB) {
+            html += `<circle cx="${px(b1)}" cy="300" r="2.5" fill="var(--data-1)" opacity="0.6"/>`;
+          }
+          if (b2 >= minB && b2 <= maxB) {
+            html += `<circle cx="${px(b2)}" cy="316" r="2.5" fill="var(--data-2)" opacity="0.6"/>`;
+          }
+        }
+        html += `<text class="axis-tick" x="45" y="303" text-anchor="end">OLS</text>`;
+        html += `<text class="axis-tick" x="45" y="319" text-anchor="end">Rakip</text>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    /* ============================================================
+       5. QUIZ FEEDBACK HANDLER
+       ============================================================ */
+    const quizExplanations = [
+      `Doğru hesap: dim(C(X)⊥) = n − p = 25 − 4 = 21. Bu sayı aynı zamanda hata serbestlik derecesidir (df_E).`,
+      `İzdüşüm matrisi H her zaman simetrik (Hᵀ = H) ve idempotenttir (H² = H); izi tr(H) = rank(X) değerine eşittir. Tam mertebe p < n iken tekildir, yani tersinir değildir.`,
+      `Xᵀe = 0 demek, artık vektörü e'nin X'in her bir sütununa dik olması demektir; dolayısıyla e ∈ C(X)⊥ = N(Xᵀ) olur.`,
+      `E[β̃] = (C_OLS + D)Xβ = (Iₚ + DX)β eşitliğinin tüm β değerleri için β vermesi ancak DX = 0 koşuluyla mümkündür.`,
+      `Ortalanmış vektörlerde R² = SSR / TSS = (‖ŷ_c‖ / ‖y_c‖)² = cos²(θ) olur. cos(30°) = √3/2 olduğundan cos²(30°) = 0.75 elde edilir.`
+    ];
+
+    function answerQuiz(qIdx, choiceIdx, btnEl) {
+      const items = document.querySelectorAll('.quiz-item');
+      const item = items[qIdx];
+      if (!item) return;
+      const correctIdx = parseInt(item.getAttribute('data-answer'), 10);
+      const buttons = item.querySelectorAll('.quiz-opt');
+      buttons.forEach(function (b, idx) {
+        b.classList.remove('correct', 'wrong');
+        if (idx === correctIdx) {
+          b.classList.add('correct');
+        } else if (idx === choiceIdx) {
+          b.classList.add('wrong');
+        }
+      });
+      const fb = document.getElementById(`q-fb-${qIdx}`);
+      if (fb) {
+        fb.hidden = false;
+        const prefix = choiceIdx === correctIdx ? `Doğru yanıt. ` : `Yanlış seçim. `;
+        fb.textContent = `${prefix}${quizExplanations[qIdx]}`;
+      }
+    }
+
+    /* ============================================================
+       INITIALIZE ALL COMPONENTS ON LOAD
+       ============================================================ */
+    function initPage() {
+      renderAllMath();
+      updateSpanLab();
+      updateRankLab();
+      lockOlsProjection();
+      updateBlueLab();
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+    window.addEventListener('load', renderAllMath);
+  </script>
+</body>
+</html>

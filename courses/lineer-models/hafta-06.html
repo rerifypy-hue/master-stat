@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Çok Değişkenli Normal Dağılım, Spektral Ayrışım ve Doğrusal Formlar — Hafta 06</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #1b8a6b;
+      --warning: #9a5b00;
+      --focus: #121212;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --heavy-rule: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --highlight-3: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-3) 15%, var(--background)) 60%);
+
+      /* Type scale (Narrative) */
+      --display-size:  clamp(2.25rem, 1.35rem + 3.4vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size:  clamp(1.1875rem, 1.05rem + 0.5vw, 1.425rem);
+      --body-size:     clamp(1.0625rem, 1rem + 0.22vw, 1.1875rem);
+      --label-size:    clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Narrative reading column vs breakout figures */
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Hero / Masthead */
+    .masthead {
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--heavy-rule);
+      margin-bottom: var(--space-lg);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm);
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md);
+      max-width: 24ch;
+    }
+    .hero-deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    /* Section Jump Nav */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .toc-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-sm);
+    }
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+    }
+
+    /* Sections */
+    .lecture-section {
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule);
+      margin-top: var(--space-lg);
+    }
+    .lecture-section:first-of-type {
+      border-top: none;
+      padding-top: var(--space-sm);
+      margin-top: 0;
+    }
+    .section-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin: 0 0 var(--space-md);
+      max-width: 34ch;
+    }
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 66ch;
+    }
+
+    /* Color-keyed text highlights matching plotted series */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+    .hl-3 {
+      background: var(--highlight-3);
+      color: var(--positive);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+
+    /* Mathematical Derivation Blocks */
+    .math-block {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 72ch;
+      overflow-x: auto;
+    }
+    .math-block.accent-story {
+      border-left-color: var(--data-1);
+    }
+    .math-block.accent-compare {
+      border-left-color: var(--data-2);
+    }
+    .math-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+    }
+    .math-display {
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+    }
+
+    /* Step-by-step derivation list */
+    .derivation-steps {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .derivation-step {
+      display: grid;
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+      align-items: start;
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      padding-top: 0.15rem;
+    }
+
+    /* Collapsible proofs (progressive disclosure for secondary derivation depth) */
+    details.proof-drawer {
+      margin: var(--space-md) 0 var(--space-lg);
+      max-width: 72ch;
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+    }
+    details.proof-drawer summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: var(--space-sm) 0;
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+      list-style: none;
+    }
+    details.proof-drawer summary::-webkit-details-marker { display: none; }
+    details.proof-drawer summary::after {
+      content: '+';
+      font-family: var(--font-label);
+      font-size: 1.1rem;
+      color: var(--secondary);
+    }
+    details.proof-drawer[open] summary::after {
+      content: '−';
+    }
+    .proof-body {
+      padding: var(--space-sm) 0 var(--space-md);
+      font-size: 0.98rem;
+    }
+
+    /* Figures & Interactive Labs */
+    .figure-wrap {
+      margin: var(--space-xl) 0;
+      padding: var(--space-lg) 0;
+      border-top: var(--heavy-rule);
+      border-bottom: var(--ink-rule);
+    }
+    .figure-header {
+      margin-bottom: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs);
+    }
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .figure-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .figure-layout.equal {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .viz-stage {
+      background: var(--background);
+      min-height: 360px;
+      position: relative;
+    }
+    .viz-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 340px;
+      user-select: none;
+    }
+
+    /* SVG Figure classes */
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .axis-tick {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-third {
+      stroke: var(--data-3);
+      stroke-width: 2.2px;
+      fill: none;
+    }
+    .series-story-end {
+      fill: var(--data-1);
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-third {
+      fill: var(--positive);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-ink {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    /* Controls sidebar */
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    label.ctrl-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+    .ctrl-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--secondary);
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.65rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: 2rem;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--on-surface);
+    }
+
+    /* Buttons & Segmented controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    button.btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    button.btn:hover {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    button.btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    button.btn.primary:hover {
+      background: var(--on-surface-variant);
+      border-color: var(--on-surface-variant);
+    }
+    button.btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    button.btn.chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: 0 var(--space-sm);
+      background: var(--surface-container);
+      border-color: var(--outline-variant);
+      color: var(--on-surface);
+    }
+    button.btn.chip:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    button.btn.chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Ink-ruled stat row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      display: block;
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.compare {
+      color: var(--secondary);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar.compare > span {
+      background: var(--data-2);
+    }
+
+    /* Matrix display grid */
+    .matrix-equation {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      margin-top: var(--space-md);
+      overflow-x: auto;
+    }
+    .matrix-box {
+      display: inline-grid;
+      gap: var(--space-xs);
+      justify-items: center;
+    }
+    .matrix-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(3.6rem, auto));
+      gap: var(--space-xs) var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 2px solid var(--on-surface);
+      border-right: 2px solid var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .matrix-grid.story { border-color: var(--data-1); }
+    .matrix-grid.compare { border-color: var(--data-2); }
+    .matrix-op {
+      font-family: var(--font-label);
+      font-size: 1.1rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables (Figure style: no vertical lines, no zebra, ink rule under header, hairlines between rows) */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    table.fig-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    table.fig-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--ink-rule);
+    }
+    table.fig-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.fig-table td.num, table.fig-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Probe readout strip */
+    .probe-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-sm);
+    }
+    .probe-strip strong {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* 2x2 Matrix Input Grid */
+    .input-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Quiz / Self-check */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .quiz-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .quiz-q {
+      font-family: var(--font-body);
+      font-weight: 500;
+      margin: 0;
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      text-align: left;
+      justify-content: flex-start;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+    .quiz-opt.correct {
+      background: color-mix(in srgb, var(--positive) 14%, var(--background));
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-opt.wrong {
+      background: color-mix(in srgb, var(--error) 12%, var(--background));
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      min-height: 1.4em;
+    }
+    .quiz-feedback.is-correct { color: var(--positive); }
+    .quiz-feedback.is-wrong { color: var(--error); }
+
+    .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+
+    .page-footer {
+      margin-top: var(--space-2xl);
+      padding-top: var(--space-lg);
+      border-top: var(--heavy-rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .figure-layout, .figure-layout.equal {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+      }
+      .figure-wrap {
+        padding: var(--space-md) 0;
+      }
+      .viz-stage {
+        min-height: 280px;
+      }
+      .viz-svg {
+        min-height: 260px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  
+    /* Master Statistics Portal Navigation */
+    .ms-portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-portal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: #121212;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .ms-portal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f5fa8;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .ms-portal-sep {
+      color: #b0b0b0;
+      font-size: 0.85rem;
+    }
+    .ms-portal-link {
+      text-decoration: none;
+      color: #4b5563;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .ms-portal-link:hover {
+      background: #f2f2f2;
+      color: #121212;
+    }
+    .ms-portal-link.is-course {
+      color: #1f5fa8;
+      background: #eef4fc;
+    }
+    .ms-portal-weeks {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .ms-week-pill {
+      text-decoration: none;
+      font-family: var(--font-label, monospace);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #374151;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      transition: all 140ms ease;
+    }
+    .ms-week-pill:hover {
+      border-color: #121212;
+      color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-week-pill.is-active {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-week-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid #d4d4d4;
+      color: #121212;
+      background: #ffffff;
+      transition: all 140ms ease;
+    }
+    .ms-pager-btn:hover {
+      border-color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-pager-btn.is-primary {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-pager-btn.is-primary:hover {
+      background: #2b2b2b;
+    }
+    @media (max-width: 720px) {
+      .ms-portal-inner {
+        padding: 0.55rem 1rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="ms-portal-bar" aria-label="Portal ve hafta gezintisi">
+    <div class="ms-portal-inner">
+      <div class="ms-portal-left">
+        <a href="../../index.html" class="ms-portal-brand"><span class="ms-portal-badge">MS</span><span>Master Statistics</span></a>
+        <span class="ms-portal-sep">/</span>
+        <a href="index.html" class="ms-portal-link is-course">Lineer Modeller</a>
+        <a href="../istatistik-teorisi/index.html" class="ms-portal-link">İstatistik Teorisi</a>
+      </div>
+      <div class="ms-portal-weeks"><a href="hafta-01.html" class="ms-week-pill">H1</a><a href="hafta-02.html" class="ms-week-pill">H2</a><a href="hafta-03.html" class="ms-week-pill">H3</a><a href="hafta-04.html" class="ms-week-pill">H4</a><a href="hafta-05.html" class="ms-week-pill">H5</a><a href="hafta-06.html" class="ms-week-pill is-active" aria-current="page">H6</a><a href="hafta-07.html" class="ms-week-pill">H7</a><a href="hafta-08.html" class="ms-week-pill">H8</a></div>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <p class="kicker">Çok Değişkenli İstatistiksel Analiz · Hafta 06 Ders Notu</p>
+      <h1 class="hero-title">Çok Değişkenli Normal Dağılım, Spektral Ayrışım ve Doğrusal Formlar</h1>
+      <p class="hero-deck">
+        $p$ boyutlu uzayda olasılık yoğunluğunun geometrisi nasıl elipsoidlere dönüşür, kovaryans matrisi $\boldsymbol{\Sigma} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}'$ ayrışımı ile eksenler nasıl bağımsızlaşır ve doğrusal dönüşümler normalliği nasıl korur?
+      </p>
+      <nav class="toc-strip" aria-label="Bölüm geçişleri">
+        <span class="toc-label">Akış:</span>
+        <a class="toc-link" href="#bolum-1">01 · N_p(μ, Σ) Yapısı</a>
+        <a class="toc-link" href="#bolum-2">02 · Σ = VΛV' Diyagonalleştirme</a>
+        <a class="toc-link" href="#bolum-3">03 · Doğrusal Formlar</a>
+        <a class="toc-link" href="#bolum-4">04 · Sayısal Uygulama &amp; Kontrol</a>
+      </nav>
+    </header>
+
+    <!-- ============================================================
+         BÖLÜM 01: ÇOK DEĞİŞKENLİ NORMAL DAĞILIM
+         ============================================================ -->
+    <section id="bolum-1" class="lecture-section">
+      <p class="section-index">Bölüm 01 · Tanım ve Yoğunluk Geometrisi</p>
+      <h2>Çok Değişkenli Normal Dağılım $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$</h2>
+
+      <div class="prose-col">
+        <p>
+          Tek değişkenli bir $X \sim N(\mu, \sigma^2)$ rastgele değişkeninde olasılık yoğunluğu, gözlemin ortalamadan standart sapma biriminde kaç uzaklıkta olduğunu ölçen $z^2 = (x-\mu)^2/\sigma^2$ terimine bağlıdır. Bu fikri $p$ tane rastgele değişkenden oluşan $\mathbf{X} = [X_1, X_2, \dots, X_p]'$ vektörüne taşıdığımızda, yalnızca her bileşenin kendi varyansını değil, değişkenler arasındaki eş-değişimi (kovaryansı) de hesaba katmamız gerekir.
+        </p>
+        <p>
+          Eğer $\boldsymbol{\mu} = E[\mathbf{X}] \in \mathbb{R}^p$ ortalama vektörü ve $\boldsymbol{\Sigma} = \operatorname{Cov}(\mathbf{X}) \in \mathbb{R}^{p \times p}$ simetrik, pozitif kesin ($\boldsymbol{\Sigma} > 0$) kovaryans matrisi ise, $\mathbf{X}$'in olasılık yoğunluk fonksiyonu şu biçimi alır:
+        </p>
+      </div>
+
+      <div class="math-block accent-story">
+        <p class="math-title">Tanım · p-Boyutlu Normal Yoğunluk Fonksiyonu</p>
+        <div class="math-display">
+          $$f(\mathbf{x}) = \frac{1}{(2\pi)^{p/2} \, |\boldsymbol{\Sigma}|^{1/2}} \exp\!\left( -\frac{1}{2} (\mathbf{x} - \boldsymbol{\mu})' \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu}) \right), \qquad \mathbf{x} \in \mathbb{R}^p$$
+        </div>
+        <p style="margin-bottom:0;">
+          Üstel terimin içindeki kuadratik form $d^2(\mathbf{x}) = (\mathbf{x} - \boldsymbol{\mu})' \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})$, noktaların merkeze olan <strong>Mahalanobis uzaklığının karesidir</strong>. Aynı $d^2(\mathbf{x}) = c^2$ değerini paylaşan tüm $\mathbf{x}$ noktaları yoğunluğu sabit tutar ve $p$-boyutlu bir <strong>eş-yoğunluk elipsoidi</strong> oluşturur.
+        </p>
+      </div>
+
+      <div class="prose-col">
+        <h3>Tek Değişkenli Standart Normalden Matris Türetimi</h3>
+        <p>
+          $f(\mathbf{x})$ formülü tesadüfi bir genelleme değildir; birbirinden bağımsız $p$ adet standart normal değişkenden ($\mathbf{Z} \sim N_p(\mathbf{0}, \mathbf{I}_p)$) doğrusal dönüşüm ve Jacobian hesabıyla doğrudan türetilir.
+        </p>
+      </div>
+
+      <details class="proof-drawer">
+        <summary>Türetim: $\mathbf{Z} \sim N_p(\mathbf{0}, \mathbf{I}_p)$'den $f(\mathbf{x})$ Yoğunluğuna Geçiş</summary>
+        <div class="proof-body">
+          <ol class="derivation-steps">
+            <li class="derivation-step">
+              <span class="step-num">01</span>
+              <div>
+                Bağımsız $Z_1, \dots, Z_p \stackrel{\text{iid}}{\sim} N(0, 1)$ değişkenlerinin ortak yoğunluğu çarpım kuralıyla yazılır:
+                $$g(\mathbf{z}) = \prod_{i=1}^{p} \frac{1}{\sqrt{2\pi}} e^{-z_i^2/2} = \frac{1}{(2\pi)^{p/2}} \exp\!\left(-\frac{1}{2}\mathbf{z}'\mathbf{z}\right).$$
+              </div>
+            </li>
+            <li class="derivation-step">
+              <span class="step-num">02</span>
+              <div>
+                Pozitif kesin $\boldsymbol{\Sigma}$ matrisinin karekök ayrışımı $\boldsymbol{\Sigma} = \boldsymbol{\Sigma}^{1/2}\boldsymbol{\Sigma}^{1/2}$ yardımıyla $\mathbf{X} = \boldsymbol{\mu} + \boldsymbol{\Sigma}^{1/2}\mathbf{Z}$ dönüşümünü tanımlayalım. Ters dönüşüm $\mathbf{Z} = \boldsymbol{\Sigma}^{-1/2}(\mathbf{X}-\boldsymbol{\mu})$ olur.
+              </div>
+            </li>
+            <li class="derivation-step">
+              <span class="step-num">03</span>
+              <div>
+                Dönüşüm Jacobian determinantı $|J| = \left|\frac{\partial \mathbf{z}}{\partial \mathbf{x}}\right| = |\boldsymbol{\Sigma}^{-1/2}| = |\boldsymbol{\Sigma}|^{-1/2}$ olarak bulunur. Değişken değiştirme teoremi $f(\mathbf{x}) = g(\mathbf{z}(\mathbf{x})) \cdot |J|$ uygulanır:
+                $$\mathbf{z}'\mathbf{z} = (\mathbf{x}-\boldsymbol{\mu})'(\boldsymbol{\Sigma}^{-1/2})'\boldsymbol{\Sigma}^{-1/2}(\mathbf{x}-\boldsymbol{\mu}) = (\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}).$$
+                Böylece $f(\mathbf{x})$ elde edilir ve $\int_{\mathbb{R}^p} f(\mathbf{x})\,d\mathbf{x} = \int_{\mathbb{R}^p} g(\mathbf{z})\,d\mathbf{z} = 1$ kendiliğinden sağlanır.
+              </div>
+            </li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="prose-col">
+        <h3>İki Değişkenli Özel Durum ($p=2$) ve Korelasyonun Rolü</h3>
+        <p>
+          $p=2$ için kovaryans matrisi $\boldsymbol{\Sigma} = \begin{bmatrix} \sigma_1^2 & \rho\sigma_1\sigma_2 \\ \rho\sigma_1\sigma_2 & \sigma_2^2 \end{bmatrix}$ ve $|\boldsymbol{\Sigma}| = \sigma_1^2\sigma_2^2(1-\rho^2)$ olur. Burada $|\rho| &lt; 1$ koşulu $\boldsymbol{\Sigma}$'nın tersinirliğini güvence altına alır. Mahalanobis uzaklığı açık biçimde:
+        </p>
+        <div class="math-block">
+          <div class="math-display">
+            $$d^2(x_1, x_2) = \frac{1}{1-\rho^2}\left[ \left(\frac{x_1-\mu_1}{\sigma_1}\right)^2 - 2\rho\left(\frac{x_1-\mu_1}{\sigma_1}\right)\left(\frac{x_2-\mu_2}{\sigma_2}\right) + \left(\frac{x_2-\mu_2}{\sigma_2}\right)^2 \right]$$
+          </div>
+          <p style="margin-bottom:0;">
+            Aşağıdaki etkileşimli grafikte <span class="hl-2">%95 eş-yoğunluk elipsi</span> ($\chi^2_{2; 0.95} = 5.991$) içindeki noktaları ve elips dışında kalan <span class="hl-1">aykırı gözlemleri</span> inceleyin; fareyi düzlemde gezdirerek aynı Öklid uzaklığındaki iki noktanın nasıl farklı Mahalanobis uzaklığına sahip olduğunu gözlemleyin.
+          </p>
+        </div>
+      </div>
+
+      <!-- İNTERAKTİF LAB 1 -->
+      <figure class="figure-wrap" aria-label="İki Değişkenli Normal Dağılım Laboratuvarı">
+        <div class="figure-header">
+          <h3 class="chart-title">Şekil 1 · İki Değişkenli Normal Dağılım $N_2(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ Eş-Yoğunluk Elipsleri</h3>
+          <p class="chart-sub">Eş-olasılık konturları: %50 (c² = 1.386), %90 (c² = 4.605) ve %95 (c² = 5.991) · Örneklem n = 150</p>
+        </div>
+
+        <div class="figure-layout">
+          <div>
+            <div class="viz-stage" id="lab1-stage">
+              <svg id="lab1-svg" class="viz-svg" viewBox="0 0 640 460" role="img" aria-label="İki değişkenli normal dağılım elipsleri ve örneklem noktaları"></svg>
+            </div>
+            <div class="probe-strip" id="lab1-probe">
+              <span>Düzlem üzerinde gezinin:</span>
+              <span><strong>x</strong> = (0.00, 0.00)</span>
+              <span>Öklid ||x−μ|| = <strong>0.00</strong></span>
+              <span>Mahalanobis d² = <strong>0.00</strong></span>
+              <span>Yoğunluk f(x) = <strong>0.0000</strong></span>
+            </div>
+          </div>
+
+          <aside class="controls-panel" aria-label="Dağılım parametre kontrolleri">
+            <div class="btn-row">
+              <button type="button" class="btn chip" onclick="applyLab1Preset('iso')">Çember (ρ=0, σ₁=σ₂)</button>
+              <button type="button" class="btn chip" onclick="applyLab1Preset('pos')">Pozitif (ρ=+0.78)</button>
+              <button type="button" class="btn chip" onclick="applyLab1Preset('neg')">Negatif (ρ=−0.75)</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l1-mu1">Ortalama μ₁</label>
+                <span class="ctrl-val" id="l1-mu1-val">0.0</span>
+              </div>
+              <input type="range" id="l1-mu1" min="-2.5" max="2.5" step="0.1" value="0" oninput="updateLab1()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l1-mu2">Ortalama μ₂</label>
+                <span class="ctrl-val" id="l1-mu2-val">0.0</span>
+              </div>
+              <input type="range" id="l1-mu2" min="-2.5" max="2.5" step="0.1" value="0" oninput="updateLab1()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l1-s1">Standart Sapma σ₁</label>
+                <span class="ctrl-val" id="l1-s1-val">1.80</span>
+              </div>
+              <input type="range" id="l1-s1" min="0.5" max="2.6" step="0.05" value="1.8" oninput="updateLab1()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l1-s2">Standart Sapma σ₂</label>
+                <span class="ctrl-val" id="l1-s2-val">1.20</span>
+              </div>
+              <input type="range" id="l1-s2" min="0.5" max="2.6" step="0.05" value="1.2" oninput="updateLab1()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l1-rho">Korelasyon ρ</label>
+                <span class="ctrl-val" id="l1-rho-val">+0.75</span>
+              </div>
+              <input type="range" id="l1-rho" min="-0.92" max="0.92" step="0.01" value="0.75" oninput="updateLab1()">
+            </div>
+
+            <div class="control-group">
+              <label class="ctrl-label" for="l1-conf">Odak Güven Elipsi (χ²₂)</label>
+              <select id="l1-conf" onchange="updateLab1()">
+                <option value="0.50">%50 Bölgesi (c² = 1.386)</option>
+                <option value="0.90">%90 Bölgesi (c² = 4.605)</option>
+                <option value="0.95" selected>%95 Bölgesi (c² = 5.991)</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn primary" onclick="resampleLab1()">
+                <i data-lucide="refresh-cw" aria-hidden="true" style="width:16px;height:16px;"></i>
+                150 Yeni Örneklem Çek
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Genelleştirilmiş Varyans |Σ|</span>
+            <span class="figure-value" id="l1-det">2.04</span>
+            <span class="stat-delta compare">Elips alanı ile orantılı</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Toplam Varyans tr(Σ)</span>
+            <span class="figure-value" id="l1-tr">4.68</span>
+            <span class="stat-delta compare">σ₁² + σ₂²</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Elips İçindeki Noktalar</span>
+            <span class="figure-value" id="l1-inside">143 / 150</span>
+            <span class="stat-delta" id="l1-inside-pct">Gözlenen: %95.3 (Kuramsal: %95)</span>
+            <div class="stat-bar compare"><span id="l1-inside-bar" style="width: 95.3%;"></span></div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Koşullu Sapma σ(X₁ | X₂)</span>
+            <span class="figure-value" id="l1-cond">1.19</span>
+            <span class="stat-delta">σ₁·√(1 − ρ²)</span>
+          </div>
+        </div>
+        <p class="source">Not: Noktalar Cholesky ayrışımı X = μ + LZ ile üretilir; mavi noktalar seçili χ²₂ sınırının içinde, turuncu noktalar dışındadır.</p>
+      </figure>
+
+      <div class="prose-col">
+        <h3>Çok Değişkenli Normal Dağılımın Temel Yapısal Özellikleri</h3>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="fig-table">
+          <thead>
+            <tr>
+              <th>Özellik</th>
+              <th>Matematiksel İfade</th>
+              <th>İstatistiksel Yorum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Marjinal Dağılımlar</strong></td>
+              <td>$X_i \sim N(\mu_i, \sigma_{ii})$ ve alt vektör $\mathbf{X}_1 \sim N_q(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_{11})$</td>
+              <td>Her alt küme normaldir; ancak marjinallerin normal olması tek başına ortak normalliği garanti etmez.</td>
+            </tr>
+            <tr>
+              <td><strong>Sıfır Kovaryans ve Bağımsızlık</strong></td>
+              <td>$\boldsymbol{\Sigma}_{12} = \mathbf{0} \iff \mathbf{X}_1 \perp \mathbf{X}_2$</td>
+              <td>Genel dağılımlarda yalnızca tek yönlü olan bağımsızlık–ilintisizlik ilişkisi normallikte çift yönlüdür.</td>
+            </tr>
+            <tr>
+              <td><strong>Koşullu Dağılım</strong></td>
+              <td>$\mathbf{X}_1 \mid \mathbf{X}_2 = \mathbf{x}_2 \sim N(\boldsymbol{\mu}_{1|2}, \boldsymbol{\Sigma}_{1|2})$</td>
+              <td>$\boldsymbol{\mu}_{1|2} = \boldsymbol{\mu}_1 + \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}(\mathbf{x}_2-\boldsymbol{\mu}_2)$ doğrusal regresyondur; koşullu kovaryans $\boldsymbol{\Sigma}_{1|2} = \boldsymbol{\Sigma}_{11} - \boldsymbol{\Sigma}_{12}\boldsymbol{\Sigma}_{22}^{-1}\boldsymbol{\Sigma}_{21}$ ise $\mathbf{x}_2$'den bağımsızdır.</td>
+            </tr>
+            <tr>
+              <td><strong>Karesel Form Dağılımı</strong></td>
+              <td>$d^2(\mathbf{X}) = (\mathbf{X}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{X}-\boldsymbol{\mu}) \sim \chi^2_p$</td>
+              <td>$p$ bağımsız standart normalin kareleri toplamına indirgenir; güven bölgeleri bu eşikle kurulur.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BÖLÜM 02: KOVARYANS MATRİSİNİN DİYAGONALLEŞTİRİLMESİ
+         ============================================================ -->
+    <section id="bolum-2" class="lecture-section">
+      <p class="section-index">Bölüm 02 · Spektral Ayrışım ve Eksen Döndürme</p>
+      <h2>Kovaryans Matrisinin Diyagonalleştirilmesi: $\boldsymbol{\Sigma} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}'$</h2>
+
+      <div class="prose-col">
+        <p>
+          Kovaryans matrisi $\boldsymbol{\Sigma}$ gerçek ve simetriktir ($\boldsymbol{\Sigma}' = \boldsymbol{\Sigma}$). Doğrusal cebirdeki <strong>Spektral Teorem</strong> uyarınca her simetrik matris, gerçek özdeğerlere ve birbirine dik birim uzunluklu (ortonormal) özvektörlere sahiptir. Dahası, $\boldsymbol{\Sigma}$ pozitif kesin olduğunda tüm özdeğerleri kesinlikle pozitiftir ($\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p &gt; 0$).
+        </p>
+        <p>
+          Geometrik olarak eğik duran olasılık elipsi, aslında kendi <span class="hl-1">birinci asal ekseni ($\mathbf{v}_1$)</span> ve <span class="hl-2">ikinci asal ekseni ($\mathbf{v}_2$)</span> boyunca uzanmaktadır. Biz yalnızca gözlem eksenlerini $(X_1, X_2)$ elipsle hizalamadığımız için değişkenler korelasyonlu görünür.
+        </p>
+      </div>
+
+      <div class="math-block accent-compare">
+        <p class="math-title">Türetim · Spektral Ayrışım ve Ters/Karekök Matrisler</p>
+        <ol class="derivation-steps">
+          <li class="derivation-step">
+            <span class="step-num">01</span>
+            <div>
+              <strong>Özdeğer Problemi:</strong> $|\boldsymbol{\Sigma} - \lambda \mathbf{I}_p| = 0$ karakteristik denkleminden $\lambda_1 \ge \dots \ge \lambda_p &gt; 0$ özdeğerleri; $(\boldsymbol{\Sigma} - \lambda_i\mathbf{I}_p)\mathbf{v}_i = \mathbf{0}$ ve $\|\mathbf{v}_i\| = 1$ koşulundan ortonormal özvektörler ($\mathbf{v}_i'\mathbf{v}_j = \delta_{ij}$) bulunur.
+            </div>
+          </li>
+          <li class="derivation-step">
+            <span class="step-num">02</span>
+            <div>
+              <strong>Matris Formu ($\mathbf{V}$ Ortogonal Matrisi):</strong> Özvektörleri sütunlara dizerek $\mathbf{V} = [\mathbf{v}_1 \ \mathbf{v}_2 \ \dots \ \mathbf{v}_p]$ ve $\boldsymbol{\Lambda} = \operatorname{diag}(\lambda_1, \dots, \lambda_p)$ tanımlanır. Tüm $\boldsymbol{\Sigma}\mathbf{v}_i = \lambda_i\mathbf{v}_i$ eşitlikleri tek denklemde $\boldsymbol{\Sigma}\mathbf{V} = \mathbf{V}\boldsymbol{\Lambda}$ olur. $\mathbf{V}'\mathbf{V} = \mathbf{V}\mathbf{V}' = \mathbf{I}_p$ (yani $\mathbf{V}^{-1} = \mathbf{V}'$) olduğu için sağdan $\mathbf{V}'$ ile çarpılır:
+              $$\boldsymbol{\Sigma} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}' = \sum_{i=1}^{p} \lambda_i \, \mathbf{v}_i \mathbf{v}_i'.$$
+            </div>
+          </li>
+          <li class="derivation-step">
+            <span class="step-num">03</span>
+            <div>
+              <strong>Ters ve Karekök Matrislerin Kolay Hesabı:</strong> $\mathbf{V}$ ortogonal olduğundan matris çarpımında iç kısım $\mathbf{V}'\mathbf{V} = \mathbf{I}_p$ olarak sadeleşir:
+              $$\boldsymbol{\Sigma}^{-1} = (\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}')^{-1} = \mathbf{V}\boldsymbol{\Lambda}^{-1}\mathbf{V}' = \sum_{i=1}^{p} \frac{1}{\lambda_i}\mathbf{v}_i\mathbf{v}_i', \qquad \boldsymbol{\Sigma}^{-1/2} = \mathbf{V}\boldsymbol{\Lambda}^{-1/2}\mathbf{V}'.$$
+            </div>
+          </li>
+          <li class="derivation-step">
+            <span class="step-num">04</span>
+            <div>
+              <strong>Elipsoidin Kanonik Denklemi:</strong> Merkezlenmiş vektörü $\mathbf{y} = \mathbf{V}'(\mathbf{x} - \boldsymbol{\mu})$ ile asal eksenlere döndürürsek, Mahalanobis uzaklığındaki çapraz terimler tamamen kaybolur:
+              $$(\mathbf{x}-\boldsymbol{\mu})'\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\boldsymbol{\mu}) = \big[\mathbf{V}'(\mathbf{x}-\boldsymbol{\mu})\big]'\boldsymbol{\Lambda}^{-1}\big[\mathbf{V}'(\mathbf{x}-\boldsymbol{\mu})\big] = \sum_{i=1}^{p} \frac{y_i^2}{\lambda_i} = c^2.$$
+              Bu sonuç, $d^2(\mathbf{x})=c^2$ elipsoidinin $i$-inci asal eksen yönünün $\mathbf{v}_i$, yarı-eksen uzunluğunun ise tam olarak <strong>$c\sqrt{\lambda_i}$</strong> olduğunu ispatlar.
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Ayrıca $\det(\boldsymbol{\Sigma}) = \det(\mathbf{V})\det(\boldsymbol{\Lambda})\det(\mathbf{V}') = \prod_{i=1}^p \lambda_i$ ve iz özelliğiyle $\operatorname{tr}(\boldsymbol{\Sigma}) = \operatorname{tr}(\mathbf{V}'\mathbf{V}\boldsymbol{\Lambda}) = \sum_{i=1}^p \lambda_i$ özdeşlikleri elde edilir. Aşağıdaki laboratuvarda dönüşüm aşamaları arasında geçiş yaparak elipsin nasıl önce eksenlere hizalandığını ($\mathbf{Y} = \mathbf{V}'(\mathbf{X}-\boldsymbol{\mu})$), ardından birim çembere ölçeklendiğini ($\mathbf{Z} = \boldsymbol{\Sigma}^{-1/2}(\mathbf{X}-\boldsymbol{\mu})$) izleyebilirsiniz.
+        </p>
+      </div>
+
+      <!-- İNTERAKTİF LAB 2 -->
+      <figure class="figure-wrap" aria-label="Spektral Ayrışım ve Eksen Dönüşümü Laboratuvarı">
+        <div class="figure-header">
+          <h3 class="chart-title">Şekil 2 · Spektral Ayrışım Laboratuvarı: $\boldsymbol{\Sigma} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}'$ ve Eksen Dönüşümü</h3>
+          <p class="chart-sub">Eğik elips → Döndürülmüş asal eksenler Y = V'(X − μ) → Standart çember Z = Σ⁻¹/²(X − μ)</p>
+        </div>
+
+        <div class="figure-layout">
+          <div>
+            <div class="btn-row" style="margin-bottom: var(--space-sm);" role="group" aria-label="Koordinat uzayı seçimi">
+              <button type="button" class="btn active" id="mode-btn-X" onclick="setLab2Mode('X')">1. Orijinal Uzay (X)</button>
+              <button type="button" class="btn" id="mode-btn-Y" onclick="setLab2Mode('Y')">2. Döndürülmüş (Y = V'X̃)</button>
+              <button type="button" class="btn" id="mode-btn-Z" onclick="setLab2Mode('Z')">3. Beyazlatılmış (Z = Σ⁻¹/²X̃)</button>
+            </div>
+            <div class="viz-stage">
+              <svg id="lab2-svg" class="viz-svg" viewBox="0 0 640 440" role="img" aria-label="Spektral ayrışım özvektör döndürme ve ölçekleme diyagramı"></svg>
+            </div>
+          </div>
+
+          <aside class="controls-panel" aria-label="Kovaryans matrisi kontrolleri">
+            <div class="btn-row">
+              <button type="button" class="btn chip" onclick="applyLab2Preset(5, 2, 2)">Ders Örneği [5, 2; 2, 2]</button>
+              <button type="button" class="btn chip" onclick="applyLab2Preset(4, 4, -2.8)">Eşit Varyans [4, −2.8; −2.8, 4]</button>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l2-s11">Varyans σ₁₁ = Var(X₁)</label>
+                <span class="ctrl-val" id="l2-s11-val">5.00</span>
+              </div>
+              <input type="range" id="l2-s11" min="1.0" max="8.0" step="0.1" value="5.0" oninput="updateLab2Params()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l2-s22">Varyans σ₂₂ = Var(X₂)</label>
+                <span class="ctrl-val" id="l2-s22-val">2.00</span>
+              </div>
+              <input type="range" id="l2-s22" min="1.0" max="8.0" step="0.1" value="2.0" oninput="updateLab2Params()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l2-s12">Kovaryans σ₁₂ = Cov(X₁, X₂)</label>
+                <span class="ctrl-val" id="l2-s12-val">+2.00</span>
+              </div>
+              <input type="range" id="l2-s12" min="-2.9" max="2.9" step="0.05" value="2.0" oninput="updateLab2Params()">
+            </div>
+
+            <div class="stats-row" style="margin-top:0;">
+              <div class="stat">
+                <span class="stat-label">Özdeğer λ₁ (Maks. Eksen)</span>
+                <span class="figure-value" id="l2-lam1">6.000</span>
+                <span class="stat-delta" id="l2-share1">Varyans payı: %85.7</span>
+                <div class="stat-bar"><span id="l2-bar1" style="width: 85.7%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Özdeğer λ₂ (Min. Eksen)</span>
+                <span class="figure-value" id="l2-lam2">1.000</span>
+                <span class="stat-delta compare" id="l2-share2">Varyans payı: %14.3</span>
+                <div class="stat-bar compare"><span id="l2-bar2" style="width: 14.3%;"></span></div>
+              </div>
+            </div>
+
+            <div class="probe-strip" style="margin-top:0;" id="l2-checks">
+              <span>tr(Σ) = λ₁+λ₂ = <strong id="l2-tr-chk">7.00</strong></span>
+              <span>|Σ| = λ₁·λ₂ = <strong id="l2-det-chk">6.00</strong></span>
+              <span>v₁'v₂ = <strong id="l2-ortho-chk">0.0000</strong></span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Canlı Matris Eşitliği Gösterimi -->
+        <div class="matrix-equation" aria-label="Canlı spektral ayrışım matrisleri">
+          <div class="matrix-box">
+            <span class="matrix-name">Σ (Kovaryans)</span>
+            <div class="matrix-grid" id="mat-sigma">
+              <span>5.00</span><span>2.00</span><span>2.00</span><span>2.00</span>
+            </div>
+          </div>
+          <span class="matrix-op">=</span>
+          <div class="matrix-box">
+            <span class="matrix-name">V (Özvektörler)</span>
+            <div class="matrix-grid story" id="mat-v">
+              <span>0.894</span><span>−0.447</span><span>0.447</span><span>0.894</span>
+            </div>
+          </div>
+          <span class="matrix-op">·</span>
+          <div class="matrix-box">
+            <span class="matrix-name">Λ (Özdeğerler)</span>
+            <div class="matrix-grid compare" id="mat-lambda">
+              <span>6.000</span><span>0.000</span><span>0.000</span><span>1.000</span>
+            </div>
+          </div>
+          <span class="matrix-op">·</span>
+          <div class="matrix-box">
+            <span class="matrix-name">V' (Devrik)</span>
+            <div class="matrix-grid story" id="mat-vt">
+              <span>0.894</span><span>0.447</span><span>−0.447</span><span>0.894</span>
+            </div>
+          </div>
+          <span class="matrix-op" style="margin-left: var(--space-sm);">|</span>
+          <div class="matrix-box">
+            <span class="matrix-name">Σ⁻¹ = VΛ⁻¹V'</span>
+            <div class="matrix-grid" id="mat-sigmainv">
+              <span>0.333</span><span>−0.333</span><span>−0.333</span><span>0.833</span>
+            </div>
+          </div>
+        </div>
+        <p class="source">Not: Mod 2'de Cov(Y) = Λ diyagonalleşir; Mod 3'te Cov(Z) = I₂ olur ve tüm yönlerdeki varyans 1.00'a eşitlenir.</p>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+         BÖLÜM 03: DOĞRUSAL FORMLARIN DAĞILIMI VE BEKLENTİLERİ
+         ============================================================ -->
+    <section id="bolum-3" class="lecture-section">
+      <p class="section-index">Bölüm 03 · Doğrusal Bileşimler ve Dönüşümler</p>
+      <h2>Doğrusal Formların Dağılımı ve Beklentileri</h2>
+
+      <div class="prose-col">
+        <p>
+          Çok değişkenli normal dağılımın en güçlü özelliklerinden biri, <strong>doğrusal dönüşümler altında kapalı olmasıdır</strong>. İster değişkenlerin ağırlıklı bir toplamını ($Y = \mathbf{a}'\mathbf{X}$) alalım, ister tüm vektörü bir $\mathbf{A}$ matrisiyle yeni eksenlere taşıyalım ($\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$), sonuç yine normal dağılımlıdır.
+        </p>
+      </div>
+
+      <div class="math-block accent-story">
+        <p class="math-title">Teorem 1 · Skaler Doğrusal Form ($Y = \mathbf{a}'\mathbf{X}$)</p>
+        <p>
+          Sabit bir $\mathbf{a} = [a_1, \dots, a_p]' \in \mathbb{R}^p$ katsayı vektörü için $Y = \mathbf{a}'\mathbf{X} = \sum_{i=1}^p a_i X_i$ tanımlansın. Eğer $E[\mathbf{X}] = \boldsymbol{\mu}$ ve $\operatorname{Cov}(\mathbf{X}) = \boldsymbol{\Sigma}$ ise (normallik şartı olmadan bile) ilk iki moment şöyledir:
+        </p>
+        <div class="math-display">
+          $$E[\mathbf{a}'\mathbf{X}] = \mathbf{a}' E[\mathbf{X}] = \mathbf{a}'\boldsymbol{\mu}$$
+          $$\operatorname{Var}(\mathbf{a}'\mathbf{X}) = E\!\left[\big(\mathbf{a}'(\mathbf{X}-\boldsymbol{\mu})\big)^2\right] = E\!\left[\mathbf{a}'(\mathbf{X}-\boldsymbol{\mu})(\mathbf{X}-\boldsymbol{\mu})'\mathbf{a}\right] = \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a}$$
+        </div>
+        <p style="margin-bottom:0;">
+          Eğer $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ ise, o zaman $\mathbf{a}'\mathbf{X}$ mutlaka tek değişkenli normal dağılır:
+          $$\mathbf{a}'\mathbf{X} \sim N\!\big(\mathbf{a}'\boldsymbol{\mu}, \ \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a}\big).$$
+        </p>
+      </div>
+
+      <details class="proof-drawer">
+        <summary>İspat: Moment Çıkaran Fonksiyon (MGF) ile Normalliğin Korunması</summary>
+        <div class="proof-body">
+          <p>
+            $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ vektörünün moment çıkaran fonksiyonu $\mathbf{t} \in \mathbb{R}^p$ için $M_{\mathbf{X}}(\mathbf{t}) = E[e^{\mathbf{t}'\mathbf{X}}] = \exp\!\left(\mathbf{t}'\boldsymbol{\mu} + \frac{1}{2}\mathbf{t}'\boldsymbol{\Sigma}\mathbf{t}\right)$ biçimindedir. Şimdi $Y = \mathbf{a}'\mathbf{X}$ için $t \in \mathbb{R}$ skalerinde MGF yazalım:
+          </p>
+          <div class="math-display">
+            $$M_Y(t) = E\!\left[e^{t (\mathbf{a}'\mathbf{X})}\right] = E\!\left[e^{(t\mathbf{a})'\mathbf{X}}\right] = M_{\mathbf{X}}(t\mathbf{a}) = \exp\!\left(t(\mathbf{a}'\boldsymbol{\mu}) + \frac{1}{2}t^2(\mathbf{a}'\boldsymbol{\Sigma}\mathbf{a})\right).$$
+          </div>
+          <p style="margin-bottom:0;">
+            Bu ifade ortalaması $\mathbf{a}'\boldsymbol{\mu}$ ve varyansı $\mathbf{a}'\boldsymbol{\Sigma}\mathbf{a}$ olan tek değişkenli normal dağılımın MGF'si ile özdeştir. Tersi de doğrudur (Cramér–Wold teoremi): Her $\mathbf{a} \in \mathbb{R}^p$ için $\mathbf{a}'\mathbf{X}$ normal ise $\mathbf{X}$ çok değişkenli normaldir.
+          </p>
+        </div>
+      </details>
+
+      <div class="prose-col">
+        <h3>Spektral Köprü: İzdüşüm Varyansı Ne Zaman En Büyük Olur?</h3>
+        <p>
+          Birim uzunluklu ($\|\mathbf{a}\| = 1$) bir doğru boyunca $\mathbf{X}$'in izdüşümünü aldığımızda elde edilen $Y = \mathbf{a}'\mathbf{X}$ değişkeninin varyansı $\mathbf{a}'\boldsymbol{\Sigma}\mathbf{a}$'dır. Spektral ayrışım $\boldsymbol{\Sigma} = \sum_{i=1}^p \lambda_i \mathbf{v}_i\mathbf{v}_i'$ yerine yazılırsa:
+        </p>
+        <div class="math-display">
+          $$\operatorname{Var}(\mathbf{a}'\mathbf{X}) = \mathbf{a}'\left(\sum_{i=1}^p \lambda_i \mathbf{v}_i\mathbf{v}_i'\right)\mathbf{a} = \sum_{i=1}^p \lambda_i (\mathbf{a}'\mathbf{v}_i)^2.$$
+        </div>
+        <p>
+          Burada $\sum_{i=1}^p (\mathbf{a}'\mathbf{v}_i)^2 = \|\mathbf{a}\|^2 = 1$ olduğundan izdüşüm varyansı, özdeğerlerin bir dışbükey ağırlıklı ortalamasıdır! Dolayısıyla $\lambda_2 \le \mathbf{a}'\boldsymbol{\Sigma}\mathbf{a} \le \lambda_1$ her zaman sağlanır; <span class="hl-1">izdüşüm varyansı tam $\mathbf{a} = \mathbf{v}_1$ yönünde $\lambda_1$ değerine ulaşarak maksimize edilir</span>, $\mathbf{a} = \mathbf{v}_2$ yönünde ise $\lambda_2$ ile en küçük değerini alır.
+        </p>
+      </div>
+
+      <!-- İNTERAKTİF LAB 3: DOĞRUSAL İZDÜŞÜM -->
+      <figure class="figure-wrap" aria-label="Doğrusal Form İzdüşümü ve Varyans Profili Laboratuvarı">
+        <div class="figure-header">
+          <h3 class="chart-title">Şekil 3 · Doğrusal İzdüşüm $Y = \mathbf{a}'\mathbf{X}$ ve Açısal Varyans Profili</h3>
+          <p class="chart-sub">Birim yön vektörü a(θ) = [cos θ, sin θ]' · Solda 2D izdüşüm, sağda 1D dağılım N(a'μ, a'Σa) ve varyans eğrisi</p>
+        </div>
+
+        <div class="controls-panel" style="margin-bottom: var(--space-md);">
+          <div class="btn-row" role="group" aria-label="Hızlı yön vektörleri">
+            <button type="button" class="btn chip" onclick="setLab3Angle(0)">e₁ = [1, 0]' (θ=0°)</button>
+            <button type="button" class="btn chip" onclick="setLab3Angle(90)">e₂ = [0, 1]' (θ=90°)</button>
+            <button type="button" class="btn chip" onclick="setLab3Angle(45)">Toplam (θ=45°)</button>
+            <button type="button" class="btn chip" onclick="setLab3Angle(135)">Fark (θ=135°)</button>
+            <button type="button" class="btn chip" onclick="setLab3ToEigen(1)">Özvektör v₁ (Maks. Var)</button>
+            <button type="button" class="btn chip" onclick="setLab3ToEigen(2)">Özvektör v₂ (Min. Var)</button>
+          </div>
+          <div class="figure-layout equal" style="gap: var(--space-md);">
+            <div class="control-group">
+              <div class="control-header">
+                <label class="ctrl-label" for="l3-theta">Yön Açısı θ (derece)</label>
+                <span class="ctrl-val" id="l3-theta-val">26.6° · a = [0.894, 0.447]'</span>
+              </div>
+              <input type="range" id="l3-theta" min="0" max="180" step="0.5" value="26.6" oninput="updateLab3()">
+            </div>
+            <div class="control-group">
+              <label class="ctrl-label" for="l3-cov-preset">Altta Yatan Σ Senaryosu</label>
+              <select id="l3-cov-preset" onchange="updateLab3Preset()">
+                <option value="lecture" selected>Ders Örneği: μ=[1,1]', Σ=[5, 2; 2, 2]</option>
+                <option value="neg">Ters Korelasyon: μ=[0,0]', Σ=[4, −2.5; −2.5, 3]</option>
+                <option value="iso">Dairesel: μ=[0,0]', Σ=[3, 0; 0, 3]</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-layout equal">
+          <div class="viz-stage">
+            <svg id="lab3-svg-left" class="viz-svg" viewBox="0 0 460 360" role="img" aria-label="2D dağılımın seçili vektör doğrusu üzerine dik izdüşümü"></svg>
+          </div>
+          <div class="viz-stage">
+            <svg id="lab3-svg-right" class="viz-svg" viewBox="0 0 460 360" role="img" aria-label="Doğrusal formun tek değişkenli normal yoğunluğu ve açısal varyans eğrisi"></svg>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Beklenen Değer E[a'X] = a'μ</span>
+            <span class="figure-value" id="l3-mean">1.342</span>
+            <span class="stat-delta compare">Doğrusal ağırlıklı ortalama</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Varyans Var(a'X) = a'Σa</span>
+            <span class="figure-value" id="l3-var">6.000</span>
+            <span class="stat-delta" id="l3-var-note">Maksimum λ₁ = 6.000 sınırında</span>
+            <div class="stat-bar"><span id="l3-var-bar" style="width: 100%;"></span></div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Standart Sapma √(a'Σa)</span>
+            <span class="figure-value" id="l3-sd">2.449</span>
+            <span class="stat-delta compare">1D çan eğrisi genişliği</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Örneklem İzdüşüm Varyansı</span>
+            <span class="figure-value" id="l3-empvar">5.87</span>
+            <span class="stat-delta">n = 80 nokta için s²(a'x)</span>
+          </div>
+        </div>
+        <p class="source">Not: Sağ alttaki eğri tüm θ ∈ [0°, 180°] açıları için a(θ)'Σa(θ) değerini çizer; tepe noktası daima λ₁, dip noktası λ₂'dir.</p>
+      </figure>
+
+      <!-- MATRİS DOĞRUSAL DÖNÜŞÜMÜ -->
+      <div class="prose-col">
+        <h3>Vektörel Doğrusal Formlar ($\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$) ve Bağımsızlık Koşulu</h3>
+        <p>
+          Birden fazla doğrusal bileşimi aynı anda incelemek için $\mathbf{A} \in \mathbb{R}^{q \times p}$ katsayı matrisi ve $\mathbf{b} \in \mathbb{R}^q$ kaydırma vektörüyle $\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$ dönüşümünü kurarız.
+        </p>
+      </div>
+
+      <div class="math-block accent-compare">
+        <p class="math-title">Teorem 2 · Matris Dönüşümünün Beklentisi, Kovaryansı ve Çapraz Kovaryansı</p>
+        <div class="math-display">
+          $$E[\mathbf{A}\mathbf{X} + \mathbf{b}] = \mathbf{A}\boldsymbol{\mu} + \mathbf{b}$$
+          $$\operatorname{Cov}(\mathbf{A}\mathbf{X} + \mathbf{b}) = E\!\left[\mathbf{A}(\mathbf{X}-\boldsymbol{\mu})(\mathbf{X}-\boldsymbol{\mu})'\mathbf{A}'\right] = \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}'$$
+          $$\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma}) \implies \mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b} \sim N_q(\mathbf{A}\boldsymbol{\mu} + \mathbf{b}, \ \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}')$$
+        </div>
+        <p style="margin-bottom:0;">
+          Benzer biçimde, iki farklı doğrusal form $\mathbf{Y}_1 = \mathbf{A}\mathbf{X}$ ve $\mathbf{Y}_2 = \mathbf{B}\mathbf{X}$ arasındaki çapraz kovaryans matrisi $\operatorname{Cov}(\mathbf{Y}_1, \mathbf{Y}_2) = \mathbf{A}\boldsymbol{\Sigma}\mathbf{B}'$ olur. Normal dağılım altında <strong>$\mathbf{A}\mathbf{X}$ ile $\mathbf{B}\mathbf{X}$'in bağımsız olması için gerek ve yeter koşul $\mathbf{A}\boldsymbol{\Sigma}\mathbf{B}' = \mathbf{0}$ olmasıdır</strong> ($\mathbf{A}$ ve $\mathbf{B}$ satırlarının Öklid anlamında dik olması gerekmez; $\boldsymbol{\Sigma}$-dik olmaları yeterlidir).
+        </p>
+      </div>
+
+      <!-- İNTERAKTİF MATRİS DÖNÜŞÜM HESAPLAYICISI -->
+      <figure class="figure-wrap" aria-label="Vektörel Doğrusal Dönüşüm Hesaplayıcısı">
+        <div class="figure-header">
+          <h3 class="chart-title">Şekil 4 · Etkileşimli $\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$ Hesaplayıcısı ($\boldsymbol{\mu}=[2, -1]', \boldsymbol{\Sigma}=[5, 2; 2, 2]$)</h3>
+          <p class="chart-sub">A matrisinin satırlarını değiştirerek Y₁ ve Y₂ doğrusal formlarının yeni kovaryansını ve bağımsızlığını test edin</p>
+        </div>
+
+        <div class="figure-layout equal">
+          <div class="controls-panel">
+            <div class="btn-row">
+              <button type="button" class="btn chip" onclick="setMatPreset('eigen')">Asal Eksenler V'</button>
+              <button type="button" class="btn chip" onclick="setMatPreset('sigma_ortho')">Σ-Dik Çift [1,0; 2,−5]</button>
+              <button type="button" class="btn chip" onclick="setMatPreset('sum_diff')">Toplam &amp; Fark [1,1; 1,−1]</button>
+            </div>
+
+            <div class="control-group">
+              <span class="ctrl-label">Dönüşüm Matrisi A (2×2)</span>
+              <div class="input-matrix-grid">
+                <div>
+                  <label class="ctrl-label" for="m-a11">a₁₁</label>
+                  <input type="number" id="m-a11" step="0.1" value="1" oninput="updateMatrixCalc()">
+                </div>
+                <div>
+                  <label class="ctrl-label" for="m-a12">a₁₂</label>
+                  <input type="number" id="m-a12" step="0.1" value="0" oninput="updateMatrixCalc()">
+                </div>
+                <div>
+                  <label class="ctrl-label" for="m-a21">a₂₁</label>
+                  <input type="number" id="m-a21" step="0.1" value="2" oninput="updateMatrixCalc()">
+                </div>
+                <div>
+                  <label class="ctrl-label" for="m-a22">a₂₂</label>
+                  <input type="number" id="m-a22" step="0.1" value="-5" oninput="updateMatrixCalc()">
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="ctrl-label">Kaydırma Vektörü b</span>
+              <div class="input-matrix-grid">
+                <div>
+                  <label class="ctrl-label" for="m-b1">b₁</label>
+                  <input type="number" id="m-b1" step="0.5" value="0" oninput="updateMatrixCalc()">
+                </div>
+                <div>
+                  <label class="ctrl-label" for="m-b2">b₂</label>
+                  <input type="number" id="m-b2" step="0.5" value="0" oninput="updateMatrixCalc()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="matrix-equation" style="margin-top:0;">
+              <div class="matrix-box">
+                <span class="matrix-name">E[Y] = Aμ + b</span>
+                <div class="matrix-grid compare" style="grid-template-columns: minmax(4rem, auto);" id="calc-ey">
+                  <span>2.00</span><span>9.00</span>
+                </div>
+              </div>
+              <span class="matrix-op">,</span>
+              <div class="matrix-box">
+                <span class="matrix-name">Cov(Y) = AΣA'</span>
+                <div class="matrix-grid story" id="calc-covy">
+                  <span>5.00</span><span>0.00</span><span>0.00</span><span>30.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Korelasyon Corr(Y₁, Y₂)</span>
+                <span class="figure-value" id="calc-corr">0.000</span>
+                <span class="stat-delta" id="calc-indep">BAĞIMSIZ: Cov(Y₁, Y₂) = 0</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Satırların Öklid İç Çarpımı (a₁'a₂)</span>
+                <span class="figure-value" id="calc-dot">2.00</span>
+                <span class="stat-delta compare" id="calc-dot-note">Dik değil, ancak Σ-dik!</span>
+              </div>
+            </div>
+            <p class="source" style="margin-top: var(--space-md);">
+              Örnek gözlem: a₁=[1, 0]' ve a₂=[2, −5]' vektörleri Öklid anlamında dik olmadığı hâlde (a₁'a₂ = 2 ≠ 0), a₁'Σa₂ = 0 olduğu için Y₁ = X₁ ve Y₂ = 2X₁ − 5X₂ bağımsızdır.
+            </p>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- ============================================================
+         BÖLÜM 04: ÇÖZÜMLÜ SAYISAL ÖRNEK & KENDİNİ SINA
+         ============================================================ -->
+    <section id="bolum-4" class="lecture-section">
+      <p class="section-index">Bölüm 04 · Bütünleşik Çözümlü Örnek ve Kavram Kontrolü</p>
+      <h2>Tam Sayılı Bir Örnek Üzerinden Tüm Kavramların Sentezi</h2>
+
+      <div class="prose-col">
+        <p>
+          $\mathbf{X} = [X_1, X_2]' \sim N_2(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ olmak üzere $\boldsymbol{\mu} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}$ ve $\boldsymbol{\Sigma} = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$ verilsin. Bu klasik matris üzerinde üç temel soruyu adım adım çözelim:
+        </p>
+      </div>
+
+      <div class="math-block">
+        <p class="math-title">Çözümlü Örnek · Adım 1, 2 ve 3</p>
+        <ol class="derivation-steps">
+          <li class="derivation-step">
+            <span class="step-num">01</span>
+            <div>
+              <strong>Spektral Ayrışım ($\boldsymbol{\Sigma} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}'$):</strong>
+              Karakteristik denklem $| \boldsymbol{\Sigma} - \lambda\mathbf{I} | = (5-\lambda)(2-\lambda) - 4 = \lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1) = 0$ buradan $\lambda_1 = 6$ ve $\lambda_2 = 1$ bulunur.
+              <br>
+              $\lambda_1 = 6$ için $(-1)u_1 + 2u_2 = 0 \implies \mathbf{v}_1 = \frac{1}{\sqrt{5}}\begin{bmatrix} 2 \\ 1 \end{bmatrix}$.
+              $\lambda_2 = 1$ için $4u_1 + 2u_2 = 0 \implies \mathbf{v}_2 = \frac{1}{\sqrt{5}}\begin{bmatrix} -1 \\ 2 \end{bmatrix}$.
+              Böylece $\mathbf{V} = \frac{1}{\sqrt{5}}\begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}$ ve $\boldsymbol{\Lambda} = \begin{bmatrix} 6 & 0 \\ 0 & 1 \end{bmatrix}$ elde edilir.
+            </div>
+          </li>
+          <li class="derivation-step">
+            <span class="step-num">02</span>
+            <div>
+              <strong>Mahalanobis Uzaklığı ve $\%95$ Eş-Yoğunluk Elipsi:</strong>
+              $\boldsymbol{\Sigma}^{-1} = \mathbf{V}\boldsymbol{\Lambda}^{-1}\mathbf{V}' = \frac{1}{6}\begin{bmatrix} 2 & -2 \\ -2 & 5 \end{bmatrix}$. Örneğin $\mathbf{x}_0 = \begin{bmatrix} 4 \\ 0 \end{bmatrix}$ noktası için $\mathbf{x}_0 - \boldsymbol{\mu} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$ ve:
+              $$d^2(\mathbf{x}_0) = [2, 1]\,\boldsymbol{\Sigma}^{-1}\begin{bmatrix} 2 \\ 1 \end{bmatrix} = \frac{1}{6}[2, 1]\begin{bmatrix} 2 \\ 1 \end{bmatrix} = \frac{5}{6} \approx 0.833.$$
+              $\chi^2_{2; 0.95} = 5.991 &gt; 0.833$ olduğundan $\mathbf{x}_0$ noktası $\%95$ güven elipsinin oldukça içindedir. Dikkat edin: $\mathbf{x}_0-\boldsymbol{\mu}$ tam $\mathbf{v}_1$ yönünde olduğu için $d^2(\mathbf{x}_0) = \|\mathbf{x}_0-\boldsymbol{\mu}\|^2 / \lambda_1 = 5 / 6$ olarak doğrudan asal eksen formülünden de görülür!
+            </div>
+          </li>
+          <li class="derivation-step">
+            <span class="step-num">03</span>
+            <div>
+              <strong>Doğrusal Formlar ve Bağımsızlık:</strong>
+              $U = 2X_1 + X_2$ ve $W = X_1 - 2X_2$ doğrusal formlarını ele alalım.
+              $U = [2, 1]\mathbf{X}$ için $E[U] = 2(2)+(-1) = 3$ ve $\operatorname{Var}(U) = [2, 1]\boldsymbol{\Sigma}[2, 1]' = 30 \implies U \sim N(3, 30)$.
+              $W = [1, -2]\mathbf{X}$ için $E[W] = 2 - 2(-1) = 4$ ve $\operatorname{Var}(W) = [1, -2]\boldsymbol{\Sigma}[1, -2]' = 5 \implies W \sim N(4, 5)$.
+              İkili kovaryans $\operatorname{Cov}(U, W) = [2, 1]\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}\begin{bmatrix} 1 \\ -2 \end{bmatrix} = [12, 6]\begin{bmatrix} 1 \\ -2 \end{bmatrix} = 0$ olduğundan $U$ ve $W$ <strong>bağımsız</strong> normal değişkenlerdir.
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="prose-col">
+        <h3>Kısa Kavram Kontrolü</h3>
+        <p>6. Hafta kazanımlarını pekiştirmek için aşağıdaki dört soruyu yanıtlayın; her seçimin hemen altında matematiksel gerekçesi görüntülenecektir.</p>
+      </div>
+
+      <div class="quiz-grid" id="quiz-container">
+        <div class="quiz-item">
+          <p class="quiz-q">1. $\mathbf{X} \sim N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ dağılımının kovaryans matrisi özdeğerleri $\lambda_1=9, \lambda_2=4, \lambda_3=1$ ise genelleştirilmiş varyans $|\boldsymbol{\Sigma}|$ kaçtır?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(0, 0, this)">14</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(0, 1, this)">36</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(0, 2, this)">6</button>
+          </div>
+          <div class="quiz-feedback" id="qf-0"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p class="quiz-q">2. $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ için $\mathbf{Y} = \mathbf{V}'(\mathbf{X} - \boldsymbol{\mu})$ dönüşümü yapıldığında $\mathbf{Y}$'nin dağılımı ne olur?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(1, 0, this)">$N_p(\mathbf{0}, \mathbf{I}_p)$</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(1, 1, this)">$N_p(\mathbf{0}, \boldsymbol{\Lambda})$</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(1, 2, this)">$N_p(\boldsymbol{\mu}, \boldsymbol{\Lambda}^{-1})$</button>
+          </div>
+          <div class="quiz-feedback" id="qf-1"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p class="quiz-q">3. Birim uzunluklu $\mathbf{a}$ vektörü ($\|\mathbf{a}\|=1$) boyunca $Y = \mathbf{a}'\mathbf{X}$ doğrusal formunun varyansı hangi yönde en büyük değerini alır?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(2, 0, this)">$\boldsymbol{\mu}$ ortalama vektörü yönünde</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(2, 1, this)">En büyük özdeğer $\lambda_1$'e ait $\mathbf{v}_1$ özvektörü yönünde</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(2, 2, this)">$[1, 1, \dots, 1]'/\sqrt{p}$ eşit ağırlıklı yönde</button>
+          </div>
+          <div class="quiz-feedback" id="qf-2"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p class="quiz-q">4. $\mathbf{X} \sim N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ için $\mathbf{a}'\mathbf{X}$ ve $\mathbf{b}'\mathbf{X}$ doğrusal formlarının bağımsız olması için gerek ve yeter koşul nedir?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(3, 0, this)">$\mathbf{a}'\mathbf{b} = 0$ olması</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(3, 1, this)">$\mathbf{a}'\boldsymbol{\Sigma}\mathbf{b} = 0$ olması</button>
+            <button type="button" class="btn quiz-opt" onclick="checkQuiz(3, 2, this)">$\mathbf{a}'\boldsymbol{\mu} = \mathbf{b}'\boldsymbol{\mu}$ olması</button>
+          </div>
+          <div class="quiz-feedback" id="qf-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>Çok Değişkenli İstatistiksel Analiz · Hafta 06 İnteraktif Ders Materyali</span>
+      <span>Kaynak çerçeve: Johnson &amp; Wichern (Applied Multivariate Statistical Analysis) standart müfredat yapısı</span>
+    </footer>
+  
+    <nav class="ms-week-pager" aria-label="Haftalar arası geçiş">
+      <a href="hafta-05.html" class="ms-pager-btn">⬅️ Hafta 5</a>
+      <a href="index.html" class="ms-pager-btn">📚 Ders Ana Sayfası</a>
+      <a href="hafta-07.html" class="ms-pager-btn is-primary">Hafta 7 ➡️</a>
+    </nav>
+  </main>
+
+  <script>
+    // =========================================================================
+    // YARDIMCI MATEMATİK VE SVG FONKSİYONLARI
+    // =========================================================================
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        for (const k of Object.keys(attrs)) {
+          el.setAttribute(k, String(attrs[k]));
+        }
+      }
+      if (text !== undefined) {
+        el.textContent = text;
+      }
+      return el;
+    }
+
+    // Seeded deterministic PRNG + Box-Muller normal generator
+    function createRng(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return (s + 0.5) / 4294967296;
+      };
+    }
+
+    function generateStandardNormals(n, seed) {
+      const rng = createRng(seed);
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const u1 = Math.max(1e-9, rng());
+        const u2 = rng();
+        const r = Math.sqrt(-2 * Math.log(u1));
+        const theta = 2 * Math.PI * u2;
+        pts.push([r * Math.cos(theta), r * Math.sin(theta)]);
+      }
+      return pts;
+    }
+
+    // 2x2 symmetric eigen-decomposition: [s11, s12; s12, s22]
+    function eigen2x2(s11, s22, s12) {
+      const halfTr = 0.5 * (s11 + s22);
+      const diff = 0.5 * (s11 - s22);
+      const disc = Math.sqrt(diff * diff + s12 * s12);
+      const l1 = halfTr + disc;
+      const l2 = Math.max(1e-6, halfTr - disc);
+      let phi = 0;
+      if (Math.abs(s12) > 1e-10 || Math.abs(s11 - s22) > 1e-10) {
+        phi = 0.5 * Math.atan2(2 * s12, s11 - s22);
+      }
+      const c = Math.cos(phi);
+      const s = Math.sin(phi);
+      return {
+        l1: l1,
+        l2: l2,
+        phi: phi,
+        v1: [c, s],
+        v2: [-s, c]
+      };
+    }
+
+    function fmt(val, digits) {
+      const d = digits === undefined ? 2 : digits;
+      const fixed = Number(val).toFixed(d);
+      return fixed === `-0.00` || fixed === `-0.0` || fixed === `-0.000` ? fixed.slice(1) : fixed;
+    }
+
+    function fmtSigned(val, digits) {
+      const s = fmt(val, digits);
+      return val > 0.0001 ? `+${s}` : s;
+    }
+
+    // =========================================================================
+    // LAB 1: N_2(mu, Sigma) EŞ-YOĞUNLUK ELİPSLERİ
+    // =========================================================================
+    let lab1Normals = generateStandardNormals(150, 4206);
+    let lab1Seed = 4206;
+
+    function getLab1Params() {
+      const mu1El = document.getElementById(`l1-mu1`);
+      const mu2El = document.getElementById(`l1-mu2`);
+      const s1El = document.getElementById(`l1-s1`);
+      const s2El = document.getElementById(`l1-s2`);
+      const rhoEl = document.getElementById(`l1-rho`);
+      const confEl = document.getElementById(`l1-conf`);
+      if (!mu1El || !mu2El || !s1El || !s2El || !rhoEl || !confEl) return null;
+      return {
+        mu1: parseFloat(mu1El.value),
+        mu2: parseFloat(mu2El.value),
+        s1: parseFloat(s1El.value),
+        s2: parseFloat(s2El.value),
+        rho: parseFloat(rhoEl.value),
+        conf: parseFloat(confEl.value)
+      };
+    }
+
+    function applyLab1Preset(kind) {
+      const mu1 = document.getElementById(`l1-mu1`);
+      const mu2 = document.getElementById(`l1-mu2`);
+      const s1 = document.getElementById(`l1-s1`);
+      const s2 = document.getElementById(`l1-s2`);
+      const rho = document.getElementById(`l1-rho`);
+      if (!mu1 || !mu2 || !s1 || !s2 || !rho) return;
+      if (kind === `iso`) {
+        mu1.value = 0; mu2.value = 0; s1.value = 1.5; s2.value = 1.5; rho.value = 0;
+      } else if (kind === `pos`) {
+        mu1.value = 0.4; mu2.value = 0.2; s1.value = 1.85; s2.value = 1.25; rho.value = 0.78;
+      } else {
+        mu1.value = -0.3; mu2.value = 0.3; s1.value = 1.7; s2.value = 1.4; rho.value = -0.75;
+      }
+      updateLab1();
+    }
+
+    function resampleLab1() {
+      lab1Seed += 137;
+      lab1Normals = generateStandardNormals(150, lab1Seed);
+      updateLab1();
+    }
+
+    function updateLab1() {
+      const p = getLab1Params();
+      if (!p) return;
+
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`l1-mu1-val`, fmt(p.mu1, 1));
+      setTxt(`l1-mu2-val`, fmt(p.mu2, 1));
+      setTxt(`l1-s1-val`, fmt(p.s1, 2));
+      setTxt(`l1-s2-val`, fmt(p.s2, 2));
+      setTxt(`l1-rho-val`, fmtSigned(p.rho, 2));
+
+      const s11 = p.s1 * p.s1;
+      const s22 = p.s2 * p.s2;
+      const s12 = p.rho * p.s1 * p.s2;
+      const det = s11 * s22 * (1 - p.rho * p.rho);
+      const tr = s11 + s22;
+      const condSd = p.s1 * Math.sqrt(1 - p.rho * p.rho);
+      const cSqFocus = -2 * Math.log(1 - p.conf);
+
+      setTxt(`l1-det`, fmt(det, 2));
+      setTxt(`l1-tr`, fmt(tr, 2));
+      setTxt(`l1-cond`, fmt(condSd, 2));
+
+      const svg = document.getElementById(`lab1-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      // Coordinate system: x1, x2 in [-7.5, 7.5]
+      const W = 640, H = 460;
+      const padL = 50, padR = 24, padT = 24, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const domMin = -7.5, domMax = 7.5;
+      const sx = function (x) { return padL + ((x - domMin) / (domMax - domMin)) * plotW; };
+      const sy = function (y) { return padT + ((domMax - y) / (domMax - domMin)) * plotH; };
+
+      // Gridlines
+      for (let t = -6; t <= 6; t += 2) {
+        const xPx = sx(t);
+        const yPx = sy(t);
+        svg.appendChild(svgEl(`line`, {
+          x1: xPx, y1: padT, x2: xPx, y2: padT + plotH,
+          class: t === 0 ? `baseline` : `gridline`
+        }));
+        svg.appendChild(svgEl(`line`, {
+          x1: padL, y1: yPx, x2: padL + plotW, y2: yPx,
+          class: t === 0 ? `baseline` : `gridline`
+        }));
+        svg.appendChild(svgEl(`text`, {
+          x: xPx, y: padT + plotH + 18, 'text-anchor': `middle`, class: `axis-tick`
+        }, String(t)));
+        svg.appendChild(svgEl(`text`, {
+          x: padL - 10, y: yPx + 4, 'text-anchor': `end`, class: `axis-tick`
+        }, String(t)));
+      }
+      svg.appendChild(svgEl(`text`, {
+        x: padL + plotW, y: padT + plotH + 34, 'text-anchor': `end`, class: `label-ink`
+      }, `X₁`));
+      svg.appendChild(svgEl(`text`, {
+        x: padL - 12, y: padT + 10, 'text-anchor': `end`, class: `label-ink`
+      }, `X₂`));
+
+      const eig = eigen2x2(s11, s22, s12);
+
+      // Helper to build ellipse path for chi2 = c2
+      function ellipsePath(c2) {
+        const c = Math.sqrt(c2);
+        const r1 = c * Math.sqrt(eig.l1);
+        const r2 = c * Math.sqrt(eig.l2);
+        let d = ``;
+        const steps = 90;
+        for (let i = 0; i <= steps; i++) {
+          const ang = (i / steps) * 2 * Math.PI;
+          const vx = p.mu1 + r1 * Math.cos(ang) * eig.v1[0] + r2 * Math.sin(ang) * eig.v2[0];
+          const vy = p.mu2 + r1 * Math.cos(ang) * eig.v1[1] + r2 * Math.sin(ang) * eig.v2[1];
+          d += (i === 0 ? `M` : `L`) + fmt(sx(vx), 1) + ` ` + fmt(sy(vy), 1) + ` `;
+        }
+        return d + `Z`;
+      }
+
+      // Context ellipses (other levels)
+      const levels = [
+        { prob: 0.50, c2: 1.3863, name: `%50` },
+        { prob: 0.90, c2: 4.6052, name: `%90` },
+        { prob: 0.95, c2: 5.9915, name: `%95` }
+      ];
+      levels.forEach(function (lv) {
+        const isFocus = Math.abs(lv.prob - p.conf) < 0.01;
+        svg.appendChild(svgEl(`path`, {
+          d: ellipsePath(lv.c2),
+          class: isFocus ? `series-compare` : `series-context`
+        }));
+      });
+
+      // Sample scatter points via Cholesky
+      const L21 = p.rho * p.s2;
+      const L22 = p.s2 * Math.sqrt(1 - p.rho * p.rho);
+      const invFactor = 1 / (1 - p.rho * p.rho);
+      let insideCount = 0;
+
+      lab1Normals.forEach(function (z) {
+        const x1 = p.mu1 + p.s1 * z[0];
+        const x2 = p.mu2 + L21 * z[0] + L22 * z[1];
+        const u1 = (x1 - p.mu1) / p.s1;
+        const u2 = (x2 - p.mu2) / p.s2;
+        const d2 = invFactor * (u1 * u1 - 2 * p.rho * u1 * u2 + u2 * u2);
+        const inside = d2 <= cSqFocus;
+        if (inside) insideCount++;
+
+        const cx = sx(x1);
+        const cy = sy(x2);
+        if (cx >= padL && cx <= padL + plotW && cy >= padT && cy <= padT + plotH) {
+          svg.appendChild(svgEl(`circle`, {
+            cx: fmt(cx, 1),
+            cy: fmt(cy, 1),
+            r: inside ? 3.1 : 4.2,
+            fill: inside ? `var(--data-2)` : `var(--data-1)`,
+            opacity: inside ? 0.62 : 0.92
+          }));
+        }
+      });
+
+      // Mean marker + direct label
+      const mx = sx(p.mu1);
+      const my = sy(p.mu2);
+      svg.appendChild(svgEl(`line`, { x1: mx - 7, y1: my, x2: mx + 7, y2: my, stroke: `var(--on-surface)`, 'stroke-width': 2 }));
+      svg.appendChild(svgEl(`line`, { x1: mx, y1: my - 7, x2: mx, y2: my + 7, stroke: `var(--on-surface)`, 'stroke-width': 2 }));
+      svg.appendChild(svgEl(`text`, { x: mx + 10, y: my - 8, class: `label-ink` }, `μ`));
+
+      // Direct contour label on focus ellipse
+      const cFocus = Math.sqrt(cSqFocus);
+      const lx = p.mu1 + cFocus * Math.sqrt(eig.l1) * eig.v1[0];
+      const ly = p.mu2 + cFocus * Math.sqrt(eig.l1) * eig.v1[1];
+      svg.appendChild(svgEl(`text`, {
+        x: Math.min(padL + plotW - 60, Math.max(padL + 10, sx(lx) + 6)),
+        y: Math.min(padT + plotH - 10, Math.max(padT + 16, sy(ly) - 6)),
+        class: `label-compare`
+      }, `${Math.round(p.conf * 100)}% elipsi`));
+
+      // Stats update
+      const pct = (insideCount / 150) * 100;
+      setTxt(`l1-inside`, `${insideCount} / 150`);
+      setTxt(`l1-inside-pct`, `Gözlenen: %${fmt(pct, 1)} (Kuramsal: %${Math.round(p.conf * 100)})`);
+      const bar = document.getElementById(`l1-inside-bar`);
+      if (bar) bar.style.width = `${pct}%`;
+
+      // Interactive pointer probe
+      const probeOverlay = svgEl(`rect`, {
+        x: padL, y: padT, width: plotW, height: plotH,
+        fill: `transparent`, style: `cursor: crosshair;`
+      });
+      const probeRing = svgEl(`circle`, {
+        cx: mx, cy: my, r: 5, fill: `none`, stroke: `var(--on-surface)`, 'stroke-width': 1.5, opacity: 0
+      });
+      svg.appendChild(probeRing);
+      svg.appendChild(probeOverlay);
+
+      function handleProbe(evt) {
+        const rect = svg.getBoundingClientRect();
+        const ptX = ((evt.clientX - rect.left) / rect.width) * W;
+        const ptY = ((evt.clientY - rect.top) / rect.height) * H;
+        const x1 = domMin + ((ptX - padL) / plotW) * (domMax - domMin);
+        const x2 = domMax - ((ptY - padT) / plotH) * (domMax - domMin);
+        const euclid = Math.hypot(x1 - p.mu1, x2 - p.mu2);
+        const u1 = (x1 - p.mu1) / p.s1;
+        const u2 = (x2 - p.mu2) / p.s2;
+        const d2 = invFactor * (u1 * u1 - 2 * p.rho * u1 * u2 + u2 * u2);
+        const dens = (1 / (2 * Math.PI * Math.sqrt(det))) * Math.exp(-0.5 * d2);
+
+        probeRing.setAttribute(`cx`, fmt(ptX, 1));
+        probeRing.setAttribute(`cy`, fmt(ptY, 1));
+        probeRing.setAttribute(`opacity`, `1`);
+
+        const probeEl = document.getElementById(`lab1-probe`);
+        if (probeEl) {
+          probeEl.innerHTML =
+            `<span>İmleç:</span>` +
+            `<span><strong>x</strong> = (${fmt(x1, 2)}, ${fmt(x2, 2)})</span>` +
+            `<span>Öklid ||x−μ|| = <strong>${fmt(euclid, 2)}</strong></span>` +
+            `<span>Mahalanobis d² = <strong>${fmt(d2, 2)}</strong></span>` +
+            `<span>Yoğunluk f(x) = <strong>${dens.toFixed(4)}</strong></span>`;
+        }
+      }
+      probeOverlay.addEventListener(`mousemove`, handleProbe);
+      probeOverlay.addEventListener(`click`, handleProbe);
+      probeOverlay.addEventListener(`mouseleave`, function () {
+        probeRing.setAttribute(`opacity`, `0`);
+      });
+    }
+
+    // =========================================================================
+    // LAB 2: SPEKTRAL AYRIŞIM & EKSEN DÖNÜŞÜMÜ
+    // =========================================================================
+    const lab2BaseZ = generateStandardNormals(70, 991);
+    let lab2Mode = `X`;
+    let lab2Anim = { angle: 0, sx: 1, sy: 1 };
+    let lab2Raf = null;
+
+    function getLab2Cov() {
+      const s11El = document.getElementById(`l2-s11`);
+      const s22El = document.getElementById(`l2-s22`);
+      const s12El = document.getElementById(`l2-s12`);
+      if (!s11El || !s22El || !s12El) return { s11: 5, s22: 2, s12: 2 };
+      const s11 = parseFloat(s11El.value);
+      const s22 = parseFloat(s22El.value);
+      const maxCov = 0.92 * Math.sqrt(s11 * s22);
+      s12El.min = (-maxCov).toFixed(2);
+      s12El.max = (maxCov).toFixed(2);
+      let s12 = parseFloat(s12El.value);
+      if (s12 > maxCov) { s12 = maxCov; s12El.value = s12.toFixed(2); }
+      if (s12 < -maxCov) { s12 = -maxCov; s12El.value = s12.toFixed(2); }
+      return { s11: s11, s22: s22, s12: s12 };
+    }
+
+    function applyLab2Preset(s11, s22, s12) {
+      const e11 = document.getElementById(`l2-s11`);
+      const e22 = document.getElementById(`l2-s22`);
+      const e12 = document.getElementById(`l2-s12`);
+      if (!e11 || !e22 || !e12) return;
+      e11.value = s11;
+      e22.value = s22;
+      const maxCov = 0.92 * Math.sqrt(s11 * s22);
+      e12.min = (-maxCov).toFixed(2);
+      e12.max = (maxCov).toFixed(2);
+      e12.value = s12;
+      updateLab2Params();
+    }
+
+    function setLab2Mode(mode) {
+      lab2Mode = mode;
+      [`X`, `Y`, `Z`].forEach(function (m) {
+        const b = document.getElementById(`mode-btn-${m}`);
+        if (b) {
+          if (m === mode) b.classList.add(`active`);
+          else b.classList.remove(`active`);
+        }
+      });
+
+      const cov = getLab2Cov();
+      const eig = eigen2x2(cov.s11, cov.s22, cov.s12);
+      const target = {
+        angle: mode === `X` ? 0 : -eig.phi,
+        sx: mode === `Z` ? 1 / Math.sqrt(eig.l1) : 1,
+        sy: mode === `Z` ? 1 / Math.sqrt(eig.l2) : 1
+      };
+
+      const reduceMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      if (reduceMotion) {
+        lab2Anim = target;
+        drawLab2();
+        return;
+      }
+
+      if (lab2Raf) cancelAnimationFrame(lab2Raf);
+      const start = { angle: lab2Anim.angle, sx: lab2Anim.sx, sy: lab2Anim.sy };
+      const t0 = performance.now();
+      const dur = 380;
+
+      function tick(now) {
+        const u = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - u, 3);
+        lab2Anim.angle = start.angle + (target.angle - start.angle) * ease;
+        lab2Anim.sx = start.sx + (target.sx - start.sx) * ease;
+        lab2Anim.sy = start.sy + (target.sy - start.sy) * ease;
+        drawLab2();
+        if (u < 1) {
+          lab2Raf = requestAnimationFrame(tick);
+        }
+      }
+      lab2Raf = requestAnimationFrame(tick);
+    }
+
+    function updateLab2Params() {
+      const cov = getLab2Cov();
+      const eig = eigen2x2(cov.s11, cov.s22, cov.s12);
+      lab2Anim = {
+        angle: lab2Mode === `X` ? 0 : -eig.phi,
+        sx: lab2Mode === `Z` ? 1 / Math.sqrt(eig.l1) : 1,
+        sy: lab2Mode === `Z` ? 1 / Math.sqrt(eig.l2) : 1
+      };
+
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`l2-s11-val`, fmt(cov.s11, 2));
+      setTxt(`l2-s22-val`, fmt(cov.s22, 2));
+      setTxt(`l2-s12-val`, fmtSigned(cov.s12, 2));
+
+      const tr = cov.s11 + cov.s22;
+      const det = cov.s11 * cov.s22 - cov.s12 * cov.s12;
+      const share1 = (eig.l1 / tr) * 100;
+      const share2 = (eig.l2 / tr) * 100;
+
+      setTxt(`l2-lam1`, fmt(eig.l1, 3));
+      setTxt(`l2-lam2`, fmt(eig.l2, 3));
+      setTxt(`l2-share1`, `Varyans payı: %${fmt(share1, 1)}`);
+      setTxt(`l2-share2`, `Varyans payı: %${fmt(share2, 1)}`);
+      const b1 = document.getElementById(`l2-bar1`);
+      const b2 = document.getElementById(`l2-bar2`);
+      if (b1) b1.style.width = `${share1}%`;
+      if (b2) b2.style.width = `${share2}%`;
+
+      setTxt(`l2-tr-chk`, fmt(tr, 2));
+      setTxt(`l2-det-chk`, fmt(det, 2));
+      const dot = eig.v1[0] * eig.v2[0] + eig.v1[1] * eig.v2[1];
+      setTxt(`l2-ortho-chk`, fmt(dot, 4));
+
+      // Update live matrices
+      function fillMat(id, vals) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = vals.map(function (v) { return `<span>${v}</span>`; }).join(``);
+      }
+      fillMat(`mat-sigma`, [fmt(cov.s11, 2), fmt(cov.s12, 2), fmt(cov.s12, 2), fmt(cov.s22, 2)]);
+      fillMat(`mat-v`, [fmt(eig.v1[0], 3), fmt(eig.v2[0], 3), fmt(eig.v1[1], 3), fmt(eig.v2[1], 3)]);
+      fillMat(`mat-lambda`, [fmt(eig.l1, 3), `0.000`, `0.000`, fmt(eig.l2, 3)]);
+      fillMat(`mat-vt`, [fmt(eig.v1[0], 3), fmt(eig.v1[1], 3), fmt(eig.v2[0], 3), fmt(eig.v2[1], 3)]);
+      fillMat(`mat-sigmainv`, [
+        fmt(cov.s22 / det, 3), fmt(-cov.s12 / det, 3),
+        fmt(-cov.s12 / det, 3), fmt(cov.s11 / det, 3)
+      ]);
+
+      drawLab2();
+    }
+
+    function drawLab2() {
+      const svg = document.getElementById(`lab2-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const cov = getLab2Cov();
+      const eig = eigen2x2(cov.s11, cov.s22, cov.s12);
+      const W = 640, H = 440;
+      const padL = 48, padR = 24, padT = 24, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Keep aspect ratio 1:1 centered at (0,0)
+      const range = 7.2;
+      const scalePx = Math.min(plotW, plotH) / (2 * range);
+      const cx0 = padL + plotW / 2;
+      const cy0 = padT + plotH / 2;
+      const sx = function (x) { return cx0 + x * scalePx; };
+      const sy = function (y) { return cy0 - y * scalePx; };
+
+      // Background grid
+      for (let t = -6; t <= 6; t += 2) {
+        svg.appendChild(svgEl(`line`, {
+          x1: sx(t), y1: padT, x2: sx(t), y2: padT + plotH,
+          class: t === 0 ? `baseline` : `gridline`
+        }));
+        svg.appendChild(svgEl(`line`, {
+          x1: padL, y1: sy(t), x2: padL + plotW, y2: sy(t),
+          class: t === 0 ? `baseline` : `gridline`
+        }));
+        if (t !== 0) {
+          svg.appendChild(svgEl(`text`, { x: sx(t), y: cy0 + 15, 'text-anchor': `middle`, class: `axis-tick` }, String(t)));
+          svg.appendChild(svgEl(`text`, { x: cx0 - 8, y: sy(t) + 4, 'text-anchor': `end`, class: `axis-tick` }, String(t)));
+        }
+      }
+
+      const axisLabels = lab2Mode === `X` ? [`X̃₁`, `X̃₂`] : (lab2Mode === `Y` ? [`Y₁ (v₁ ekseni)`, `Y₂ (v₂ ekseni)`] : [`Z₁`, `Z₂`]);
+      svg.appendChild(svgEl(`text`, { x: padL + plotW - 4, y: cy0 - 8, 'text-anchor': `end`, class: `label-ink` }, axisLabels[0]));
+      svg.appendChild(svgEl(`text`, { x: cx0 + 8, y: padT + 14, 'text-anchor': `start`, class: `label-ink` }, axisLabels[1]));
+
+      // Transform a point (x, y) in centered X space via current animation state
+      const ca = Math.cos(lab2Anim.angle);
+      const sa = Math.sin(lab2Anim.angle);
+      function transformPt(x, y) {
+        const xr = ca * x - sa * y;
+        const yr = sa * x + ca * y;
+        return [xr * lab2Anim.sx, yr * lab2Anim.sy];
+      }
+
+      // 95% confidence ellipse (c = sqrt(5.9915))
+      const c95 = Math.sqrt(5.9915);
+      const r1 = c95 * Math.sqrt(eig.l1);
+      const r2 = c95 * Math.sqrt(eig.l2);
+      let d95 = ``;
+      for (let i = 0; i <= 90; i++) {
+        const a = (i / 90) * 2 * Math.PI;
+        const ox = r1 * Math.cos(a) * eig.v1[0] + r2 * Math.sin(a) * eig.v2[0];
+        const oy = r1 * Math.cos(a) * eig.v1[1] + r2 * Math.sin(a) * eig.v2[1];
+        const tp = transformPt(ox, oy);
+        d95 += (i === 0 ? `M` : `L`) + fmt(sx(tp[0]), 1) + ` ` + fmt(sy(tp[1]), 1) + ` `;
+      }
+      d95 += `Z`;
+      svg.appendChild(svgEl(`path`, { d: d95, class: `series-context` }));
+
+      // 1-sigma ellipse (c = 1)
+      let d1 = ``;
+      for (let i = 0; i <= 90; i++) {
+        const a = (i / 90) * 2 * Math.PI;
+        const ox = Math.sqrt(eig.l1) * Math.cos(a) * eig.v1[0] + Math.sqrt(eig.l2) * Math.sin(a) * eig.v2[0];
+        const oy = Math.sqrt(eig.l1) * Math.cos(a) * eig.v1[1] + Math.sqrt(eig.l2) * Math.sin(a) * eig.v2[1];
+        const tp = transformPt(ox, oy);
+        d1 += (i === 0 ? `M` : `L`) + fmt(sx(tp[0]), 1) + ` ` + fmt(sy(tp[1]), 1) + ` `;
+      }
+      d1 += `Z`;
+      svg.appendChild(svgEl(`path`, { d: d1, class: `series-compare` }));
+
+      // Scatter points generated in principal coordinates: y1 = sqrt(l1)*z1, y2 = sqrt(l2)*z2
+      lab2BaseZ.forEach(function (z) {
+        const y1 = Math.sqrt(eig.l1) * z[0];
+        const y2 = Math.sqrt(eig.l2) * z[1];
+        const ox = y1 * eig.v1[0] + y2 * eig.v2[0];
+        const oy = y1 * eig.v1[1] + y2 * eig.v2[1];
+        const tp = transformPt(ox, oy);
+        svg.appendChild(svgEl(`circle`, {
+          cx: fmt(sx(tp[0]), 1),
+          cy: fmt(sy(tp[1]), 1),
+          r: 2.8,
+          fill: `var(--on-surface)`,
+          opacity: 0.35
+        }));
+      });
+
+      // Eigenvector arrows (length = c95 * sqrt(lambda_i) or 1-sigma? Using sqrt(lambda_i)*1.3 for clear visibility)
+      const len1 = Math.sqrt(eig.l1);
+      const len2 = Math.sqrt(eig.l2);
+      const p1End = transformPt(len1 * eig.v1[0], len1 * eig.v1[1]);
+      const p2End = transformPt(len2 * eig.v2[0], len2 * eig.v2[1]);
+
+      // Arrow marker defs
+      const defs = svgEl(`defs`);
+      function makeMarker(id, colorVar) {
+        const m = svgEl(`marker`, {
+          id: id, viewBox: `0 0 10 10`, refX: `8`, refY: `5`,
+          markerWidth: `6`, markerHeight: `6`, orient: `auto-start-reverse`
+        });
+        m.appendChild(svgEl(`path`, { d: `M 0 1 L 10 5 L 0 9 z`, fill: colorVar }));
+        return m;
+      }
+      defs.appendChild(makeMarker(`arr-story`, `var(--data-1)`));
+      defs.appendChild(makeMarker(`arr-compare`, `var(--data-2)`));
+      svg.appendChild(defs);
+
+      svg.appendChild(svgEl(`line`, {
+        x1: sx(0), y1: sy(0), x2: sx(p1End[0]), y2: sy(p1End[1]),
+        class: `series-story`, 'marker-end': `url(#arr-story)`
+      }));
+      svg.appendChild(svgEl(`line`, {
+        x1: sx(0), y1: sy(0), x2: sx(p2End[0]), y2: sy(p2End[1]),
+        class: `series-compare`, 'marker-end': `url(#arr-compare)`
+      }));
+
+      const lbl1 = lab2Mode === `Z` ? `√λ₁→1 (Z₁)` : `√λ₁·v₁ (${fmt(len1, 2)})`;
+      const lbl2 = lab2Mode === `Z` ? `√λ₂→1 (Z₂)` : `√λ₂·v₂ (${fmt(len2, 2)})`;
+
+      svg.appendChild(svgEl(`text`, {
+        x: sx(p1End[0]) + 8,
+        y: sy(p1End[1]) - 6,
+        class: `label-story`
+      }, lbl1));
+      svg.appendChild(svgEl(`text`, {
+        x: sx(p2End[0]) + 8,
+        y: sy(p2End[1]) - 6,
+        class: `label-compare`
+      }, lbl2));
+    }
+
+    // =========================================================================
+    // LAB 3: DOĞRUSAL İZDÜŞÜM a'X VE AÇISAL VARYANS
+    // =========================================================================
+    const lab3Z = generateStandardNormals(80, 7711);
+
+    function getLab3Scenario() {
+      const sel = document.getElementById(`l3-cov-preset`);
+      const v = sel ? sel.value : `lecture`;
+      if (v === `neg`) {
+        return { mu: [0, 0], s11: 4, s22: 3, s12: -2.5 };
+      }
+      if (v === `iso`) {
+        return { mu: [0, 0], s11: 3, s22: 3, s12: 0 };
+      }
+      return { mu: [1, 1], s11: 5, s22: 2, s12: 2 };
+    }
+
+    function setLab3Angle(deg) {
+      const sl = document.getElementById(`l3-theta`);
+      if (!sl) return;
+      sl.value = deg;
+      updateLab3();
+    }
+
+    function setLab3ToEigen(which) {
+      const sc = getLab3Scenario();
+      const eig = eigen2x2(sc.s11, sc.s22, sc.s12);
+      let deg = (eig.phi * 180) / Math.PI;
+      if (which === 2) deg += 90;
+      while (deg < 0) deg += 180;
+      while (deg > 180) deg -= 180;
+      setLab3Angle(deg.toFixed(1));
+    }
+
+    function updateLab3Preset() {
+      updateLab3();
+    }
+
+    function updateLab3() {
+      const sl = document.getElementById(`l3-theta`);
+      if (!sl) return;
+      const deg = parseFloat(sl.value);
+      const rad = (deg * Math.PI) / 180;
+      const a1 = Math.cos(rad);
+      const a2 = Math.sin(rad);
+
+      const sc = getLab3Scenario();
+      const eig = eigen2x2(sc.s11, sc.s22, sc.s12);
+
+      const meanY = a1 * sc.mu[0] + a2 * sc.mu[1];
+      const varY = a1 * a1 * sc.s11 + 2 * a1 * a2 * sc.s12 + a2 * a2 * sc.s22;
+      const sdY = Math.sqrt(varY);
+
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+      setTxt(`l3-theta-val`, `${fmt(deg, 1)}° · a = [${fmt(a1, 3)}, ${fmt(a2, 3)}]'`);
+      setTxt(`l3-mean`, fmt(meanY, 3));
+      setTxt(`l3-var`, fmt(varY, 3));
+      setTxt(`l3-sd`, fmt(sdY, 3));
+
+      const ratio = eig.l1 > eig.l2 ? ((varY - eig.l2) / (eig.l1 - eig.l2)) * 100 : 100;
+      const bar = document.getElementById(`l3-var-bar`);
+      if (bar) bar.style.width = `${Math.max(4, Math.min(100, ratio))}%`;
+      setTxt(`l3-var-note`, `Aralık: [λ₂=${fmt(eig.l2, 2)}, λ₁=${fmt(eig.l1, 2)}]`);
+
+      // Generate sample points from N_2(mu, Sigma) via spectral factors
+      const pts = lab3Z.map(function (z) {
+        const y1 = Math.sqrt(eig.l1) * z[0];
+        const y2 = Math.sqrt(eig.l2) * z[1];
+        return [
+          sc.mu[0] + y1 * eig.v1[0] + y2 * eig.v2[0],
+          sc.mu[1] + y1 * eig.v1[1] + y2 * eig.v2[1]
+        ];
+      });
+      const proj = pts.map(function (pt) { return a1 * pt[0] + a2 * pt[1]; });
+      const empMean = proj.reduce(function (s, v) { return s + v; }, 0) / proj.length;
+      const empVar = proj.reduce(function (s, v) { return s + (v - empMean) * (v - empMean); }, 0) / (proj.length - 1);
+      setTxt(`l3-empvar`, fmt(empVar, 2));
+
+      // --- LEFT SVG: 2D Projection onto line spanned by a ---
+      const svgL = document.getElementById(`lab3-svg-left`);
+      if (svgL) {
+        svgL.innerHTML = ``;
+        const W = 460, H = 360;
+        const pad = 34;
+        const range = 7.0;
+        const scalePx = Math.min(W - 2 * pad, H - 2 * pad) / (2 * range);
+        const cx = W / 2, cy = H / 2;
+        const sx = function (x) { return cx + x * scalePx; };
+        const sy = function (y) { return cy - y * scalePx; };
+
+        for (let t = -6; t <= 6; t += 2) {
+          svgL.appendChild(svgEl(`line`, { x1: sx(t), y1: pad, x2: sx(t), y2: H - pad, class: t === 0 ? `baseline` : `gridline` }));
+          svgL.appendChild(svgEl(`line`, { x1: pad, y1: sy(t), x2: W - pad, y2: sy(t), class: t === 0 ? `baseline` : `gridline` }));
+        }
+
+        // 95% ellipse
+        const c95 = Math.sqrt(5.9915);
+        let d95 = ``;
+        for (let i = 0; i <= 80; i++) {
+          const t = (i / 80) * 2 * Math.PI;
+          const x = sc.mu[0] + c95 * Math.sqrt(eig.l1) * Math.cos(t) * eig.v1[0] + c95 * Math.sqrt(eig.l2) * Math.sin(t) * eig.v2[0];
+          const y = sc.mu[1] + c95 * Math.sqrt(eig.l1) * Math.cos(t) * eig.v1[1] + c95 * Math.sqrt(eig.l2) * Math.sin(t) * eig.v2[1];
+          d95 += (i === 0 ? `M` : `L`) + fmt(sx(x), 1) + ` ` + fmt(sy(y), 1) + ` `;
+        }
+        svgL.appendChild(svgEl(`path`, { d: d95 + `Z`, class: `series-context` }));
+
+        // Line spanned by vector a through origin
+        const lineR = 6.5;
+        svgL.appendChild(svgEl(`line`, {
+          x1: sx(-lineR * a1), y1: sy(-lineR * a2),
+          x2: sx(lineR * a1), y2: sy(lineR * a2),
+          class: `series-story`, 'stroke-opacity': `0.85`
+        }));
+
+        // Orthogonal projection lines & projected dots (first 30 pts for visual clarity, all 80 dots on line)
+        pts.forEach(function (pt, idx) {
+          const val = proj[idx];
+          const px = val * a1;
+          const py = val * a2;
+          if (idx < 28) {
+            svgL.appendChild(svgEl(`line`, {
+              x1: fmt(sx(pt[0]), 1), y1: fmt(sy(pt[1]), 1),
+              x2: fmt(sx(px), 1), y2: fmt(sy(py), 1),
+              stroke: `var(--data-context)`, 'stroke-width': 1, 'stroke-dasharray': `2 2`
+            }));
+          }
+          svgL.appendChild(svgEl(`circle`, {
+            cx: fmt(sx(pt[0]), 1), cy: fmt(sy(pt[1]), 1), r: 2.3,
+            fill: `var(--data-2)`, opacity: 0.45
+          }));
+          svgL.appendChild(svgEl(`circle`, {
+            cx: fmt(sx(px), 1), cy: fmt(sy(py), 1), r: 3.1,
+            fill: `var(--data-1)`, opacity: 0.85
+          }));
+        });
+
+        // Unit vector a arrow
+        svgL.appendChild(svgEl(`line`, {
+          x1: sx(0), y1: sy(0), x2: sx(2.2 * a1), y2: sy(2.2 * a2),
+          stroke: `var(--on-surface)`, 'stroke-width': 2.5
+        }));
+        svgL.appendChild(svgEl(`circle`, { cx: sx(2.2 * a1), cy: sy(2.2 * a2), r: 4, fill: `var(--on-surface)` }));
+        svgL.appendChild(svgEl(`text`, {
+          x: sx(2.5 * a1) + 6, y: sy(2.5 * a2) - 4, class: `label-story`
+        }, `a(θ)`));
+      }
+
+      // --- RIGHT SVG: Top = 1D Normal N(a'mu, a'Sigma a), Bottom = Angular Variance curve ---
+      const svgR = document.getElementById(`lab3-svg-right`);
+      if (svgR) {
+        svgR.innerHTML = ``;
+        const W = 460, H = 360;
+        const padL = 44, padR = 20;
+
+        // Top panel: 1D Normal PDF (y in [22, 165])
+        const topY0 = 22, topY1 = 158;
+        const yMin = -7, yMax = 7;
+        const sx1D = function (v) { return padL + ((v - yMin) / (yMax - yMin)) * (W - padL - padR); };
+        const pdfMax = 0.48;
+
+        svgR.appendChild(svgEl(`text`, { x: padL, y: 15, class: `label-ink` }, `1D Yoğunluk: Y = a'X ~ N(${fmt(meanY, 2)}, ${fmt(varY, 2)})`));
+        svgR.appendChild(svgEl(`line`, { x1: padL, y1: topY1, x2: W - padR, y2: topY1, class: `baseline` }));
+
+        let dPdf = ``;
+        for (let i = 0; i <= 100; i++) {
+          const yVal = yMin + (i / 100) * (yMax - yMin);
+          const z = (yVal - meanY) / sdY;
+          const dens = (1 / (Math.sqrt(2 * Math.PI) * sdY)) * Math.exp(-0.5 * z * z);
+          const py = topY1 - Math.min(1, dens / pdfMax) * (topY1 - topY0);
+          dPdf += (i === 0 ? `M` : `L`) + fmt(sx1D(yVal), 1) + ` ` + fmt(py, 1) + ` `;
+        }
+        svgR.appendChild(svgEl(`path`, { d: dPdf, class: `series-story` }));
+
+        // Mean dashed vertical
+        svgR.appendChild(svgEl(`line`, {
+          x1: sx1D(meanY), y1: topY0, x2: sx1D(meanY), y2: topY1,
+          stroke: `var(--data-2)`, 'stroke-width': 1.5, 'stroke-dasharray': `3 3`
+        }));
+
+        // Rug plot of projected samples
+        proj.forEach(function (val) {
+          if (val >= yMin && val <= yMax) {
+            svgR.appendChild(svgEl(`line`, {
+              x1: fmt(sx1D(val), 1), y1: topY1 - 6,
+              x2: fmt(sx1D(val), 1), y2: topY1 + 2,
+              stroke: `var(--data-1)`, 'stroke-width': 1.2, opacity: 0.7
+            }));
+          }
+        });
+        for (let t = -6; t <= 6; t += 3) {
+          svgR.appendChild(svgEl(`text`, { x: sx1D(t), y: topY1 + 15, 'text-anchor': `middle`, class: `axis-tick` }, String(t)));
+        }
+
+        // Bottom panel: Var(a(theta)'X) across [0, 180] (y in [205, 332])
+        const botY0 = 208, botY1 = 332;
+        const maxVarAxis = Math.max(eig.l1 * 1.15, 2);
+        const sxAng = function (ang) { return padL + (ang / 180) * (W - padL - padR); };
+        const syVar = function (v) { return botY1 - (v / maxVarAxis) * (botY1 - botY0); };
+
+        svgR.appendChild(svgEl(`text`, { x: padL, y: 196, class: `label-ink` }, `Açıya Göre İzdüşüm Varyansı: Var(a(θ)'X) = a'Σa`));
+        svgR.appendChild(svgEl(`line`, { x1: padL, y1: botY1, x2: W - padR, y2: botY1, class: `baseline` }));
+
+        // Reference lines for lambda_1 and lambda_2
+        svgR.appendChild(svgEl(`line`, { x1: padL, y1: syVar(eig.l1), x2: W - padR, y2: syVar(eig.l1), class: `gridline` }));
+        svgR.appendChild(svgEl(`line`, { x1: padL, y1: syVar(eig.l2), x2: W - padR, y2: syVar(eig.l2), class: `gridline` }));
+        svgR.appendChild(svgEl(`text`, { x: padL - 6, y: syVar(eig.l1) + 4, 'text-anchor': `end`, class: `axis-tick` }, fmt(eig.l1, 1)));
+        svgR.appendChild(svgEl(`text`, { x: padL - 6, y: syVar(eig.l2) + 4, 'text-anchor': `end`, class: `axis-tick` }, fmt(eig.l2, 1)));
+
+        let dVar = ``;
+        for (let ang = 0; ang <= 180; ang += 2) {
+          const r = (ang * Math.PI) / 180;
+          const ca = Math.cos(r), sa = Math.sin(r);
+          const v = ca * ca * sc.s11 + 2 * ca * sa * sc.s12 + sa * sa * sc.s22;
+          dVar += (ang === 0 ? `M` : `L`) + fmt(sxAng(ang), 1) + ` ` + fmt(syVar(v), 1) + ` `;
+        }
+        svgR.appendChild(svgEl(`path`, { d: dVar, class: `series-compare` }));
+
+        // Current angle dot
+        svgR.appendChild(svgEl(`line`, {
+          x1: sxAng(deg), y1: botY0, x2: sxAng(deg), y2: botY1,
+          stroke: `var(--data-1)`, 'stroke-width': 1.2, 'stroke-dasharray': `3 3`
+        }));
+        svgR.appendChild(svgEl(`circle`, {
+          cx: sxAng(deg), cy: syVar(varY), r: 5, class: `series-story-end`
+        }));
+        svgR.appendChild(svgEl(`text`, {
+          x: Math.min(W - padR - 55, sxAng(deg) + 8),
+          y: Math.max(botY0 + 12, syVar(varY) - 8),
+          class: `label-story`
+        }, `${fmt(varY, 2)}`));
+
+        [0, 45, 90, 135, 180].forEach(function (ang) {
+          svgR.appendChild(svgEl(`text`, { x: sxAng(ang), y: botY1 + 16, 'text-anchor': `middle`, class: `axis-tick` }, `${ang}°`));
+        });
+      }
+    }
+
+    // =========================================================================
+    // LAB 4: MATRİS DÖNÜŞÜM HESAPLAYICISI Y = AX + b
+    // =========================================================================
+    function setMatPreset(kind) {
+      const a11 = document.getElementById(`m-a11`);
+      const a12 = document.getElementById(`m-a12`);
+      const a21 = document.getElementById(`m-a21`);
+      const a22 = document.getElementById(`m-a22`);
+      const b1 = document.getElementById(`m-b1`);
+      const b2 = document.getElementById(`m-b2`);
+      if (!a11 || !a12 || !a21 || !a22 || !b1 || !b2) return;
+
+      if (kind === `eigen`) {
+        const s5 = 1 / Math.sqrt(5);
+        a11.value = (2 * s5).toFixed(3);
+        a12.value = s5.toFixed(3);
+        a21.value = (-s5).toFixed(3);
+        a22.value = (2 * s5).toFixed(3);
+        b1.value = 0; b2.value = 0;
+      } else if (kind === `sigma_ortho`) {
+        a11.value = 1; a12.value = 0; a21.value = 2; a22.value = -5;
+        b1.value = 0; b2.value = 0;
+      } else {
+        a11.value = 1; a12.value = 1; a21.value = 1; a22.value = -1;
+        b1.value = 0; b2.value = 0;
+      }
+      updateMatrixCalc();
+    }
+
+    function updateMatrixCalc() {
+      const getNum = function (id, def) {
+        const el = document.getElementById(id);
+        const v = el ? parseFloat(el.value) : def;
+        return Number.isFinite(v) ? v : def;
+      };
+      const a11 = getNum(`m-a11`, 1), a12 = getNum(`m-a12`, 0);
+      const a21 = getNum(`m-a21`, 2), a22 = getNum(`m-a22`, -5);
+      const b1 = getNum(`m-b1`, 0), b2 = getNum(`m-b2`, 0);
+
+      // mu = [2, -1], Sigma = [5, 2; 2, 2]
+      const mu1 = 2, mu2 = -1;
+      const s11 = 5, s12 = 2, s22 = 2;
+
+      const ey1 = a11 * mu1 + a12 * mu2 + b1;
+      const ey2 = a21 * mu1 + a22 * mu2 + b2;
+
+      // A * Sigma
+      const as11 = a11 * s11 + a12 * s12;
+      const as12 = a11 * s12 + a12 * s22;
+      const as21 = a21 * s11 + a22 * s12;
+      const as22 = a21 * s12 + a22 * s22;
+
+      // (A * Sigma) * A'
+      const c11 = as11 * a11 + as12 * a12;
+      const c12 = as11 * a21 + as12 * a22;
+      const c22 = as21 * a21 + as22 * a22;
+
+      const eyEl = document.getElementById(`calc-ey`);
+      if (eyEl) eyEl.innerHTML = `<span>${fmt(ey1, 2)}</span><span>${fmt(ey2, 2)}</span>`;
+
+      const covEl = document.getElementById(`calc-covy`);
+      if (covEl) {
+        covEl.innerHTML =
+          `<span>${fmt(c11, 2)}</span><span>${fmt(c12, 2)}</span>` +
+          `<span>${fmt(c12, 2)}</span><span>${fmt(c22, 2)}</span>`;
+      }
+
+      const denom = Math.sqrt(Math.max(1e-12, c11 * c22));
+      const corr = c11 > 1e-10 && c22 > 1e-10 ? c12 / denom : 0;
+      const corrEl = document.getElementById(`calc-corr`);
+      const indepEl = document.getElementById(`calc-indep`);
+      if (corrEl) corrEl.textContent = fmt(corr, 3);
+      if (indepEl) {
+        if (Math.abs(c12) < 0.02) {
+          indepEl.textContent = `BAĞIMSIZ: Cov(Y₁, Y₂) ≈ 0`;
+          indepEl.style.color = `var(--positive)`;
+        } else {
+          indepEl.textContent = `BAĞIMLI: Cov(Y₁, Y₂) = ${fmt(c12, 2)} ≠ 0`;
+          indepEl.style.color = `var(--tertiary)`;
+        }
+      }
+
+      const dot = a11 * a21 + a12 * a22;
+      const dotEl = document.getElementById(`calc-dot`);
+      const dotNote = document.getElementById(`calc-dot-note`);
+      if (dotEl) dotEl.textContent = fmt(dot, 2);
+      if (dotNote) {
+        if (Math.abs(dot) < 0.02 && Math.abs(c12) < 0.02) {
+          dotNote.textContent = `Hem Öklid-dik hem Σ-dik (özvektör yönleri)`;
+        } else if (Math.abs(c12) < 0.02) {
+          dotNote.textContent = `Öklid-dik değil, ancak Σ-dik!`;
+        } else {
+          dotNote.textContent = `Σ-dik olmadığı için bağımlı`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // KISA KAVRAM KONTROLÜ (QUIZ)
+    // =========================================================================
+    const quizData = [
+      {
+        correct: 1,
+        explain: `Doğru: Genelleştirilmiş varyans |Σ| = ∏ λᵢ = 9 × 4 × 1 = 36'dır. 14 sayısı ise iz değeridir: tr(Σ) = ∑ λᵢ = 14.`
+      },
+      {
+        correct: 1,
+        explain: `Doğru: Y = V'(X − μ) ortogonal döndürmedir. E[Y] = 0 ve Cov(Y) = V'ΣV = V'(VΛV')V = Λ olur; böylece bileşenler bağımsız N(0, λᵢ) dağılır.`
+      },
+      {
+        correct: 1,
+        explain: `Doğru: Rayleigh bölümü gereği ||a|| = 1 iken a'Σa kuadratik formu en büyük özdeğer λ₁ değerini tam v₁ özvektörü doğrultusunda alır.`
+      },
+      {
+        correct: 1,
+        explain: `Doğru: Normal dağılımda bağımsızlık sıfır kovaryansa denktir ve Cov(a'X, b'X) = a'Σb'dir. İki vektörün Öklid iç çarpımı a'b = 0 olması tek başına yeterli değildir.`
+      }
+    ];
+
+    function checkQuiz(qIdx, optIdx, btn) {
+      const item = quizData[qIdx];
+      if (!item || !btn) return;
+      const parent = btn.parentElement;
+      if (parent) {
+        const siblings = parent.querySelectorAll(`.quiz-opt`);
+        siblings.forEach(function (b) {
+          b.classList.remove(`correct`, `wrong`);
+        });
+      }
+      const fb = document.getElementById(`qf-${qIdx}`);
+      if (optIdx === item.correct) {
+        btn.classList.add(`correct`);
+        if (fb) {
+          fb.textContent = item.explain;
+          fb.className = `quiz-feedback is-correct`;
+        }
+      } else {
+        btn.classList.add(`wrong`);
+        if (fb) {
+          fb.textContent = `Yeniden deneyin — ` + item.explain.replace(`Doğru: `, ``);
+          fb.className = `quiz-feedback is-wrong`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // BAŞLATMA
+    // =========================================================================
+    document.addEventListener(`DOMContentLoaded`, function () {
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      updateLab1();
+      updateLab2Params();
+      updateLab3();
+      updateMatrixCalc();
+    });
+  </script>
+</body>
+</html>

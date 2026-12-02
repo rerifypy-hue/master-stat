@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Lineer Modeller ve Çok Değişkenli İstatistiksel Analiz ders notları, etkileşimli laboratuvarlar ve haftalık konular.">
+  <title>Lineer Modeller | Master Statistics</title>
+  <link rel="stylesheet" href="../../assets/css/style.css?v=20261123-notebook">
+
+  <!-- MathJax Local Engine (Zero External Dependencies) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script src="../../assets/js/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="../../index.html" class="nav-brand">
+      <span class="logo-badge">MS</span>
+      <span>Master Statistics</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="../../index.html">Ana Sayfa</a></li>
+      <li><a href="../istatistik-teorisi/index.html">İstatistik Teorisi</a></li>
+      <li><a href="index.html" class="active" aria-current="page">Lineer Modeller</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Konu, teorem ara...">
+      </div>
+      <button class="btn-icon" id="theme-toggle" title="Tema Değiştir">🌙</button>
+    </div>
+  </nav>
+
+  <div class="layout-container">
+    <aside class="sidebar">
+      <div class="sidebar-title">Gezinti</div>
+      <ul class="sidebar-menu" style="margin-bottom: 1.5rem;">
+        <li><a href="../../index.html">🏠 Portala Dön</a></li>
+        <li><a href="../istatistik-teorisi/index.html">📘 İstatistik Teorisi</a></li>
+      </ul>
+      <div class="sidebar-title">Tüm Haftalar</div>
+      <ul class="sidebar-menu">
+        <li><a href="hafta-01.html">Hafta 1</a></li>
+        <li><a href="hafta-02.html">Hafta 2</a></li>
+        <li><a href="hafta-03.html">Hafta 3</a></li>
+        <li><a href="hafta-04.html">Hafta 4</a></li>
+        <li><a href="hafta-05.html">Hafta 5</a></li>
+        <li><a href="hafta-06.html">Hafta 6</a></li>
+        <li><a href="hafta-07.html">Hafta 7</a></li>
+        <li><a href="hafta-08.html">Hafta 8</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header style="margin-bottom: 2rem;">
+        <span style="color: var(--primary); font-weight: 700; font-size: 0.9rem;">LİNEER MODELLER &amp; ÇOK DEĞİŞKENLİ ANALİZ • STAT-502</span>
+        <h1 class="course-main-title">Lineer Modeller Ders Notları</h1>
+      </header>
+
+      <div class="course-abstract">
+        Genel doğrusal modellerin vektör uzayı geometrisinden başlayarak en küçük kareler (OLS), Gauss-Markov (BLUE) ve en çok olabilirlik (MLE) çıkarımlarına; çok değişkenli normal dağılım, spektral ayrışım, karesel formlar, Cochran ve Craig teoremleri ile Hotelling \(T^2\) testine uzanan haftalık etkileşimli ders modüllerini inceleyin.
+      </div>
+
+      <h2 class="section-title" style="margin-top: 2rem;">Haftalık Konular</h2>
+      <div class="course-grid">
+        <article class="course-card">
+          <span class="course-badge badge-blue">Hafta 1</span>
+          <h2>Genel Doğrusal Modeller, Regresyon, ANOVA ve Vektör Uzayları</h2>
+          <p>\(Y = X\beta + \varepsilon\) modelinin geometrik mimarisi, regresyon ve ANOVA türleri, sütun uzayına dik izdüşüm.</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-01.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-purple">Hafta 2</span>
+          <h2>Vektör Uzayları, İzdüşüm, OLS ve BLUE</h2>
+          <p>Alt uzaylar, doğrusal bağımsızlık, taban, boyut, iç çarpım, En Küçük Kareler tahmini ve Gauss-Markov BLUE özelliği.</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-02.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-green">Hafta 3</span>
+          <h2>Rastgele Vektörler, Beklenen Değer ve Kovaryans Matrisleri</h2>
+          <p>\(p\)-boyutlu rastgele vektörler, bağımsızlık, beklenen değer vektörü ve varyans-kovaryans matrisi özellikleri.</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-03.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-blue">Hafta 4</span>
+          <h2>Doğrusal Regresyonun Matrisel Temelleri, Gauss-Markov ve MLE</h2>
+          <p>Parçalanmış vektörler, koşullu beklentiler, matrisel OLS türetimi, Gauss-Markov ispatı ve en çok olabilirlik çıkarımı.</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-04.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-purple">Hafta 5</span>
+          <h2>Güven Aralıkları, Hipotez Testleri ve Doğrusal Model Geometrisi</h2>
+          <p>Kısıtsız \(\Omega\) ve kısıtlı \(\omega \subset \Omega\) alt uzayları, \(\sigma^2\) için \(\chi^2\) testi, \(L\beta = \ell_0\) ve \(F\)-testi.</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-05.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-green">Hafta 6</span>
+          <h2>Çok Değişkenli Normal Dağılım, Spektral Ayrışım ve Doğrusal Formlar</h2>
+          <p>\(N_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})\) yoğunluk geometrisi, \(\boldsymbol{\Sigma} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}'\) ayrışımı ve doğrusal dönüşümler.</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-06.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-blue">Hafta 7</span>
+          <h2>Karesel Formlar, Cochran Teoremi ve Hotelling \(T^2\)</h2>
+          <p>Karesel formların dağılımları, merkezi olmayan \(\chi^2\), idempotent matrisler, Cochran Teoremi ve Hotelling \(T^2\).</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-07.html">Ders notunu aç</a></div>
+        </article>
+        <article class="course-card">
+          <span class="course-badge badge-purple">Hafta 8</span>
+          <h2>Karesel Formlar, Beklenen Değer ve Bağımsızlık</h2>
+          <p>\(E[Y'AY]\) hesabı, doğrusal-karesel bağımsızlık (\(B\Sigma A = 0\)), \(\bar{X} \perp S^2\) ve Craig Teoremi (\(A\Sigma B = 0\)).</p>
+          <div class="course-card-actions"><a class="btn-primary" href="hafta-08.html">Ders notunu aç</a></div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <div class="container" style="max-width: 960px; margin: 0 auto; padding: 0 1rem;">
+      <p><strong>Master Statistics</strong> • GitHub Pages ile Barındırılmaktadır</p>
+      <p style="margin-top: 0.5rem; font-size: 0.85rem;">Lineer Modeller haftalık modülleri etkileşimli SVG laboratuvarları ve KaTeX matematik motoru ile hazırlanmıştır.</p>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/main.js"></script>
+</body>
+</html>

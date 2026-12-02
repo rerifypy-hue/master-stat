@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Çok Değişkenli İstatistiksel Analiz — 3. Hafta: Rastgele Vektörler, Beklenen Değer ve Kovaryans Matrisleri</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure style) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-1) 16%, var(--background)) 58%);
+      --highlight-2: linear-gradient(transparent 58%, color-mix(in srgb, var(--data-2) 16%, var(--background)) 58%);
+      --surface-tint-1: color-mix(in srgb, var(--data-1) 8%, var(--background));
+      --surface-tint-2: color-mix(in srgb, var(--data-2) 8%, var(--background));
+      --surface-tint-pos: color-mix(in srgb, var(--data-3) 10%, var(--background));
+      --surface-tint-err: color-mix(in srgb, var(--error) 8%, var(--background));
+
+      /* Shared semantic tokens */
+      --positive: #1b8a6b;
+      --warning: #9a3412;
+      --focus: #1f5fa8;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.3rem + 3.6vw, 3.75rem);
+      --headline-size: clamp(1.625rem, 1.15rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Reading column vs wide figure breakouts */
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Header / Masthead */
+    .article-header {
+      border-top: var(--ink-rule-heavy);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) 0 var(--space-xl);
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+      max-width: 22ch;
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    /* Navigation Roadmap / Index */
+    .topic-index {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .topic-index-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      text-align: left;
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .topic-index-item:hover {
+      border-top-color: var(--data-1);
+    }
+    .topic-index-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .topic-index-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .topic-index-desc {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Sections */
+    .lecture-section {
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+      max-width: 30ch;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+      margin: var(--space-md) 0 var(--space-xs);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    ul, ol {
+      margin: 0 0 var(--space-md);
+      padding-left: var(--space-lg);
+      max-width: 65ch;
+    }
+    li {
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Color-keyed prose highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.12em;
+    }
+
+    /* Formula display blocks */
+    .formula-block {
+      border-left: 3px solid var(--on-surface);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-sm) 0;
+      max-width: 66ch;
+      overflow-x: auto;
+    }
+    .formula-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      display: block;
+    }
+
+    /* Callout / Warning rule */
+    .note-box {
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      padding: var(--space-md) 0;
+      max-width: 65ch;
+    }
+    .note-box-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Figure container (newsroom chart furniture) */
+    .figure-block {
+      margin: var(--space-sm) 0;
+      padding: var(--space-lg) 0;
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      container-type: inline-size;
+    }
+
+    .figure-header {
+      margin-bottom: var(--space-md);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .figure-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    @container (min-width: 740px) {
+      .figure-grid--split {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      }
+      .figure-grid--controls-left {
+        grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.4fr);
+      }
+    }
+
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .control-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--data-1);
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    /* Buttons & Tab Chips */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .btn:active {
+      background: var(--surface-container-high);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn--primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn--primary:hover {
+      background: var(--on-surface-variant);
+      border-color: var(--on-surface-variant);
+    }
+
+    .chip-tab {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-tab:hover {
+      border-color: var(--outline);
+      color: var(--on-surface);
+    }
+    .chip-tab[aria-pressed="true"],
+    .chip-tab.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Ink-ruled stat blocks */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      display: block;
+      line-height: 1.15;
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+      display: block;
+    }
+    .stat-delta--blue {
+      color: var(--secondary);
+    }
+    .stat-delta--neutral {
+      color: var(--on-surface-variant);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar--blue > span {
+      background: var(--data-2);
+    }
+
+    /* Tables (Figure style: no vertical lines, no zebra fills) */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table th {
+      text-align: left;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-sm) var(--space-sm);
+      cursor: pointer;
+    }
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+    }
+    table.data-table td {
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-sm);
+      color: var(--on-surface);
+    }
+    table.data-table tbody tr {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.data-table tbody tr:hover {
+      background: var(--surface-container);
+    }
+    table.data-table tbody tr.row-selected {
+      background: var(--surface-tint-1);
+    }
+    table.data-table th.col-selected,
+    table.data-table td.col-selected {
+      background: var(--surface-tint-2);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    /* Matrix display table */
+    .matrix-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      border-top: var(--ink-rule);
+      border-bottom: var(--ink-rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+    .matrix-grid--3col {
+      grid-template-columns: auto 1fr 1fr 1fr;
+    }
+    .matrix-cell {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      text-align: right;
+    }
+    .matrix-cell--head {
+      text-align: left;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .matrix-cell--diag {
+      background: var(--surface-tint-1);
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .matrix-cell--off {
+      background: var(--surface-tint-2);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    /* SVG Plot containers */
+    .svg-stage {
+      width: 100%;
+      min-height: 320px;
+      position: relative;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-stage--interactive {
+      cursor: crosshair;
+    }
+
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .axis-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-ink {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+
+    /* Status banner */
+    .status-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--on-surface);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .status-line--ok {
+      border-left-color: var(--positive);
+      background: var(--surface-tint-pos);
+    }
+    .status-line--warn {
+      border-left-color: var(--data-1);
+      background: var(--surface-tint-1);
+    }
+
+    /* Step-by-step worked example */
+    .step-panel {
+      border-left: 3px solid var(--data-1);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      min-height: 170px;
+    }
+    .step-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      margin: 0 0 var(--space-sm);
+    }
+
+    /* Self-check quiz */
+    .quiz-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+      max-width: 66ch;
+    }
+    .quiz-q {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      text-align: left;
+      justify-content: flex-start;
+      font-family: var(--font-body);
+      font-weight: 400;
+      padding: var(--space-sm) var(--space-md);
+    }
+    .quiz-opt.is-correct {
+      background: var(--surface-tint-pos);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--surface-tint-err);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      margin-top: var(--space-sm);
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .svg-stage {
+        min-height: 260px;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  
+    /* Master Statistics Portal Navigation */
+    .ms-portal-bar {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-portal-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .ms-portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: #121212;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .ms-portal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1f5fa8;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+    .ms-portal-sep {
+      color: #b0b0b0;
+      font-size: 0.85rem;
+    }
+    .ms-portal-link {
+      text-decoration: none;
+      color: #4b5563;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+    .ms-portal-link:hover {
+      background: #f2f2f2;
+      color: #121212;
+    }
+    .ms-portal-link.is-course {
+      color: #1f5fa8;
+      background: #eef4fc;
+    }
+    .ms-portal-weeks {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .ms-week-pill {
+      text-decoration: none;
+      font-family: var(--font-label, monospace);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #374151;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      transition: all 140ms ease;
+    }
+    .ms-week-pill:hover {
+      border-color: #121212;
+      color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-week-pill.is-active {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-week-pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e3e3e3;
+      font-family: var(--font-headline, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    }
+    .ms-pager-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 4px;
+      border: 1px solid #d4d4d4;
+      color: #121212;
+      background: #ffffff;
+      transition: all 140ms ease;
+    }
+    .ms-pager-btn:hover {
+      border-color: #121212;
+      background: #f7f7f7;
+    }
+    .ms-pager-btn.is-primary {
+      background: #121212;
+      color: #ffffff;
+      border-color: #121212;
+    }
+    .ms-pager-btn.is-primary:hover {
+      background: #2b2b2b;
+    }
+    @media (max-width: 720px) {
+      .ms-portal-inner {
+        padding: 0.55rem 1rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <nav class="ms-portal-bar" aria-label="Portal ve hafta gezintisi">
+    <div class="ms-portal-inner">
+      <div class="ms-portal-left">
+        <a href="../../index.html" class="ms-portal-brand"><span class="ms-portal-badge">MS</span><span>Master Statistics</span></a>
+        <span class="ms-portal-sep">/</span>
+        <a href="index.html" class="ms-portal-link is-course">Lineer Modeller</a>
+        <a href="../istatistik-teorisi/index.html" class="ms-portal-link">İstatistik Teorisi</a>
+      </div>
+      <div class="ms-portal-weeks"><a href="hafta-01.html" class="ms-week-pill">H1</a><a href="hafta-02.html" class="ms-week-pill">H2</a><a href="hafta-03.html" class="ms-week-pill is-active" aria-current="page">H3</a><a href="hafta-04.html" class="ms-week-pill">H4</a><a href="hafta-05.html" class="ms-week-pill">H5</a><a href="hafta-06.html" class="ms-week-pill">H6</a><a href="hafta-07.html" class="ms-week-pill">H7</a><a href="hafta-08.html" class="ms-week-pill">H8</a></div>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+
+    <!-- HEADER / MASTHEAD -->
+    <header class="article-header">
+      <p class="kicker">ÇOK DEĞİŞKENLİ İSTATİSTİKSEL ANALİZ · 3. HAFTA · 14.10.2026 · SAYFA 9</p>
+      <h1>Rastgele Vektörlerden Kovaryans Matrislerine</h1>
+      <p class="deck">
+        Tek bir ölçümü inceleyen klasik istatistikten <em>p</em> değişkeni aynı anda ele alan çok değişkenli analize geçtiğimizde, ortalama bir vektöre, yayılım ise değişkenler arasındaki birlikte değişimi yakalayan simetrik bir matrise dönüşür.
+      </p>
+
+      <nav aria-label="Bölüm dizini" class="topic-index">
+        <button type="button" class="topic-index-item" onclick="scrollToSection('sec-vectors')">
+          <span class="topic-index-num">01 · TANIM</span>
+          <span class="topic-index-title">Rastgele Vektörler</span>
+          <span class="topic-index-desc">p-boyutlu vektör yapısı, veri matrisi ve marjinal dağılımlar</span>
+        </button>
+        <button type="button" class="topic-index-item" onclick="scrollToSection('sec-independence')">
+          <span class="topic-index-num">02 · KOŞUL</span>
+          <span class="topic-index-title">Rastgele Değişkenlerin Bağımsızlığı</span>
+          <span class="topic-index-desc">Ortak yoğunluğun çarpımı ve kovaryans = 0 tuzağı</span>
+        </button>
+        <button type="button" class="topic-index-item" onclick="scrollToSection('sec-expectation')">
+          <span class="topic-index-num">03 · MERKEZ</span>
+          <span class="topic-index-title">Beklenen Değer Vektörü E[X]</span>
+          <span class="topic-index-desc">Çok boyutlu ağırlık merkezi ve doğrusal dönüşümler</span>
+        </button>
+        <button type="button" class="topic-index-item" onclick="scrollToSection('sec-covariance')">
+          <span class="topic-index-num">04 · YAYILIM</span>
+          <span class="topic-index-title">Varyans ve Kovaryans Matrisleri</span>
+          <span class="topic-index-desc">Simetri, pozitif yarı-belirlilik, korelasyon ve elips geometrisi</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- BÖLÜM 1: RASTGELE VEKTÖRLER -->
+    <section id="sec-vectors" class="lecture-section reveal">
+      <div class="prose-col">
+        <p class="section-kicker">BÖLÜM 01 · RASTGELE VEKTÖRLER VE VERİ MATRİSİ</p>
+        <h2>Tek bir ölçüm değil, aynı anda p rastgele değişken</h2>
+        <p>
+          Tek değişkenli istatistikte bir deneyin veya gözlemin sonucunu tek bir rastgele değişken olan $X$ ile modelleriz. Ancak gerçek dünya problemlerinde bir gözlem birimi üzerinde aynı anda birden fazla özellik ölçülür: bir hastanın tansiyonu, kolesterolü ve yaşı; bir öğrencinin matematik, fizik ve istatistik notları gibi. Bu $p$ adet rastgele değişkeni tek bir sütun dizisinde topladığımızda <strong>$p \times 1$ boyutlu bir rastgele vektör</strong> elde ederiz:
+        </p>
+
+        <div class="formula-block">
+          $$\mathbf{X} = \begin{bmatrix} X_1 \\ X_2 \\ \vdots \\ X_p \end{bmatrix}_{p \times 1} \qquad \text{veya devrik (satır) biçiminde:} \qquad \mathbf{X}^T = \begin{bmatrix} X_1 & X_2 & \dots & X_p \end{bmatrix}_{1 \times p}$$
+          <span class="formula-caption">Tanım 1.1 — Her bileşeni tek boyutlu bir rastgele değişken olan p-boyutlu rastgele vektör.</span>
+        </div>
+
+        <p>
+          Rastgele vektörün gerçekleşmiş (sayısal) değerleri $\mathbf{x} = [x_1, x_2, \dots, x_p]^T \in \mathbb{R}^p$ uzayında bir noktayı veya orijinden o noktaya uzanan bir yön vektörünü temsil eder. Eğer aynı anda $n$ farklı gözlem birimi örneklenirse, her gözlem $\mathbf{x}_i^T$ bir satırı oluşturacak biçimde $n \times p$ boyutlu <strong>veri matrisi</strong> meydana gelir.
+        </p>
+
+        <h3>Ortak Dağılım ve Marjinal Dağılım</h3>
+        <p>
+          Bir rastgele vektörün olasılıksal davranışı tek başına bileşenlerinin dağılımlarıyla değil, tüm bileşenleri birlikte ele alan <strong>ortak olasılık fonksiyonu</strong> ile belirlenir:
+        </p>
+        <ul>
+          <li><strong>Sürekli durum:</strong> $\mathbf{X}$ vektörünün ortak olasılık yoğunluk fonksiyonu (PDF) $f(x_1, x_2, \dots, x_p) \ge 0$ ve tüm uzay üzerindeki çok katlı integrali $1$'e eşittir.</li>
+          <li><strong>Kesikli durum:</strong> Ortak olasılık kütle fonksiyonu (PMF) $p(x_1, \dots, x_p) = P(X_1 = x_1, \dots, X_p = x_p) \ge 0$ ve tüm olasılıkların toplamı $1$'dir.</li>
+          <li><strong>Ortak birikimli dağılım (CDF):</strong> $F(\mathbf{x}) = P(X_1 \le x_1, X_2 \le x_2, \dots, X_p \le x_p)$.</li>
+          <li><strong>Marjinal dağılım:</strong> Diğer değişkenler üzerinden integral (veya toplam) alınarak yalnızca tek bir $X_j$ değişkeninin dağılımı çekilir; örneğin iki değişkenli sürekli durumda $f_1(x_1) = \int_{-\infty}^{\infty} f(x_1, x_2)\,dx_2$.</li>
+        </ul>
+      </div>
+
+      <!-- INTERAKTIF BILESEN 1 -->
+      <div class="figure-block" aria-labelledby="fig1-title">
+        <div class="figure-header">
+          <h3 id="fig1-title" class="chart-title">İnteraktif Keşif: Veri Matrisinden Rastgele Vektör Anatomisi</h3>
+          <p class="chart-sub">
+            Bir <span class="hl-1">gözlem satırına</span> tıklayarak $\mathbf{x}_i$ gözlem vektörünü geometrik noktasıyla görün; bir <span class="hl-2">değişken sütun başlığına</span> tıklayarak tek değişkenli marjinal dağılımı inceleyin.
+          </p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Örnek veri seti seçimi">
+          <button type="button" class="chip-tab is-active" id="ds-btn-0" aria-pressed="true" onclick="selectDataset(0)">Sınav Puanları (n=6, p=3)</button>
+          <button type="button" class="chip-tab" id="ds-btn-1" aria-pressed="false" onclick="selectDataset(1)">Biyometri (n=6, p=3)</button>
+          <button type="button" class="chip-tab" id="ds-btn-2" aria-pressed="false" onclick="selectDataset(2)">Makroekonomi (n=6, p=3)</button>
+        </div>
+
+        <div class="figure-grid figure-grid--split" style="margin-top: var(--space-md);">
+          <div class="table-wrap">
+            <table class="data-table" id="matrix-table">
+              <thead>
+                <tr id="matrix-thead-row"></tr>
+              </thead>
+              <tbody id="matrix-tbody"></tbody>
+            </table>
+            <div id="vector-readout" class="status-line" style="margin-top: var(--space-md);"></div>
+          </div>
+
+          <div>
+            <div class="svg-stage" id="fig1-svg-wrap" style="min-height: 300px;">
+              <svg id="fig1-svg" viewBox="0 0 440 310" role="img" aria-label="İlk iki değişkenin 2 boyutlu dağılım grafiği"></svg>
+            </div>
+            <p class="source" id="fig1-caption">Grafik X₁ ve X₂ eksenlerinde her gözlemi bir nokta (vektör ucu) olarak gösterir.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 2: BAĞIMSIZLIK -->
+    <section id="sec-independence" class="lecture-section reveal">
+      <div class="prose-col">
+        <p class="section-kicker">BÖLÜM 02 · RASTGELE DEĞİŞKENLERİN BAĞIMSIZLIĞI</p>
+        <h2>Bağımsızlık: Ortak dağılım marjinallerin çarpımına indirgenebildiğinde</h2>
+        <p>
+          İki veya daha fazla rastgele değişkenin birbirinden bilgi taşımaması durumu <strong>istatistiksel bağımsızlık</strong> olarak tanımlanır. Matematiksel olarak $X_1, X_2, \dots, X_p$ rastgele değişkenlerinin karşılıklı bağımsız olması için, ortak yoğunluk (veya kütle) fonksiyonunun marjinal fonksiyonların çarpımına <em>her noktada</em> eşit olması gerekir ve yeterlidir:
+        </p>
+
+        <div class="formula-block">
+          $$f(x_1, x_2, \dots, x_p) = f_1(x_1)\,f_2(x_2)\cdots f_p(x_p) = \prod_{j=1}^{p} f_j(x_j)$$
+          <span class="formula-caption">Tanım 2.1 — Karşılıklı bağımsızlık koşulu (kesikli durumda $p(\mathbf{x}) = \prod p_j(x_j)$, CDF için $F(\mathbf{x}) = \prod F_j(x_j)$).</span>
+        </div>
+
+        <p>
+          Bağımsızlık varsayımı sağlandığında koşullu dağılım marjinal dağılıma eşit olur: $f(x_2 \mid x_1) = f_2(x_2)$. Yani $X_1$'in aldığı değeri bilmek $X_2$ hakkındaki belirsizliği hiç azaltmaz. Ayrıca bağımsızlık altında çarpımın beklenen değeri beklenen değerlerin çarpımına ayrılır: $E[g_1(X_1)g_2(X_2)] = E[g_1(X_1)]\,E[g_2(X_2)]$.
+        </p>
+
+        <div class="note-box">
+          <span class="note-box-label">KRİTİK AYRIM · BAĞIMSIZLIK VE KOVARYANS</span>
+          <p style="margin-bottom: 0;">
+            Eğer $X_1$ ve $X_2$ <strong>bağımsızsa</strong>, $\text{Cov}(X_1, X_2) = 0$ olması zorunludur. Ancak bunun tersi genel olarak <strong>doğru değildir</strong>: $\text{Cov}(X_1, X_2) = 0$ olması yalnızca <em>doğrusal</em> ilişkinin olmadığını gösterir; değişkenler arasında güçlü bir doğrusal olmayan (örneğin parabolik) bağımlılık bulunabilir. (İstisna: Değişkenler <em>birlikte çok değişkenli normal dağılıma</em> sahipse sıfır kovaryans bağımsızlığı garanti eder.)
+          </p>
+        </div>
+      </div>
+
+      <!-- INTERAKTIF BILESEN 2 -->
+      <div class="figure-block" aria-labelledby="fig2-title">
+        <div class="figure-header">
+          <h3 id="fig2-title" class="chart-title">Bağımsızlık Laboratuvarı: Çarpım Kuralı ve Sıfır Kovaryans Yanılgısı</h3>
+          <p class="chart-sub">
+            Kesikli olasılık tablosunda bağımlılık parametresi $\delta$'yı değiştirin veya sürekli senaryolarda <span class="hl-1">gerçek koşullu eğri</span> ile <span class="hl-2">doğrusal kovaryans eğimini</span> karşılaştırın.
+          </p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Bağımsızlık laboratuvarı modu">
+          <button type="button" class="chip-tab is-active" id="ind-tab-disc" aria-pressed="true" onclick="setIndMode('discrete')">Mod A: Kesikli Ortak Tablo (2×2)</button>
+          <button type="button" class="chip-tab" id="ind-tab-cont" aria-pressed="false" onclick="setIndMode('continuous')">Mod B: Sürekli Senaryolar (Cov = 0 vs. Bağımsızlık)</button>
+        </div>
+
+        <!-- MOD A: DISCRETE -->
+        <div id="ind-panel-discrete" class="figure-grid figure-grid--controls-left" style="margin-top: var(--space-md);">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-p1">Marjinal $P(X_1 = 1) = p_1$</label>
+                <span class="control-val" id="val-p1">0.50</span>
+              </div>
+              <input type="range" id="slider-p1" min="0.20" max="0.80" step="0.05" value="0.50" oninput="updateDiscreteInd()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-p2">Marjinal $P(X_2 = 1) = p_2$</label>
+                <span class="control-val" id="val-p2">0.50</span>
+              </div>
+              <input type="range" id="slider-p2" min="0.20" max="0.80" step="0.05" value="0.50" oninput="updateDiscreteInd()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-delta">Bağımlılık Sapması ($\delta$)</label>
+                <span class="control-val" id="val-delta">0.00</span>
+              </div>
+              <input type="range" id="slider-delta" min="-0.25" max="0.25" step="0.01" value="0.00" oninput="updateDiscreteInd()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="resetDiscreteZero()">Bağımsız Yap ($\delta = 0$)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="2x2 Ortak Olasılık Dağılımı">
+                <thead>
+                  <tr>
+                    <th>$X_1 \backslash X_2$</th>
+                    <th class="num">$X_2 = 0$</th>
+                    <th class="num">$X_2 = 1$</th>
+                    <th class="num">Marjinal $p_1(x_1)$</th>
+                  </tr>
+                </thead>
+                <tbody id="disc-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="disc-verdict" class="status-line status-line--ok" style="margin-top: var(--space-md);"></div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Kovaryans Cov(X₁, X₂)</span>
+                <span class="figure-value" id="disc-cov-val">0.000</span>
+                <span class="stat-delta stat-delta--neutral" id="disc-cov-note">δ değerine eşit</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Korelasyon ρ₁₂</span>
+                <span class="figure-value" id="disc-corr-val">0.000</span>
+                <span class="stat-delta" id="disc-corr-note">Doğrusal bağımlılık yok</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Maks. Hücre Sapması |p - p₁p₂|</span>
+                <span class="figure-value" id="disc-diff-val">0.000</span>
+                <span class="stat-delta stat-delta--blue">0 ise bağımsız</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOD B: CONTINUOUS -->
+        <div id="ind-panel-continuous" class="figure-grid figure-grid--controls-left" style="margin-top: var(--space-md); display: none;">
+          <div class="controls-panel">
+            <p class="control-label" style="margin: 0;">Dağılım Senaryosu Seçin</p>
+            <div class="btn-row" style="flex-direction: column; align-items: stretch;">
+              <button type="button" class="btn btn--primary" id="cont-btn-ind" onclick="setContScenario('ind')">1. Bağımsız ($X_1 \perp X_2$)</button>
+              <button type="button" class="btn" id="cont-btn-lin" onclick="setContScenario('lin')">2. Doğrusal Bağımlı ($X_2 = 0.8 X_1 + \varepsilon$)</button>
+              <button type="button" class="btn" id="cont-btn-quad" onclick="setContScenario('quad')">3. Parabolik Bağımlı ($X_2 = X_1^2 - 0.75 + \varepsilon$)</button>
+            </div>
+            <div id="cont-explain" class="status-line"></div>
+          </div>
+
+          <div>
+            <div class="svg-stage" style="min-height: 310px;">
+              <svg id="fig2-svg" viewBox="0 0 480 310" role="img" aria-label="Sürekli dağılımlarda bağımsızlık ve kovaryans karşılaştırması"></svg>
+            </div>
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Örneklem Kovaryansı</span>
+                <span class="figure-value" id="cont-cov-val">0.00</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Korelasyon (r)</span>
+                <span class="figure-value" id="cont-r-val">0.00</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">İlişki Durumu</span>
+                <span class="figure-value" id="cont-status-val" style="font-size: 1.05rem;">Bağımsız</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 3: BEKLENEN DEĞER VEKTÖRÜ E[X] -->
+    <section id="sec-expectation" class="lecture-section reveal">
+      <div class="prose-col">
+        <p class="section-kicker">BÖLÜM 03 · BEKLENEN DEĞER VEKTÖRÜ E[X]</p>
+        <h2>Beklenen değer vektörü: p-boyutlu dağılımın ağırlık merkezi</h2>
+        <p>
+          Bir $\mathbf{X}$ rastgele vektörünün beklenen değeri (ortalama vektörü) $\boldsymbol{\mu} = E[\mathbf{X}]$, her bir bileşenin kendi beklenen değerinin sütun vektörü olarak bir araya getirilmesiyle tanımlanır:
+        </p>
+
+        <div class="formula-block">
+          $$\boldsymbol{\mu} = E[\mathbf{X}] = \begin{bmatrix} E[X_1] \\ E[X_2] \\ \vdots \\ E[X_p] \end{bmatrix} = \begin{bmatrix} \mu_1 \\ \mu_2 \\ \vdots \\ \mu_p \end{bmatrix}$$
+          <span class="formula-caption">Tanım 3.1 — Sürekli durumda $\mu_j = \int_{-\infty}^{\infty} x_j f_j(x_j)\,dx_j$; kesikli durumda $\mu_j = \sum x_j p_j(x_j)$.</span>
+        </div>
+
+        <p>
+          Bu tanım doğrudan <strong>rastgele matrislere</strong> de genelleştirilir: elemanları rastgele değişkenlerden oluşan bir $\mathbf{Z} = [Z_{ij}]$ matrisinin beklenen değeri, her bir elemanın beklenen değerinden oluşan $E[\mathbf{Z}] = [E[Z_{ij}]]$ matrisidir.
+        </p>
+
+        <h3>Doğrusallık ve Örneklem Ortalaması Vektörü</h3>
+        <p>
+          Çok değişkenli analizde ölçeklendirme, döndürme ve öteleme gibi doğrusal dönüşümlerle sıkça karşılaşırız. Sabit bir $\mathbf{A}_{q \times p}$ matrisi ve sabit bir $\mathbf{b}_{q \times 1}$ vektörü için beklenen değer operatörü doğrusallığını korur:
+        </p>
+
+        <div class="formula-block">
+          $$E[\mathbf{A}\mathbf{X} + \mathbf{b}] = \mathbf{A}\,E[\mathbf{X}] + \mathbf{b} = \mathbf{A}\boldsymbol{\mu} + \mathbf{b}$$
+          <span class="formula-caption">Teorem 3.1 — Doğrusal dönüşüm altında beklenen değer vektörü.</span>
+        </div>
+
+        <p>
+          Gözlenen $n$ bağımsız vektörden oluşan bir örneklemde $\boldsymbol{\mu}$ parametresinin doğal ve yansız kestiricisi <strong>örneklem ortalama vektörü</strong>dür: $\bar{\mathbf{x}} = \frac{1}{n}\sum_{i=1}^{n}\mathbf{x}_i$, ve $E[\bar{\mathbf{X}}] = \boldsymbol{\mu}$ eşitliği sağlanır.
+        </p>
+      </div>
+
+      <!-- INTERAKTIF BILESEN 3 -->
+      <div class="figure-block" aria-labelledby="fig3-title">
+        <div class="figure-header">
+          <h3 id="fig3-title" class="chart-title">Etkileşimli Simülatör: Ağırlık Merkezi $\bar{\mathbf{x}}$ ve Doğrusal Dönüşüm $\mathbf{Y} = \mathbf{A}\mathbf{X} + \mathbf{b}$</h3>
+          <p class="chart-sub">
+            Grafik alanına tıklayarak yeni $\mathbf{x}_i$ gözlemleri ekleyin; <span class="hl-1">örneklem ortalama vektörü $\bar{\mathbf{x}}$</span> ve <span class="hl-2">dönüştürülmüş ortalama $\bar{\mathbf{y}} = \mathbf{A}\bar{\mathbf{x}} + \mathbf{b}$</span> konumlarının anlık değişimini izleyin.
+          </p>
+        </div>
+
+        <div class="figure-grid figure-grid--controls-left">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-a11">Ölçek $a_{11}$ (X₁ ekseni)</label>
+                <span class="control-val" id="val-a11">1.20</span>
+              </div>
+              <input type="range" id="slider-a11" min="-1.5" max="1.8" step="0.1" value="1.2" oninput="updateMeanViz()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-a22">Ölçek $a_{22}$ (X₂ ekseni)</label>
+                <span class="control-val" id="val-a22">0.80</span>
+              </div>
+              <input type="range" id="slider-a22" min="-1.5" max="1.8" step="0.1" value="0.8" oninput="updateMeanViz()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-b1">Öteleme $b_1$</label>
+                <span class="control-val" id="val-b1">1.0</span>
+              </div>
+              <input type="range" id="slider-b1" min="-3.0" max="3.0" step="0.5" value="1.0" oninput="updateMeanViz()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-b2">Öteleme $b_2$</label>
+                <span class="control-val" id="val-b2">-1.0</span>
+              </div>
+              <input type="range" id="slider-b2" min="-3.0" max="3.0" step="0.5" value="-1.0" oninput="updateMeanViz()">
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="undoLastPoint()">Son Noktayı Sil</button>
+              <button type="button" class="btn" onclick="resetMeanPoints()">Sıfırla</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="svg-stage svg-stage--interactive" style="min-height: 330px;">
+              <svg id="fig3-svg" viewBox="0 0 480 340" onclick="handleMeanSvgClick(event)" role="img" aria-label="2 boyutlu beklenen değer vektörü ve doğrusal dönüşüm grafiği"></svg>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Gözlem Sayısı (n)</span>
+                <span class="figure-value" id="mean-n-val">6</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Ortalama Vektörü E[X]</span>
+                <span class="figure-value" id="mean-x-val">[1.00, 1.50]ᵀ</span>
+                <span class="stat-delta">Orijinal ağırlık merkezi</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Dönüşüm E[AX + b]</span>
+                <span class="figure-value" id="mean-y-val">[2.20, 0.20]ᵀ</span>
+                <span class="stat-delta stat-delta--blue">A·E[X] + b sonucu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 4: VARYANS VE KOVARYANS MATRİSLERİ -->
+    <section id="sec-covariance" class="lecture-section reveal">
+      <div class="prose-col">
+        <p class="section-kicker">BÖLÜM 04 · VARYANS VE KOVARYANS MATRİSLERİ ($\boldsymbol{\Sigma}$)</p>
+        <h2>Yayılım tek bir sayı değil, yönü ve şiddeti kodlayan simetrik bir matristir</h2>
+        <p>
+          Tek boyutlu bir değişkenin yayılımını $\sigma^2 = E[(X - \mu)^2]$ ile ölçeriz. $p$ değişkenli bir rastgele vektörde ise hem her bir değişkenin kendi varyansını hem de her $(X_i, X_j)$ çiftinin birlikte nasıl değiştiğini ölçen <strong>kovaryansı</strong> aynı yapıda toplamamız gerekir. Bu yapı, $p \times p$ boyutlu <strong>Varyans-Kovaryans Matrisi</strong> $\boldsymbol{\Sigma}$'dır:
+        </p>
+
+        <div class="formula-block">
+          $$\boldsymbol{\Sigma} = \text{Cov}(\mathbf{X}) = E\left[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^T\right] = \begin{bmatrix} \sigma_{11} & \sigma_{12} & \dots & \sigma_{1p} \\ \sigma_{21} & \sigma_{22} & \dots & \sigma_{2p} \\ \vdots & \vdots & \ddots & \vdots \\ \sigma_{p1} & \sigma_{p2} & \dots & \sigma_{pp} \end{bmatrix}$$
+          <span class="formula-caption">Tanım 4.1 — Ana köşegende $\sigma_{ii} = \text{Var}(X_i) = \sigma_i^2$, köşegen dışında $\sigma_{ij} = \text{Cov}(X_i, X_j) = E[(X_i - \mu_i)(X_j - \mu_j)]$ yer alır.</span>
+        </div>
+
+        <p>
+          Örneklem düzeyinde ($n$ gözlem için), yansız <strong>örneklem kovaryans matrisi</strong> $\mathbf{S}$ şu şekilde hesaplanır:
+          $$\mathbf{S} = \frac{1}{n - 1} \sum_{i=1}^{n} (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^T$$
+        </p>
+
+        <h3>Kovaryans Matrisinin 4 Temel Özelliği</h3>
+        <ol>
+          <li><strong>Simetri:</strong> $\text{Cov}(X_i, X_j) = \text{Cov}(X_j, X_i)$ olduğundan $\sigma_{ij} = \sigma_{ji}$, yani $\boldsymbol{\Sigma} = \boldsymbol{\Sigma}^T$.</li>
+          <li><strong>Pozitif Yarı-Belirlilik (PSD):</strong> Herhangi bir sabit katsayı vektörü $\mathbf{c} \in \mathbb{R}^p$ için doğrusal bileşim $Y = \mathbf{c}^T \mathbf{X}$'in varyansı negatif olamaz:
+            $$\text{Var}(\mathbf{c}^T\mathbf{X}) = \mathbf{c}^T \boldsymbol{\Sigma} \mathbf{c} \ge 0$$</li>
+          <li><strong>Doğrusal Dönüşüm Kuralı:</strong> Sabit $\mathbf{A}_{q \times p}$ ve $\mathbf{b}_{q \times 1}$ için öteleme varyansı etkilemez, matris ise iki yandan çarpar:
+            $$\text{Cov}(\mathbf{A}\mathbf{X} + \mathbf{b}) = \mathbf{A}\,\boldsymbol{\Sigma}\,\mathbf{A}^T$$</li>
+          <li><strong>Korelasyon Matrisi $\mathbf{R}$ ile İlişki:</strong> Kovaryans ölçüm birimlerine bağlıdır. Birimden arındırılmış standartlaştırılmış ilişki $\rho_{ij} = \frac{\sigma_{ij}}{\sqrt{\sigma_{ii}\,\sigma_{jj}}} \in [-1, 1]$ ile kurulur; $\mathbf{D} = \text{diag}(\sigma_{11}, \dots, \sigma_{pp})$ olmak üzere $\mathbf{R} = \mathbf{D}^{-1/2}\boldsymbol{\Sigma}\mathbf{D}^{-1/2}$ yazılır (köşegeni $1$'lerden oluşur).</li>
+        </ol>
+      </div>
+
+      <!-- INTERAKTIF BILESEN 4: ANA KOVARYANS & ELIPS LABORATUVARI -->
+      <div class="figure-block" aria-labelledby="fig4-title">
+        <div class="figure-header">
+          <h3 id="fig4-title" class="chart-title">Kovaryans Matrisi, %95 Güven Elipsi ve Doğrusal Bileşim Laboratuvarı</h3>
+          <p class="chart-sub">
+            $\sigma_1$, $\sigma_2$ ve $\rho_{12}$ parametrelerini ayarlayarak <span class="hl-1">%95 olasılık elipsinin</span> şeklini, <span class="hl-2">ikinci asal ekseni</span> ve $\boldsymbol{\Sigma}$ matrisinin sayısal yapısını gerçek zamanlı keşfedin.
+          </p>
+        </div>
+
+        <div class="figure-grid figure-grid--controls-left">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-s1">X₁ Standart Sapması ($\sigma_1$)</label>
+                <span class="control-val" id="val-s1">1.40</span>
+              </div>
+              <input type="range" id="slider-s1" min="0.40" max="2.20" step="0.10" value="1.40" oninput="updateCovLab()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-s2">X₂ Standart Sapması ($\sigma_2$)</label>
+                <span class="control-val" id="val-s2">1.00</span>
+              </div>
+              <input type="range" id="slider-s2" min="0.40" max="2.20" step="0.10" value="1.00" oninput="updateCovLab()">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="slider-rho">Korelasyon ($\rho_{12}$)</label>
+                <span class="control-val" id="val-rho">+0.70</span>
+              </div>
+              <input type="range" id="slider-rho" min="-0.95" max="0.95" step="0.05" value="0.70" oninput="updateCovLab()">
+            </div>
+
+            <hr style="border: 0; border-top: var(--hairline); width: 100%; margin: var(--space-xs) 0;">
+
+            <div class="matrix-box">
+              <span class="control-label">Kovaryans Matrisi $\boldsymbol{\Sigma}$ ($2 \times 2$)</span>
+              <div class="matrix-grid" aria-live="polite">
+                <div class="matrix-cell matrix-cell--head"></div>
+                <div class="matrix-cell matrix-cell--head" style="text-align: right;">X₁</div>
+                <div class="matrix-cell matrix-cell--head" style="text-align: right;">X₂</div>
+
+                <div class="matrix-cell matrix-cell--head">X₁</div>
+                <div class="matrix-cell matrix-cell--diag" id="mat-s11">1.96</div>
+                <div class="matrix-cell matrix-cell--off" id="mat-s12">0.98</div>
+
+                <div class="matrix-cell matrix-cell--head">X₂</div>
+                <div class="matrix-cell matrix-cell--off" id="mat-s21">0.98</div>
+                <div class="matrix-cell matrix-cell--diag" id="mat-s22">1.00</div>
+              </div>
+              <span class="source" style="margin-top: var(--space-xs);">Turuncu hücreler: varyans ($\sigma_{ii}$). Mavi hücreler: kovaryans ($\sigma_{12} = \sigma_{21}$).</span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="presetCov(1.4, 1.0, 0.70)">Pozitif İlişki</button>
+              <button type="button" class="btn" onclick="presetCov(1.2, 1.2, 0.00)">Dairesel ($\rho=0$)</button>
+              <button type="button" class="btn" onclick="presetCov(1.6, 1.1, -0.80)">Negatif İlişki</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="svg-stage" style="min-height: 340px;">
+              <svg id="fig4-svg" viewBox="0 0 480 350" role="img" aria-label="2 boyutlu kovaryans elipsi, örneklem noktaları ve asal eksenler"></svg>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Var(X₁) = σ₁₁</span>
+                <span class="figure-value" id="stat-v1">1.96</span>
+                <div class="stat-bar"><span id="bar-v1" style="width: 40%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Var(X₂) = σ₂₂</span>
+                <span class="figure-value" id="stat-v2">1.00</span>
+                <div class="stat-bar stat-bar--blue"><span id="bar-v2" style="width: 21%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Cov(X₁, X₂) = σ₁₂</span>
+                <span class="figure-value" id="stat-cov">+0.98</span>
+                <span class="stat-delta" id="stat-cov-dir">Aynı yönlü değişim</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Genelleştirilmiş Varyans |Σ|</span>
+                <span class="figure-value" id="stat-det">1.00</span>
+                <span class="stat-delta stat-delta--neutral" id="stat-trace">tr(Σ) = 2.96</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doğrusal Bileşim Alt Paneli -->
+        <div class="controls-panel" style="margin-top: var(--space-lg);">
+          <div class="figure-grid figure-grid--split" style="align-items: center;">
+            <div>
+              <span class="section-kicker" style="color: var(--tertiary);">POZİTİF YARI-BELİRLİLİK DOĞRULAMASI</span>
+              <h4 class="chart-title" style="font-size: 1.05rem; margin-bottom: var(--space-xs);">Doğrusal Bileşimin Varyansı: $\text{Var}(\mathbf{c}^T\mathbf{X}) = \mathbf{c}^T \boldsymbol{\Sigma} \mathbf{c}$</h4>
+              <p class="chart-sub" id="lincomb-formula-line" style="color: var(--on-surface);"></p>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-c1">Katsayı $c_1$</label>
+                  <span class="control-val" id="val-c1">1.0</span>
+                </div>
+                <input type="range" id="slider-c1" min="-2.0" max="2.0" step="0.5" value="1.0" oninput="updateCovLab()">
+              </div>
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-c2">Katsayı $c_2$</label>
+                  <span class="control-val" id="val-c2">-1.0</span>
+                </div>
+                <input type="range" id="slider-c2" min="-2.0" max="2.0" step="0.5" value="-1.0" oninput="updateCovLab()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM 5: ADIM ADIM ÇÖZÜMLÜ ÖRNEK VE KENDİNİ SINA -->
+    <section id="sec-practice" class="lecture-section reveal">
+      <div class="prose-col">
+        <p class="section-kicker">BÖLÜM 05 · ADIM ADIM ÇÖZÜMLÜ ÖRNEK VE KAVRAM KONTROLÜ</p>
+        <h2>Elle hesaplama pratiği: $\bar{\mathbf{x}}$ ve $\mathbf{S}$ matrisini kurmak</h2>
+        <p>
+          Sınav ve uygulama problemlerinde $n=4$ gözlemli iki değişkenli bir veri setinden $\bar{\mathbf{x}}$ ortalama vektörünü, $\mathbf{S}$ örneklem kovaryans matrisini ve $\mathbf{R}$ korelasyon matrisini adım adım nasıl oluşturduğumuzu inceleyelim.
+        </p>
+      </div>
+
+      <div class="figure-block" aria-labelledby="fig5-title">
+        <div class="figure-header">
+          <h3 id="fig5-title" class="chart-title">Çözümlü Örnek: $n = 4$ Gözlemden Örneklem Kovaryans Matrisi $\mathbf{S}$</h3>
+          <p class="chart-sub">Gözlemler: $\mathbf{x}_1=[2, 3]^T$, $\mathbf{x}_2=[4, 7]^T$, $\mathbf{x}_3=[6, 5]^T$, $\mathbf{x}_4=[8, 9]^T$. Her adımı sırayla izleyin.</p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Çözüm adımları">
+          <button type="button" class="chip-tab is-active" id="step-btn-1" aria-pressed="true" onclick="showWorkedStep(1)">1. Veri Matrisi</button>
+          <button type="button" class="chip-tab" id="step-btn-2" aria-pressed="false" onclick="showWorkedStep(2)">2. Ortalama Vektörü $\bar{\mathbf{x}}$</button>
+          <button type="button" class="chip-tab" id="step-btn-3" aria-pressed="false" onclick="showWorkedStep(3)">3. Merkezleştirilmiş Sapmalar</button>
+          <button type="button" class="chip-tab" id="step-btn-4" aria-pressed="false" onclick="showWorkedStep(4)">4. Kovaryans S ve Korelasyon R</button>
+        </div>
+
+        <div class="step-panel" id="worked-step-content" style="margin-top: var(--space-md);"></div>
+      </div>
+
+      <!-- KENDİNİ SINA -->
+      <div style="margin-top: var(--space-md);">
+        <div class="prose-col">
+          <h3>Kavram Kontrolü (3 Soru)</h3>
+          <p>Aşağıdaki soruları yanıtlayarak 3. hafta konularındaki kritik noktaları pekiştirin.</p>
+        </div>
+
+        <div class="quiz-item" id="quiz-1">
+          <p class="quiz-q">1. İki rastgele değişken için $\text{Cov}(X_1, X_2) = 0$ bulunmuştur. Bu sonuç kesin olarak neyi ifade eder?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(1, 0, false)">A) $X_1$ ve $X_2$ kesinlikle istatistiksel olarak bağımsızdır.</button>
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(1, 1, true)">B) $X_1$ ve $X_2$ arasında doğrusal ilişki yoktur; ancak doğrusal olmayan bir bağımlılık bulunabilir.</button>
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(1, 2, false)">C) Her iki değişkenin varyansı sıfıra eşittir.</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-1" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-item" id="quiz-2">
+          <p class="quiz-q">2. $\mathbf{X}$ rastgele vektörünün kovaryans matrisi $\boldsymbol{\Sigma}$ iken $\mathbf{Y} = 3\mathbf{X} + \mathbf{b}$ dönüşümü uygulanırsa ($\mathbf{b}$ sabit vektör), $\text{Cov}(\mathbf{Y})$ ne olur?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(2, 0, false)">A) $3\boldsymbol{\Sigma} + \mathbf{b}$</button>
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(2, 1, false)">B) $3\boldsymbol{\Sigma}$</button>
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(2, 2, true)">C) $9\boldsymbol{\Sigma}$</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-2" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-item" id="quiz-3">
+          <p class="quiz-q">3. Aşağıdaki $2 \times 2$ matrislerden hangisi geçerli bir varyans-kovaryans matrisi $\boldsymbol{\Sigma}$ <em>olamaz</em>?</p>
+          <div class="quiz-options">
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(3, 0, false)">A) $\begin{bmatrix} 4 & 2 \\ 2 & 4 \end{bmatrix}$</button>
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(3, 1, true)">B) $\begin{bmatrix} 4 & 5 \\ 5 & 4 \end{bmatrix}$ (Determinantı $16 - 25 = -9 < 0$)</button>
+            <button type="button" class="btn quiz-opt" onclick="answerQuiz(3, 2, false)">C) $\begin{bmatrix} 9 & -3 \\ -3 & 4 \end{bmatrix}$</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-fb-3" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <footer style="border-top: var(--ink-rule); padding-top: var(--space-md); margin-top: var(--space-lg);">
+        <p class="source">
+          Kaynak ve Kapsam Notu: Bu etkileşimli çalışma sayfası, Çok Değişkenli İstatistiksel Analiz dersi 3. hafta (14.10.2026, Sayfa 9) konu başlıkları olan Rastgele Vektörler, Bağımsızlık, Beklenen Değer Vektörü ve Varyans-Kovaryans Matrisleri esas alınarak hazırlanmıştır.
+        </p>
+      </footer>
+    </section>
+
+  
+    <nav class="ms-week-pager" aria-label="Haftalar arası geçiş">
+      <a href="hafta-02.html" class="ms-pager-btn">⬅️ Hafta 2</a>
+      <a href="index.html" class="ms-pager-btn">📚 Ders Ana Sayfası</a>
+      <a href="hafta-04.html" class="ms-pager-btn is-primary">Hafta 4 ➡️</a>
+    </nav>
+  </main>
+
+  <script>
+    /* ================================================================
+       GLOBAL STATE & DEFENSIVE HELPERS
+       ================================================================ */
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function renderMathIn(node) {
+      if (!node || typeof renderMathInElement !== 'function') return;
+      renderMathInElement(node, {
+        delimiters: [
+          { left: `$$`, right: `$$`, display: true },
+          { left: `$`, right: `$`, display: false }
+        ],
+        throwOnError: false
+      });
+    }
+
+    function createSvgEl(tag, attrs) {
+      const node = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          node.setAttribute(k, String(attrs[k]));
+        });
+      }
+      return node;
+    }
+
+    function scrollToSection(id) {
+      const target = el(id);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ================================================================
+       SECTION 1: RANDOM VECTORS & DATA MATRIX
+       ================================================================ */
+    const DATASETS = [
+      {
+        name: `Sınav Puanları`,
+        cols: [`X₁ (Lineer Cebir)`, `X₂ (Olasılık)`, `X₃ (İstatistik)`],
+        shortCols: [`X₁`, `X₂`, `X₃`],
+        rows: [
+          [72, 68, 75],
+          [85, 82, 88],
+          [60, 64, 62],
+          [92, 90, 94],
+          [78, 74, 80],
+          [66, 70, 69]
+        ]
+      },
+      {
+        name: `Biyometri`,
+        cols: [`X₁ (Boy cm)`, `X₂ (Kütle kg)`, `X₃ (Nabız)`],
+        shortCols: [`X₁`, `X₂`, `X₃`],
+        rows: [
+          [165, 58, 72],
+          [178, 74, 68],
+          [172, 69, 75],
+          [184, 82, 64],
+          [160, 54, 78],
+          [175, 71, 70]
+        ]
+      },
+      {
+        name: `Makroekonomi`,
+        cols: [`X₁ (Enflasyon %)`, `X₂ (Faiz %)`, `X₃ (Büyüme %)`],
+        shortCols: [`X₁`, `X₂`, `X₃`],
+        rows: [
+          [18, 22, 4.2],
+          [24, 28, 3.5],
+          [15, 19, 4.8],
+          [32, 36, 2.4],
+          [21, 25, 3.9],
+          [12, 16, 5.1]
+        ]
+      }
+    ];
+
+    let activeDatasetIdx = 0;
+    let selectedRowIdx = 0;
+    let selectedColIdx = 0;
+
+    function selectDataset(idx) {
+      activeDatasetIdx = idx;
+      selectedRowIdx = 0;
+      selectedColIdx = 0;
+      [0, 1, 2].forEach(function (i) {
+        const b = el(`ds-btn-${i}`);
+        if (b) {
+          b.classList.toggle(`is-active`, i === idx);
+          b.setAttribute(`aria-pressed`, i === idx ? `true` : `false`);
+        }
+      });
+      renderMatrixExplorer();
+    }
+
+    function selectMatrixRow(r) {
+      selectedRowIdx = r;
+      renderMatrixExplorer();
+    }
+
+    function selectMatrixCol(c) {
+      selectedColIdx = c;
+      renderMatrixExplorer();
+    }
+
+    function renderMatrixExplorer() {
+      const ds = DATASETS[activeDatasetIdx];
+      const theadRow = el(`matrix-thead-row`);
+      const tbody = el(`matrix-tbody`);
+      if (!theadRow || !tbody) return;
+
+      theadRow.innerHTML = ``;
+      const thIdx = document.createElement(`th`);
+      thIdx.textContent = `Gözlem`;
+      theadRow.appendChild(thIdx);
+
+      ds.cols.forEach(function (colName, cIdx) {
+        const th = document.createElement(`th`);
+        th.className = `num` + (cIdx === selectedColIdx ? ` col-selected` : ``);
+        th.textContent = colName;
+        th.setAttribute(`title`, `Marjinal sütunu seçmek için tıklayın`);
+        th.onclick = function () { selectMatrixCol(cIdx); };
+        theadRow.appendChild(th);
+      });
+
+      tbody.innerHTML = ``;
+      ds.rows.forEach(function (rowVals, rIdx) {
+        const tr = document.createElement(`tr`);
+        if (rIdx === selectedRowIdx) tr.className = `row-selected`;
+        tr.onclick = function () { selectMatrixRow(rIdx); };
+
+        const tdLabel = document.createElement(`td`);
+        tdLabel.textContent = `x${rIdx + 1}ᵀ`;
+        tr.appendChild(tdLabel);
+
+        rowVals.forEach(function (val, cIdx) {
+          const td = document.createElement(`td`);
+          td.className = `num` + (cIdx === selectedColIdx ? ` col-selected` : ``);
+          td.textContent = String(val);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      // Update readout
+      const chosenRow = ds.rows[selectedRowIdx];
+      const colVals = ds.rows.map(function (r) { return r[selectedColIdx]; });
+      const colMean = colVals.reduce(function (a, b) { return a + b; }, 0) / colVals.length;
+      const colVar = colVals.reduce(function (a, b) { return a + Math.pow(b - colMean, 2); }, 0) / (colVals.length - 1);
+
+      const readout = el(`vector-readout`);
+      if (readout) {
+        readout.innerHTML = `Seçili Gözlem Vektörü: <strong>x<sub>${selectedRowIdx + 1}</sub> = [${chosenRow.join(`, `)}]ᵀ</strong> (3×1) &nbsp;|&nbsp; Seçili Değişken <strong>${ds.shortCols[selectedColIdx]}</strong>: Ortalama = ${colMean.toFixed(2)}, Örneklem Varyansı = ${colVar.toFixed(2)}`;
+      }
+
+      drawFig1Scatter(ds);
+    }
+
+    function drawFig1Scatter(ds) {
+      const svg = el(`fig1-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const W = 440, H = 310;
+      const padL = 48, padR = 24, padT = 24, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xVals = ds.rows.map(function (r) { return r[0]; });
+      const yVals = ds.rows.map(function (r) { return r[1]; });
+
+      const xMin = Math.min.apply(null, xVals) - (Math.max.apply(null, xVals) - Math.min.apply(null, xVals)) * 0.2 - 1;
+      const xMax = Math.max.apply(null, xVals) + (Math.max.apply(null, xVals) - Math.min.apply(null, xVals)) * 0.2 + 1;
+      const yMin = Math.min.apply(null, yVals) - (Math.max.apply(null, yVals) - Math.min.apply(null, yVals)) * 0.2 - 1;
+      const yMax = Math.max.apply(null, yVals) + (Math.max.apply(null, yVals) - Math.min.apply(null, yVals)) * 0.2 + 1;
+
+      function sx(v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; }
+      function sy(v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
+
+      // Gridlines (4 horizontal)
+      for (let i = 0; i <= 4; i++) {
+        const yVal = yMin + (i / 4) * (yMax - yMin);
+        const py = sy(yVal);
+        svg.appendChild(createSvgEl(`line`, {
+          x1: padL, y1: py, x2: W - padR, y2: py,
+          class: i === 0 ? `baseline` : `gridline`
+        }));
+        const lbl = createSvgEl(`text`, { x: padL - 8, y: py + 4, 'text-anchor': `end`, class: `axis-label` });
+        lbl.textContent = yVal.toFixed(0);
+        svg.appendChild(lbl);
+      }
+
+      // X ticks
+      for (let i = 0; i <= 4; i++) {
+        const xVal = xMin + (i / 4) * (xMax - xMin);
+        const px = sx(xVal);
+        const lbl = createSvgEl(`text`, { x: px, y: H - padB + 18, 'text-anchor': `middle`, class: `axis-label` });
+        lbl.textContent = xVal.toFixed(0);
+        svg.appendChild(lbl);
+      }
+
+      // Axis labels
+      const xTitle = createSvgEl(`text`, { x: padL + plotW / 2, y: H - 6, 'text-anchor': `middle`, class: `axis-label` });
+      xTitle.textContent = ds.cols[0];
+      svg.appendChild(xTitle);
+
+      const yTitle = createSvgEl(`text`, { x: padL, y: 14, 'text-anchor': `start`, class: `axis-label` });
+      yTitle.textContent = ds.cols[1];
+      svg.appendChild(yTitle);
+
+      // Context points
+      ds.rows.forEach(function (r, idx) {
+        const cx = sx(r[0]);
+        const cy = sy(r[1]);
+        const isSel = idx === selectedRowIdx;
+
+        if (isSel) {
+          // Dashed projection lines
+          svg.appendChild(createSvgEl(`line`, {
+            x1: cx, y1: cy, x2: cx, y2: padT + plotH,
+            stroke: `var(--data-1)`, 'stroke-width': `1.5`, 'stroke-dasharray': `3 3`
+          }));
+          svg.appendChild(createSvgEl(`line`, {
+            x1: padL, y1: cy, x2: cx, y2: cy,
+            stroke: `var(--data-1)`, 'stroke-width': `1.5`, 'stroke-dasharray': `3 3`
+          }));
+        }
+
+        const c = createSvgEl(`circle`, {
+          cx: cx,
+          cy: cy,
+          r: isSel ? 7 : 5,
+          fill: isSel ? `var(--data-1)` : `var(--data-context)`,
+          stroke: isSel ? `var(--on-surface)` : `none`,
+          'stroke-width': isSel ? `1.5` : `0`
+        });
+        c.style.cursor = `pointer`;
+        c.onclick = function () { selectMatrixRow(idx); };
+        svg.appendChild(c);
+
+        if (isSel) {
+          const tag = createSvgEl(`text`, {
+            x: cx + 10,
+            y: cy - 8,
+            class: `label-story`
+          });
+          tag.textContent = `x${idx + 1} (${r[0]}, ${r[1]})`;
+          svg.appendChild(tag);
+        }
+      });
+    }
+
+    /* ================================================================
+       SECTION 2: INDEPENDENCE LAB
+       ================================================================ */
+    let activeContScenario = `ind`;
+
+    function setIndMode(mode) {
+      const pDisc = el(`ind-panel-discrete`);
+      const pCont = el(`ind-panel-continuous`);
+      const tDisc = el(`ind-tab-disc`);
+      const tCont = el(`ind-tab-cont`);
+      if (!pDisc || !pCont || !tDisc || !tCont) return;
+
+      const isDisc = mode === `discrete`;
+      pDisc.style.display = isDisc ? `grid` : `none`;
+      pCont.style.display = isDisc ? `none` : `grid`;
+
+      tDisc.classList.toggle(`is-active`, isDisc);
+      tDisc.setAttribute(`aria-pressed`, isDisc ? `true` : `false`);
+      tCont.classList.toggle(`is-active`, !isDisc);
+      tCont.setAttribute(`aria-pressed`, !isDisc ? `true` : `false`);
+
+      if (!isDisc) drawContScenario();
+    }
+
+    function resetDiscreteZero() {
+      const sDelta = el(`slider-delta`);
+      if (sDelta) sDelta.value = `0`;
+      updateDiscreteInd();
+    }
+
+    function updateDiscreteInd() {
+      const sp1 = el(`slider-p1`);
+      const sp2 = el(`slider-p2`);
+      const sDelta = el(`slider-delta`);
+      if (!sp1 || !sp2 || !sDelta) return;
+
+      const p1 = parseFloat(sp1.value);
+      const p2 = parseFloat(sp2.value);
+
+      // Clamp delta so all probabilities stay >= 0
+      const minDelta = -Math.min(p1 * p2, (1 - p1) * (1 - p2));
+      const maxDelta = Math.min(p1 * (1 - p2), (1 - p1) * p2);
+      sDelta.min = minDelta.toFixed(2);
+      sDelta.max = maxDelta.toFixed(2);
+
+      let delta = parseFloat(sDelta.value);
+      if (delta < minDelta) delta = minDelta;
+      if (delta > maxDelta) delta = maxDelta;
+      sDelta.value = delta.toFixed(2);
+
+      if (el(`val-p1`)) el(`val-p1`).textContent = p1.toFixed(2);
+      if (el(`val-p2`)) el(`val-p2`).textContent = p2.toFixed(2);
+      if (el(`val-delta`)) el(`val-delta`).textContent = (delta >= 0 ? `+` : ``) + delta.toFixed(2);
+
+      const q1 = 1 - p1;
+      const q2 = 1 - p2;
+
+      const exp00 = q1 * q2, exp01 = q1 * p2, exp10 = p1 * q2, exp11 = p1 * p2;
+      const obs00 = exp00 + delta;
+      const obs01 = exp01 - delta;
+      const obs10 = exp10 - delta;
+      const obs11 = exp11 + delta;
+
+      const tbody = el(`disc-table-body`);
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td><strong>X₁ = 0</strong></td>
+            <td class="num">${obs00.toFixed(3)} <span style="color:var(--on-surface-variant)">(çarpım: ${exp00.toFixed(3)})</span></td>
+            <td class="num">${obs01.toFixed(3)} <span style="color:var(--on-surface-variant)">(çarpım: ${exp01.toFixed(3)})</span></td>
+            <td class="num"><strong>${q1.toFixed(2)}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>X₁ = 1</strong></td>
+            <td class="num">${obs10.toFixed(3)} <span style="color:var(--on-surface-variant)">(çarpım: ${exp10.toFixed(3)})</span></td>
+            <td class="num">${obs11.toFixed(3)} <span style="color:var(--on-surface-variant)">(çarpım: ${exp11.toFixed(3)})</span></td>
+            <td class="num"><strong>${p1.toFixed(2)}</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Marjinal p₂(x₂)</strong></td>
+            <td class="num"><strong>${q2.toFixed(2)}</strong></td>
+            <td class="num"><strong>${p2.toFixed(2)}</strong></td>
+            <td class="num"><strong>1.00</strong></td>
+          </tr>
+        `;
+      }
+
+      const sd1 = Math.sqrt(p1 * q1);
+      const sd2 = Math.sqrt(p2 * q2);
+      const corr = (sd1 > 0 && sd2 > 0) ? delta / (sd1 * sd2) : 0;
+      const absDelta = Math.abs(delta);
+
+      if (el(`disc-cov-val`)) el(`disc-cov-val`).textContent = (delta >= 0 ? `+` : ``) + delta.toFixed(3);
+      if (el(`disc-corr-val`)) el(`disc-corr-val`).textContent = (corr >= 0 ? `+` : ``) + corr.toFixed(3);
+      if (el(`disc-diff-val`)) el(`disc-diff-val`).textContent = absDelta.toFixed(3);
+
+      const verdict = el(`disc-verdict`);
+      const corrNote = el(`disc-corr-note`);
+      if (verdict) {
+        if (absDelta < 0.001) {
+          verdict.className = `status-line status-line--ok`;
+          verdict.innerHTML = `<strong>Sonuç: X₁ ve X₂ BAĞIMSIZDIR.</strong> Her hücrede p(x₁, x₂) = p₁(x₁)·p₂(x₂) koşulu tam olarak sağlanmaktadır.`;
+          if (corrNote) corrNote.textContent = `Doğrusal ilişki yok`;
+        } else {
+          verdict.className = `status-line status-line--warn`;
+          verdict.innerHTML = `<strong>Sonuç: X₁ ve X₂ BAĞIMLIDIR.</strong> Marjinal çarpımlardan ${absDelta.toFixed(2)} birim sapma var; p(x₁, x₂) ≠ p₁(x₁)·p₂(x₂).`;
+          if (corrNote) corrNote.textContent = delta > 0 ? `Pozitif bağımlılık` : `Negatif bağımlılık`;
+        }
+      }
+    }
+
+    function setContScenario(scen) {
+      activeContScenario = scen;
+      [`ind`, `lin`, `quad`].forEach(function (k) {
+        const b = el(`cont-btn-${k}`);
+        if (b) b.className = `btn` + (k === scen ? ` btn--primary` : ``);
+      });
+      drawContScenario();
+    }
+
+    function drawContScenario() {
+      const svg = el(`fig2-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      // Deterministic pseudo-random helper
+      function prng(seed) {
+        let s = seed % 2147483647;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+      const rand = prng(42);
+
+      const pts = [];
+      const N = 60;
+      for (let i = 0; i < N; i++) {
+        // Symmetric grid + slight deterministic jitter for exact 0 covariance on quad
+        const u = -1.5 + (3.0 * i) / (N - 1);
+        const noise = (rand() - 0.5) * 0.45;
+        let x = u;
+        let y = 0;
+        if (activeContScenario === `ind`) {
+          y = (rand() - 0.5) * 2.4;
+        } else if (activeContScenario === `lin`) {
+          y = 0.85 * x + noise * 1.1;
+        } else {
+          y = (x * x) - 0.78 + noise * 0.45;
+        }
+        pts.push({ x: x, y: y });
+      }
+
+      // Compute sample stats
+      const mx = pts.reduce(function (s, p) { return s + p.x; }, 0) / N;
+      const my = pts.reduce(function (s, p) { return s + p.y; }, 0) / N;
+      let sxx = 0, syy = 0, sxy = 0;
+      pts.forEach(function (p) {
+        sxx += (p.x - mx) * (p.x - mx);
+        syy += (p.y - my) * (p.y - my);
+        sxy += (p.x - mx) * (p.y - my);
+      });
+      const cov = sxy / (N - 1);
+      const r = sxy / Math.sqrt(sxx * syy);
+      const slope = sxy / sxx;
+      const intercept = my - slope * mx;
+
+      const W = 480, H = 310;
+      const padL = 46, padR = 24, padT = 24, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xMin = -1.8, xMax = 1.8, yMin = -1.6, yMax = 1.8;
+
+      function sx(v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; }
+      function sy(v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
+
+      // Gridlines
+      [-1, 0, 1].forEach(function (gv) {
+        svg.appendChild(createSvgEl(`line`, {
+          x1: padL, y1: sy(gv), x2: W - padR, y2: sy(gv),
+          class: gv === 0 ? `baseline` : `gridline`
+        }));
+        const lbl = createSvgEl(`text`, { x: padL - 8, y: sy(gv) + 4, 'text-anchor': `end`, class: `axis-label` });
+        lbl.textContent = gv.toFixed(0);
+        svg.appendChild(lbl);
+      });
+
+      [-1.5, 0, 1.5].forEach(function (gv) {
+        const lbl = createSvgEl(`text`, { x: sx(gv), y: H - padB + 18, 'text-anchor': `middle`, class: `axis-label` });
+        lbl.textContent = gv.toFixed(1);
+        svg.appendChild(lbl);
+      });
+
+      // Points
+      pts.forEach(function (p) {
+        svg.appendChild(createSvgEl(`circle`, {
+          cx: sx(p.x), cy: sy(p.y), r: 3.5,
+          fill: `var(--data-context)`
+        }));
+      });
+
+      // Linear fit line (--data-2)
+      const lx1 = -1.5, lx2 = 1.5;
+      svg.appendChild(createSvgEl(`line`, {
+        x1: sx(lx1), y1: sy(slope * lx1 + intercept),
+        x2: sx(lx2), y2: sy(slope * lx2 + intercept),
+        class: `series-compare`
+      }));
+
+      // True conditional expectation E[X2|X1] (--data-1)
+      let pathD = ``;
+      for (let i = 0; i <= 40; i++) {
+        const xv = -1.5 + (3.0 * i) / 40;
+        let yv = 0;
+        if (activeContScenario === `lin`) yv = 0.85 * xv;
+        if (activeContScenario === `quad`) yv = xv * xv - 0.78;
+        pathD += (i === 0 ? `M ` : ` L `) + sx(xv).toFixed(1) + ` ` + sy(yv).toFixed(1);
+      }
+      svg.appendChild(createSvgEl(`path`, { d: pathD, class: `series-story` }));
+
+      const lbl1 = createSvgEl(`text`, { x: sx(1.52), y: sy(activeContScenario === `quad` ? 1.45 : (activeContScenario === `lin` ? 1.25 : 0.05)), class: `label-story` });
+      lbl1.textContent = `E[X₂|X₁]`;
+      svg.appendChild(lbl1);
+
+      const lbl2 = createSvgEl(`text`, { x: sx(-1.45), y: sy(slope * -1.45 + intercept) - 10, class: `label-compare` });
+      lbl2.textContent = `Doğrusal eğim`;
+      svg.appendChild(lbl2);
+
+      // Update readouts
+      if (el(`cont-cov-val`)) el(`cont-cov-val`).textContent = (Math.abs(cov) < 0.02 ? `0.00` : cov.toFixed(2));
+      if (el(`cont-r-val`)) el(`cont-r-val`).textContent = (Math.abs(r) < 0.02 ? `0.00` : r.toFixed(2));
+
+      const statusEl = el(`cont-status-val`);
+      const explainEl = el(`cont-explain`);
+      if (activeContScenario === `ind`) {
+        if (statusEl) statusEl.textContent = `Bağımsız`;
+        if (explainEl) {
+          explainEl.className = `status-line status-line--ok`;
+          explainEl.textContent = `X₁ bilindiğinde X₂'nin beklenen değeri değişmez (E[X₂|X₁] = 0). Kovaryans da sıfıra yakındır.`;
+        }
+      } else if (activeContScenario === `lin`) {
+        if (statusEl) statusEl.textContent = `Doğrusal Bağımlı`;
+        if (explainEl) {
+          explainEl.className = `status-line status-line--warn`;
+          explainEl.textContent = `Güçlü pozitif doğrusal ilişki var. Hem E[X₂|X₁] artan bir doğrudur hem de Cov(X₁, X₂) > 0'dır.`;
+        }
+      } else {
+        if (statusEl) statusEl.textContent = `Bağımlı (Cov≈0!)`;
+        if (explainEl) {
+          explainEl.className = `status-line status-line--warn`;
+          explainEl.textContent = `Dikkat: Doğrusal eğim (mavi çizgi) yatay ve Cov ≈ 0 olmasına rağmen, turuncu parabolik yapı tam bir bağımlılığı gösterir!`;
+        }
+      }
+    }
+
+    /* ================================================================
+       SECTION 3: EXPECTATION VECTOR & LINEAR TRANSFORMATION
+       ================================================================ */
+    const INITIAL_MEAN_POINTS = [
+      { x: 0.5, y: 1.0 },
+      { x: 1.5, y: 2.0 },
+      { x: 2.0, y: 1.5 },
+      { x: 0.0, y: 2.5 },
+      { x: 1.0, y: 0.5 },
+      { x: 1.0, y: 1.5 }
+    ];
+    let meanPoints = INITIAL_MEAN_POINTS.map(function (p) { return { x: p.x, y: p.y }; });
+
+    function resetMeanPoints() {
+      meanPoints = INITIAL_MEAN_POINTS.map(function (p) { return { x: p.x, y: p.y }; });
+      updateMeanViz();
+    }
+
+    function undoLastPoint() {
+      if (meanPoints.length > 1) {
+        meanPoints.pop();
+        updateMeanViz();
+      }
+    }
+
+    function handleMeanSvgClick(evt) {
+      const svg = el(`fig3-svg`);
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const scaleX = 480 / rect.width;
+      const scaleY = 340 / rect.height;
+      const px = (evt.clientX - rect.left) * scaleX;
+      const py = (evt.clientY - rect.top) * scaleY;
+
+      const padL = 44, padR = 24, padT = 20, padB = 36;
+      const plotW = 480 - padL - padR;
+      const plotH = 340 - padT - padB;
+      const xMin = -5, xMax = 5, yMin = -5, yMax = 5;
+
+      const xVal = xMin + ((px - padL) / plotW) * (xMax - xMin);
+      const yVal = yMax - ((py - padT) / plotH) * (yMax - yMin);
+
+      if (xVal >= xMin && xVal <= xMax && yVal >= yMin && yVal <= yMax) {
+        meanPoints.push({ x: parseFloat(xVal.toFixed(2)), y: parseFloat(yVal.toFixed(2)) });
+        updateMeanViz();
+      }
+    }
+
+    function updateMeanViz() {
+      const sA11 = el(`slider-a11`), sA22 = el(`slider-a22`), sB1 = el(`slider-b1`), sB2 = el(`slider-b2`);
+      if (!sA11 || !sA22 || !sB1 || !sB2) return;
+
+      const a11 = parseFloat(sA11.value);
+      const a22 = parseFloat(sA22.value);
+      const b1 = parseFloat(sB1.value);
+      const b2 = parseFloat(sB2.value);
+
+      if (el(`val-a11`)) el(`val-a11`).textContent = a11.toFixed(2);
+      if (el(`val-a22`)) el(`val-a22`).textContent = a22.toFixed(2);
+      if (el(`val-b1`)) el(`val-b1`).textContent = b1.toFixed(1);
+      if (el(`val-b2`)) el(`val-b2`).textContent = b2.toFixed(1);
+
+      const n = meanPoints.length;
+      const mx = meanPoints.reduce(function (s, p) { return s + p.x; }, 0) / n;
+      const my = meanPoints.reduce(function (s, p) { return s + p.y; }, 0) / n;
+
+      const myx = a11 * mx + b1;
+      const myy = a22 * my + b2;
+
+      if (el(`mean-n-val`)) el(`mean-n-val`).textContent = String(n);
+      if (el(`mean-x-val`)) el(`mean-x-val`).textContent = `[${mx.toFixed(2)}, ${my.toFixed(2)}]ᵀ`;
+      if (el(`mean-y-val`)) el(`mean-y-val`).textContent = `[${myx.toFixed(2)}, ${myy.toFixed(2)}]ᵀ`;
+
+      const svg = el(`fig3-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const W = 480, H = 340;
+      const padL = 44, padR = 24, padT = 20, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xMin = -5, xMax = 5, yMin = -5, yMax = 5;
+
+      function sx(v) { return padL + ((v - xMin) / (xMax - xMin)) * plotW; }
+      function sy(v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
+
+      // Gridlines
+      [-4, -2, 0, 2, 4].forEach(function (gv) {
+        svg.appendChild(createSvgEl(`line`, {
+          x1: padL, y1: sy(gv), x2: W - padR, y2: sy(gv),
+          class: gv === 0 ? `baseline` : `gridline`
+        }));
+        svg.appendChild(createSvgEl(`line`, {
+          x1: sx(gv), y1: padT, x2: sx(gv), y2: H - padB,
+          class: gv === 0 ? `baseline` : `gridline`
+        }));
+        const lblY = createSvgEl(`text`, { x: padL - 8, y: sy(gv) + 4, 'text-anchor': `end`, class: `axis-label` });
+        lblY.textContent = String(gv);
+        svg.appendChild(lblY);
+
+        const lblX = createSvgEl(`text`, { x: sx(gv), y: H - padB + 18, 'text-anchor': `middle`, class: `axis-label` });
+        lblX.textContent = String(gv);
+        svg.appendChild(lblX);
+      });
+
+      // Transformed points in faint blue
+      meanPoints.forEach(function (p) {
+        const tx = a11 * p.x + b1;
+        const ty = a22 * p.y + b2;
+        if (tx >= -5.3 && tx <= 5.3 && ty >= -5.3 && ty <= 5.3) {
+          svg.appendChild(createSvgEl(`circle`, {
+            cx: sx(tx), cy: sy(ty), r: 3.5,
+            fill: `none`, stroke: `var(--data-2)`, 'stroke-width': `1.2`, opacity: `0.65`
+          }));
+        }
+      });
+
+      // Original points in gray
+      meanPoints.forEach(function (p) {
+        svg.appendChild(createSvgEl(`circle`, {
+          cx: sx(p.x), cy: sy(p.y), r: 4.5,
+          fill: `var(--data-context)`
+        }));
+      });
+
+      // Mean vector arrow E[X] in orange
+      const ox = sx(0), oy = sy(0);
+      const ex = sx(mx), ey = sy(my);
+      svg.appendChild(createSvgEl(`line`, {
+        x1: ox, y1: oy, x2: ex, y2: ey,
+        class: `series-story`
+      }));
+      svg.appendChild(createSvgEl(`circle`, {
+        cx: ex, cy: ey, r: 6.5,
+        fill: `var(--data-1)`, stroke: `var(--on-surface)`, 'stroke-width': `1.5`
+      }));
+      const lblMeanX = createSvgEl(`text`, { x: ex + 9, y: ey - 6, class: `label-story` });
+      lblMeanX.textContent = `E[X]`;
+      svg.appendChild(lblMeanX);
+
+      // Transformed mean vector arrow E[Y] in blue
+      const tex = sx(Math.max(-5, Math.min(5, myx)));
+      const tey = sy(Math.max(-5, Math.min(5, myy)));
+      svg.appendChild(createSvgEl(`line`, {
+        x1: ox, y1: oy, x2: tex, y2: tey,
+        class: `series-compare`
+      }));
+      svg.appendChild(createSvgEl(`circle`, {
+        cx: tex, cy: tey, r: 6,
+        fill: `var(--data-2)`, stroke: `var(--on-surface)`, 'stroke-width': `1.5`
+      }));
+      const lblMeanY = createSvgEl(`text`, { x: tex + 9, y: tey + 12, class: `label-compare` });
+      lblMeanY.textContent = `E[AX+b]`;
+      svg.appendChild(lblMeanY);
+    }
+
+    /* ================================================================
+       SECTION 4: COVARIANCE MATRIX & 95% CONFIDENCE ELLIPSE LAB
+       ================================================================ */
+    // Pre-generate 120 standard bivariate normal pairs z1, z2 via Box-Muller
+    const STD_Z_PAIRS = (function () {
+      let s = 12345;
+      function nextRand() {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      }
+      const arr = [];
+      for (let i = 0; i < 120; i++) {
+        const u1 = Math.max(1e-6, nextRand());
+        const u2 = nextRand();
+        const r = Math.sqrt(-2 * Math.log(u1));
+        const th = 2 * Math.PI * u2;
+        arr.push([r * Math.cos(th), r * Math.sin(th)]);
+      }
+      return arr;
+    })();
+
+    function presetCov(s1, s2, rho) {
+      if (el(`slider-s1`)) el(`slider-s1`).value = String(s1);
+      if (el(`slider-s2`)) el(`slider-s2`).value = String(s2);
+      if (el(`slider-rho`)) el(`slider-rho`).value = String(rho);
+      updateCovLab();
+    }
+
+    function updateCovLab() {
+      const sl1 = el(`slider-s1`), sl2 = el(`slider-s2`), slRho = el(`slider-rho`);
+      const slC1 = el(`slider-c1`), slC2 = el(`slider-c2`);
+      if (!sl1 || !sl2 || !slRho || !slC1 || !slC2) return;
+
+      const s1 = parseFloat(sl1.value);
+      const s2 = parseFloat(sl2.value);
+      const rho = parseFloat(slRho.value);
+      const c1 = parseFloat(slC1.value);
+      const c2 = parseFloat(slC2.value);
+
+      if (el(`val-s1`)) el(`val-s1`).textContent = s1.toFixed(2);
+      if (el(`val-s2`)) el(`val-s2`).textContent = s2.toFixed(2);
+      if (el(`val-rho`)) el(`val-rho`).textContent = (rho >= 0 ? `+` : ``) + rho.toFixed(2);
+      if (el(`val-c1`)) el(`val-c1`).textContent = c1.toFixed(1);
+      if (el(`val-c2`)) el(`val-c2`).textContent = c2.toFixed(1);
+
+      const s11 = s1 * s1;
+      const s22 = s2 * s2;
+      const s12 = rho * s1 * s2;
+      const det = s11 * s22 - s12 * s12;
+      const trace = s11 + s22;
+
+      if (el(`mat-s11`)) el(`mat-s11`).textContent = s11.toFixed(2);
+      if (el(`mat-s22`)) el(`mat-s22`).textContent = s22.toFixed(2);
+      if (el(`mat-s12`)) el(`mat-s12`).textContent = (s12 >= 0 ? `+` : ``) + s12.toFixed(2);
+      if (el(`mat-s21`)) el(`mat-s21`).textContent = (s12 >= 0 ? `+` : ``) + s12.toFixed(2);
+
+      if (el(`stat-v1`)) el(`stat-v1`).textContent = s11.toFixed(2);
+      if (el(`stat-v2`)) el(`stat-v2`).textContent = s22.toFixed(2);
+      if (el(`bar-v1`)) el(`bar-v1`).style.width = `${Math.min(100, (s11 / 4.84) * 100).toFixed(1)}%`;
+      if (el(`bar-v2`)) el(`bar-v2`).style.width = `${Math.min(100, (s22 / 4.84) * 100).toFixed(1)}%`;
+
+      if (el(`stat-cov`)) el(`stat-cov`).textContent = (s12 >= 0 ? `+` : ``) + s12.toFixed(2);
+      const dirEl = el(`stat-cov-dir`);
+      if (dirEl) {
+        if (Math.abs(s12) < 0.03) dirEl.textContent = `Doğrusal ilişki yok`;
+        else if (s12 > 0) dirEl.textContent = `Aynı yönlü değişim`;
+        else dirEl.textContent = `Ters yönlü değişim`;
+      }
+      if (el(`stat-det`)) el(`stat-det`).textContent = det.toFixed(2);
+      if (el(`stat-trace`)) el(`stat-trace`).textContent = `tr(Σ) = ${trace.toFixed(2)}`;
+
+      // Linear combination variance c^T Sigma c
+      const term1 = c1 * c1 * s11;
+      const term2 = c2 * c2 * s22;
+      const term12 = 2 * c1 * c2 * s12;
+      const totalVar = term1 + term2 + term12;
+      const lcEl = el(`lincomb-formula-line`);
+      if (lcEl) {
+        lcEl.innerHTML = `c = [${c1.toFixed(1)}, ${c2.toFixed(1)}]ᵀ için: &nbsp; c₁²σ₁₁ + c₂²σ₂₂ + 2c₁c₂σ₁₂ = <strong>${term1.toFixed(2)} + ${term2.toFixed(2)} + (${term12.toFixed(2)}) = ${totalVar.toFixed(2)} ≥ 0</strong>`;
+      }
+
+      drawCovEllipseSvg(s1, s2, rho, s11, s22, s12);
+    }
+
+    function drawCovEllipseSvg(s1, s2, rho, s11, s22, s12) {
+      const svg = el(`fig4-svg`);
+      if (!svg) return;
+      svg.innerHTML = ``;
+
+      const W = 480, H = 350;
+      const padL = 44, padR = 24, padT = 20, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      // Preserve 1:1 aspect ratio inside plot area
+      const range = 6.0;
+      const scale = Math.min(plotW, plotH) / (2 * range);
+      const cx0 = padL + plotW / 2;
+      const cy0 = padT + plotH / 2;
+
+      function sx(v) { return cx0 + v * scale; }
+      function sy(v) { return cy0 - v * scale; }
+
+      // Gridlines
+      [-4, -2, 0, 2, 4].forEach(function (gv) {
+        svg.appendChild(createSvgEl(`line`, {
+          x1: padL, y1: sy(gv), x2: W - padR, y2: sy(gv),
+          class: gv === 0 ? `baseline` : `gridline`
+        }));
+        svg.appendChild(createSvgEl(`line`, {
+          x1: sx(gv), y1: padT, x2: sx(gv), y2: H - padB,
+          class: gv === 0 ? `baseline` : `gridline`
+        }));
+        const lblY = createSvgEl(`text`, { x: padL - 8, y: sy(gv) + 4, 'text-anchor': `end`, class: `axis-label` });
+        lblY.textContent = String(gv);
+        svg.appendChild(lblY);
+
+        const lblX = createSvgEl(`text`, { x: sx(gv), y: H - padB + 18, 'text-anchor': `middle`, class: `axis-label` });
+        lblX.textContent = String(gv);
+        svg.appendChild(lblX);
+      });
+
+      // Cholesky factor L of Sigma to transform Z points -> X points
+      const l11 = s1;
+      const l21 = rho * s2;
+      const l22 = s2 * Math.sqrt(Math.max(0.0001, 1 - rho * rho));
+
+      STD_Z_PAIRS.forEach(function (z) {
+        const x = l11 * z[0];
+        const y = l21 * z[0] + l22 * z[1];
+        if (Math.abs(x) <= 6.2 && Math.abs(y) <= 5.8) {
+          svg.appendChild(createSvgEl(`circle`, {
+            cx: sx(x), cy: sy(y), r: 3,
+            fill: `var(--data-context)`
+          }));
+        }
+      });
+
+      // Eigenvalues & Eigenvectors of 2x2 Sigma
+      const trace = s11 + s22;
+      const disc = Math.sqrt(Math.pow(s11 - s22, 2) + 4 * s12 * s12);
+      const lambda1 = 0.5 * (trace + disc);
+      const lambda2 = 0.5 * (trace - disc);
+
+      let angle = 0;
+      if (Math.abs(s12) > 1e-6 || Math.abs(s11 - s22) > 1e-6) {
+        angle = 0.5 * Math.atan2(2 * s12, s11 - s22);
+      }
+
+      const chi2 = 5.991; // 95% confidence contour for p=2
+      const a = Math.sqrt(chi2 * lambda1);
+      const b = Math.sqrt(chi2 * lambda2);
+
+      // Draw 95% Ellipse path
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      let dPath = ``;
+      const steps = 72;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * 2 * Math.PI;
+        const ex = a * Math.cos(t);
+        const ey = b * Math.sin(t);
+        const rx = ex * cosA - ey * sinA;
+        const ry = ex * sinA + ey * cosA;
+        dPath += (i === 0 ? `M ` : ` L `) + sx(rx).toFixed(1) + ` ` + sy(ry).toFixed(1);
+      }
+      dPath += ` Z`;
+      svg.appendChild(createSvgEl(`path`, { d: dPath, class: `series-story` }));
+
+      // Principal axis 1 (major)
+      const p1x = a * cosA, p1y = a * sinA;
+      svg.appendChild(createSvgEl(`line`, {
+        x1: sx(-p1x), y1: sy(-p1y), x2: sx(p1x), y2: sy(p1y),
+        stroke: `var(--data-1)`, 'stroke-width': `1.5`, 'stroke-dasharray': `4 3`
+      }));
+
+      // Principal axis 2 (minor)
+      const p2x = -b * sinA, p2y = b * cosA;
+      svg.appendChild(createSvgEl(`line`, {
+        x1: sx(-p2x), y1: sy(-p2y), x2: sx(p2x), y2: sy(p2y),
+        class: `series-compare`
+      }));
+
+      // Direct labels
+      const lblMaj = createSvgEl(`text`, { x: sx(p1x) + 6, y: sy(p1y) - 4, class: `label-story` });
+      lblMaj.textContent = `%95 Elips (λ₁=${lambda1.toFixed(2)})`;
+      svg.appendChild(lblMaj);
+
+      const lblMin = createSvgEl(`text`, { x: sx(p2x) + 6, y: sy(p2y) + 12, class: `label-compare` });
+      lblMin.textContent = `λ₂=${lambda2.toFixed(2)}`;
+      svg.appendChild(lblMin);
+
+      // Center mean dot
+      svg.appendChild(createSvgEl(`circle`, {
+        cx: sx(0), cy: sy(0), r: 5,
+        fill: `var(--on-surface)`
+      }));
+    }
+
+    /* ================================================================
+       SECTION 5: WORKED EXAMPLE & SELF-CHECK QUIZ
+       ================================================================ */
+    const WORKED_STEPS = {
+      1: {
+        title: `Adım 1: 4×2 Veri Matrisini Oluşturma`,
+        html: `
+          <p style="margin-bottom: var(--space-sm);">Dört gözlem vektörü satır olarak dizildiğinde $4 \\times 2$ boyutlu veri matrisi elde edilir ($n=4$, $p=2$):</p>
+          $$\\mathbf{X}_{\\text{veri}} = \\begin{bmatrix} 2 & 3 \\\\ 4 & 7 \\\\ 6 & 5 \\\\ 8 & 9 \\end{bmatrix}$$
+        `
+      },
+      2: {
+        title: `Adım 2: Örneklem Ortalama Vektörü $\\bar{\\mathbf{x}}$`,
+        html: `
+          <p style="margin-bottom: var(--space-sm);">Her sütunun aritmetik ortalaması alınarak $2 \\times 1$ boyutlu ortalama vektörü bulunur:</p>
+          $$\\bar{\\mathbf{x}} = \\frac{1}{4}\\sum_{i=1}^{4}\\mathbf{x}_i = \\begin{bmatrix} (2+4+6+8)/4 \\\\ (3+7+5+9)/4 \\end{bmatrix} = \\begin{bmatrix} 5 \\\\ 6 \\end{bmatrix}$$
+        `
+      },
+      3: {
+        title: `Adım 3: Ortalamadan Sapma Vektörleri $(\\mathbf{x}_i - \\bar{\\mathbf{x}})$`,
+        html: `
+          <p style="margin-bottom: var(--space-sm);">Her gözlemden $\\bar{\\mathbf{x}} = [5, 6]^T$ çıkarılarak merkezleştirilmiş sapma matrisi $\\tilde{\\mathbf{X}}$ kurulur:</p>
+          $$\\tilde{\\mathbf{X}} = \\begin{bmatrix} 2-5 & 3-6 \\\\ 4-5 & 7-6 \\\\ 6-5 & 5-6 \\\\ 8-5 & 9-6 \\end{bmatrix} = \\begin{bmatrix} -3 & -3 \\\\ -1 & 1 \\\\ 1 & -1 \\\\ 3 & 3 \\end{bmatrix}$$
+        `
+      },
+      4: {
+        title: `Adım 4: Örneklem Kovaryans Matrisi $\\mathbf{S}$ ve Korelasyon Matrisi $\\mathbf{R}$`,
+        html: `
+          <p style="margin-bottom: var(--space-sm);">$\\mathbf{S} = \\frac{1}{n-1}\\tilde{\\mathbf{X}}^T\\tilde{\\mathbf{X}}$ formülüyle ($n-1 = 3$):</p>
+          $$\\tilde{\\mathbf{X}}^T\\tilde{\\mathbf{X}} = \\begin{bmatrix} (-3)^2+(-1)^2+1^2+3^2 & (-3)(-3)+(-1)(1)+(1)(-1)+(3)(3) \\\\ 16 & (-3)^2+1^2+(-1)^2+3^2 \\end{bmatrix} = \\begin{bmatrix} 20 & 16 \\\\ 16 & 20 \\end{bmatrix}$$
+          $$\\mathbf{S} = \\frac{1}{3}\\begin{bmatrix} 20 & 16 \\\\ 16 & 20 \\end{bmatrix} \\approx \\begin{bmatrix} 6.67 & 5.33 \\\\ 5.33 & 6.67 \\end{bmatrix}, \\qquad r_{12} = \\frac{5.33}{\\sqrt{6.67 \\times 6.67}} = 0.80 \\implies \\mathbf{R} = \\begin{bmatrix} 1 & 0.80 \\\\ 0.80 & 1 \\end{bmatrix}$$
+        `
+      }
+    };
+
+    function showWorkedStep(stepNum) {
+      [1, 2, 3, 4].forEach(function (k) {
+        const b = el(`step-btn-${k}`);
+        if (b) {
+          b.classList.toggle(`is-active`, k === stepNum);
+          b.setAttribute(`aria-pressed`, k === stepNum ? `true` : `false`);
+        }
+      });
+
+      const container = el(`worked-step-content`);
+      const data = WORKED_STEPS[stepNum];
+      if (!container || !data) return;
+
+      container.innerHTML = `<h4 class="step-title">${data.title}</h4>${data.html}`;
+      renderMathIn(container);
+    }
+
+    const QUIZ_FEEDBACK = {
+      1: {
+        correct: `Doğru! Kovaryans yalnızca doğrusal ilişkinin yönünü ve şiddetini ölçer. Örneğin X₂ = X₁² gibi simetrik doğrusal olmayan bir ilişkide Cov(X₁, X₂) = 0 olduğu halde değişkenler bağımlıdır.`,
+        wrong: `Yanlış. Cov = 0 olması yalnızca doğrusal ilişki olmadığını gösterir; bağımsızlığı yalnızca ortak dağılımın marjinallerin çarpımına eşit olması (veya çok değişkenli normallik altında sıfır kovaryans) garanti eder.`
+      },
+      2: {
+        correct: `Doğru! Doğrusal dönüşüm kuralı Cov(AX + b) = A·Σ·Aᵀ şeklindedir. Sabit öteleme vektörü b yayılımı değiştirmez; A = 3I olduğu için 3I·Σ·(3I)ᵀ = 9Σ elde edilir.`,
+        wrong: `Yanlış. Sabit b vektörü eklemek dağılımı yalnızca öteler, varyansı etkilemez. Ayrıca matris dönüşümünde skaler çarpan karesiyle dışarı çıkar: Cov(3X + b) = 3² Σ = 9Σ.`
+      },
+      3: {
+        correct: `Doğru! Bu matrisin determinantı 4×4 - 5×5 = -9 < 0 (dolayısıyla korelasyonu ρ = 5/4 = 1.25 > 1) olduğu için pozitif yarı-belirli değildir ve geçerli bir kovaryans matrisi olamaz.`,
+        wrong: `Yanlış. Geçerli bir kovaryans matrisi simetrik ve pozitif yarı-belirli olmalıdır (tüm köşegen elemanları ≥ 0 ve determinantı ≥ 0). B seçeneğinde |Σ| = -9 < 0 olup |ρ| > 1 ihlali vardır.`
+      }
+    };
+
+    function answerQuiz(qNum, optIdx, isCorrect) {
+      const box = el(`quiz-${qNum}`);
+      const fb = el(`quiz-fb-${qNum}`);
+      if (!box || !fb) return;
+
+      const btns = box.querySelectorAll(`.quiz-opt`);
+      btns.forEach(function (b, idx) {
+        b.classList.remove(`is-correct`, `is-wrong`);
+        if (idx === optIdx) {
+          b.classList.add(isCorrect ? `is-correct` : `is-wrong`);
+        }
+      });
+
+      fb.textContent = isCorrect ? QUIZ_FEEDBACK[qNum].correct : QUIZ_FEEDBACK[qNum].wrong;
+      fb.style.color = isCorrect ? `var(--positive)` : `var(--error)`;
+    }
+
+    /* ================================================================
+       SCROLL REVEAL & INITIALIZATION
+       ================================================================ */
+    function initScrollReveal() {
+      const items = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) {
+        items.forEach(function (it) { it.classList.add(`is-visible`); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(`is-visible`);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      items.forEach(function (it) { obs.observe(it); });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      initScrollReveal();
+      renderMatrixExplorer();
+      updateDiscreteInd();
+      updateMeanViz();
+      updateCovLab();
+      showWorkedStep(1);
+    });
+
+    window.addEventListener(`load`, function () {
+      renderMathIn(document.body);
+    });
+  </script>
+</body>
+</html>

@@ -8,11 +8,16 @@ $requiredFiles = @(
     "assets\js\tex-mml-chtml.js",
     "assets\js\week-01-charts.js",
     "assets\js\week-charts.js",
-    "courses\istatistik-teorisi\index.html"
+    "courses\istatistik-teorisi\index.html",
+    "courses\lineer-models\index.html"
 )
 
 1..9 | ForEach-Object {
     $requiredFiles += "courses\istatistik-teorisi\hafta-{0:D2}.html" -f $_
+}
+
+1..8 | ForEach-Object {
+    $requiredFiles += "courses\lineer-models\hafta-{0:D2}.html" -f $_
 }
 
 $missingFiles = @(
